@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-sans: "Figtree", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* User palette */
+  --color-graphite: #333333;
+  --color-turquoise: #48e5c2;
+  --color-turquoise-deep: #138a72;
+  --color-snow: #fcfaf9;
+  --color-sand: #f3d3bd;
+  --color-charcoal: #5e5e5e;
+}
+
+@layer base {
+  html {
+    background-color: #fcfaf9;
+    color: #333333;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft studio scrollbar */
+.studio-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.studio-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.studio-scroll::-webkit-scrollbar-thumb {
+  background: rgba(51, 51, 51, 0.16);
+  border-radius: 6px;
+}
+.studio-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(51, 51, 51, 0.32);
+}
+
+/* Clean minimal range slider */
+input[type="range"].fp-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  border-radius: 4px;
+  background: rgba(51, 51, 51, 0.12);
+  outline: none;
+}
+input[type="range"].fp-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #333333;
+  border: 2.5px solid #48e5c2;
+  box-shadow: 0 2px 6px rgba(51, 51, 51, 0.18);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+input[type="range"].fp-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+input[type="range"].fp-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #333333;
+  border: 2.5px solid #48e5c2;
+  box-shadow: 0 2px 6px rgba(51, 51, 51, 0.18);
+  cursor: pointer;
+}
+
+/* Tactile E-Ink Refresh Flash */
+@keyframes eink-flash {
+  0% { filter: invert(0) contrast(1); opacity: 1; }
+  28% { filter: invert(0.92) contrast(1.35); opacity: 0.92; }
+  60% { filter: invert(0.15) contrast(1.08); opacity: 0.96; }
+  100% { filter: invert(0) contrast(1); opacity: 1; }
+}
+.animate-eink-flash {
+  animation: eink-flash 240ms steps(4, end);
+}
+
+/* Framer-style Hero Choreography Keyframes (9.6s seamless loop) */
+@keyframes fp-file-drop {
+  0% {
+    opacity: 0;
+    transform: translate(-115px, -68px) rotate(-7deg) scale(0.92);
+  }
+  6% {
+    opacity: 1;
+    transform: translate(-96px, -54px) rotate(-5deg) scale(1);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg) scale(1);
+  }
+  23% {
+    opacity: 0;
+    transform: translate(0px, 12px) scale(0.84);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0px, 12px) scale(0.84);
+  }
+}
+
+@keyframes fp-drop-target {
+  0%, 10% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  14%, 22% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  26%, 100% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes fp-raw-layer {
+  0%, 20% {
+    opacity: 0;
+  }
+  24%, 49% {
+    opacity: 1;
+  }
+  58%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes fp-scan-beam {
+  0%, 44% {
+    opacity: 0;
+    transform: translateY(-10%);
+  }
+  47% {
+    opacity: 1;
+    transform: translateY(0%);
+  }
+  63% {
+    opacity: 1;
+    transform: translateY(390px);
+  }
+  67%, 100% {
+    opacity: 0;
+    transform: translateY(410px);
+  }
+}
+
+@keyframes fp-clean-reveal {
+  0%, 45% {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  47% {
+    opacity: 1;
+    clip-path: inset(0 0 100% 0);
+  }
+  63% {
+    opacity: 1;
+    clip-path: inset(0 0 0% 0);
+  }
+  94% {
+    opacity: 1;
+    clip-path: inset(0 0 0% 0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes fp-status-raw {
+  0%, 22% { opacity: 0; transform: translateY(8px); }
+  26%, 44% { opacity: 1; transform: translateY(0); }
+  48%, 100% { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes fp-status-clean {
+  0%, 62% { opacity: 0; transform: translateY(8px); }
+  67%, 93% { opacity: 1; transform: translateY(0); }
+  98%, 100% { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes fp-shimmer-text {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes fp-studio-enter {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.anim-file-drop {
+  animation: fp-file-drop 9.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.anim-drop-target {
+  animation: fp-drop-target 9.6s ease-out infinite;
+}
+.anim-raw-layer {
+  animation: fp-raw-layer 9.6s ease-in-out infinite;
+}
+.anim-scan-beam {
+  animation: fp-scan-beam 9.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.anim-clean-reveal {
+  animation: fp-clean-reveal 9.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.anim-status-raw {
+  animation: fp-status-raw 9.6s ease-out infinite;
+}
+.anim-status-clean {
+  animation: fp-status-clean 9.6s ease-out infinite;
+}
+.anim-studio-enter {
+  animation: fp-studio-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hardware-grille {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.36) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+
+.screen-paper-grain {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(51, 51, 51, 0.012) 0px,
+    rgba(51, 51, 51, 0.012) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.chapter-stack-stage {
+  perspective: 950px;
+}
+
+.soft-float {
+  box-shadow:
+    0 12px 36px -12px rgba(51, 51, 51, 0.08),
+    0 2px 8px -2px rgba(51, 51, 51, 0.04);
+}

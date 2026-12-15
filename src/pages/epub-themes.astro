@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { StudioApp } from '@/components/StudioApp';
+import { THEME_LIST } from '@/lib/epub/themes';
+---
+
+<BaseLayout
+  title="EPUB CSS Theme Gallery — E-Ink, Kanagawa Dark, Sepia & Serif"
+  description="Preview and apply reader-tested EPUB 3 CSS themes live on a tactile e-reader: High-Contrast E-Ink, Classic Serif, Modern Sans, Kanagawa Night, Sepia Literary, and Technical Code."
+  canonicalPath="/epub-themes"
+>
+  <section class="mx-auto max-w-[1380px] px-5 pb-4 pt-6 sm:px-8">
+    <h1 class="font-display text-3xl font-semibold tracking-tight text-[#333333] sm:text-4xl">
+      Reader-tested EPUB themes, previewed live.
+    </h1>
+    <p class="mt-2 max-w-2xl text-sm text-[#5e5e5e]">
+      Use the Theme and Typography dropdowns in the toolbar below to test contrast, margins, and
+      e-ink rendering on the sample book.
+    </p>
+  </section>
+
+  <StudioApp client:load initialMode="themes" startInStudio={true} />
+
+  <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">
+    <h2 class="font-display text-2xl font-semibold tracking-tight text-[#333333]">
+      Included stylesheets
+    </h2>
+    <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        THEME_LIST.map((theme) => (
+          <div class="soft-float rounded-xl bg-white/88 p-5 backdrop-blur-xs">
+            <div class="mb-3 flex items-center justify-between">
+              <span
+                class="flex h-9 w-9 items-center justify-center rounded-md text-sm font-semibold"
+                style={`background:${theme.swatch.bg};color:${theme.swatch.fg};font-family:${theme.fontFamily}`}
+              >
+                Aa
+              </span>
+              <span class="text-xs font-medium text-[#138a72]">
+                {theme.isPro ? 'Pro' : 'Standard'}
+              </span>
+            </div>
+            <h3 class="text-sm font-semibold text-[#333333]">{theme.name}</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#5e5e5e]">{theme.tagline}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

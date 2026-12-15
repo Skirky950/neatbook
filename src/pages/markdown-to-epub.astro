@@ -1,0 +1,73 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { StudioApp } from '@/components/StudioApp';
+import { SITE } from '@/config/site';
+
+const faqs = [
+  {
+    q: 'How does automatic chapter splitting work for Markdown?',
+    a: 'Any top-level heading (# Chapter Title) outside of fenced code blocks starts a new chapter in both toc.xhtml and legacy toc.ncx.',
+  },
+  {
+    q: 'Are code blocks, tables, and blockquotes preserved?',
+    a: 'Yes. GitHub-Flavored Markdown tables, fenced code blocks, inline code, lists, and blockquotes compile into clean semantic XHTML.',
+  },
+  {
+    q: 'Can I convert Obsidian or Notion exports for Kindle?',
+    a: 'Yes. Drop your exported .md file into the upload area, pick a theme, and export an EPUB 3 archive ready for Send to Kindle or Kobo.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `${SITE.name} Markdown to EPUB Converter`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    url: `${SITE.url}/markdown-to-epub`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Markdown to EPUB Converter — Clean EPUB 3 in Your Browser"
+  description="Convert Markdown (.md) files from Obsidian, Notion, or VS Code into clean EPUB 3 ebooks with automatic chapter splitting, live e-reader preview, and zero server uploads."
+  canonicalPath="/markdown-to-epub"
+  jsonLd={jsonLd}
+>
+  <StudioApp
+    client:load
+    initialMode="markdown"
+    headlineBefore="Markdown to "
+    headlineHighlight="clean"
+    headlineAfter=" Kindle-ready EPUB."
+    subtitle="Drop any .md draft from Obsidian, Notion, or Git. Top-level headings split automatically into chapters with zero Pandoc setup."
+  />
+
+  <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">
+    <h2 class="font-display text-2xl font-semibold tracking-tight text-[#333333]">
+      Markdown details
+    </h2>
+    <div class="mt-6 grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-3">
+      {
+        faqs.map((faq) => (
+          <div>
+            <h3 class="text-sm font-semibold text-[#333333]">{faq.q}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[#5e5e5e]">{faq.a}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

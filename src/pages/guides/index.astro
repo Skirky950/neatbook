@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const guides = [
+  {
+    href: '/guides/fix-kindle-epub-formatting',
+    tag: 'Troubleshooting',
+    title: 'How to Fix Broken Kindle & Send-to-Kindle EPUB Formatting',
+    excerpt:
+      'Why Amazon Send to Kindle rejects or mangles poorly formatted EPUBs—and the XML/CSS fixes that resolve them.',
+    readTime: '4 min read',
+  },
+  {
+    href: '/guides/epub3-typography-guide',
+    tag: 'Typography',
+    title: 'EPUB 3 Typography & CSS Best Practices for E-Ink and OLED Screens',
+    excerpt:
+      'Relative em sizing, widows/orphans control, drop caps, dark mode safety, and reflowable tables across Kindle, Kobo, and KOReader.',
+    readTime: '5 min read',
+  },
+];
+---
+
+<BaseLayout
+  title="EPUB 3 Formatting & Typography Guides"
+  description="Practical notes for indie authors, web serial readers, and developers on clean EPUB 3 packaging, Kindle formatting fixes, and e-ink CSS typography."
+  canonicalPath="/guides"
+>
+  <section class="mx-auto max-w-4xl px-5 py-14 sm:px-8">
+    <h1 class="font-display text-4xl font-semibold tracking-tight text-[#333333]">
+      Formatting &amp; typography guides
+    </h1>
+    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[#5e5e5e]">
+      Field-tested reference notes on building valid EPUB 3 archives that open cleanly on Kindle,
+      Kobo, Apple Books, Calibre, and KOReader.
+    </p>
+
+    <div class="mt-10 space-y-4">
+      {
+        guides.map((guide) => (
+          <a
+            href={guide.href}
+            class="soft-float group block rounded-xl bg-white/88 p-6 backdrop-blur-xs transition hover:-translate-y-0.5"
+          >
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-[#138a72]">{guide.tag}</span>
+              <span class="text-[#5e5e5e]">{guide.readTime}</span>
+            </div>
+            <h2 class="font-display mt-2 text-xl font-semibold text-[#333333] group-hover:text-[#138a72]">
+              {guide.title}
+            </h2>
+            <p class="mt-1.5 text-sm leading-relaxed text-[#5e5e5e]">{guide.excerpt}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

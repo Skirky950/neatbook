@@ -1,0 +1,31 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { StudioApp } from '@/components/StudioApp';
+import { SITE } from '@/config/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: `${SITE.name} HTML to EPUB Converter`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Web',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  url: `${SITE.url}/html-to-epub`,
+};
+---
+
+<BaseLayout
+  title="HTML to EPUB Converter — Strict XHTML Packaging"
+  description="Convert saved HTML pages, newsletters, or Google Docs HTML exports into clean, validated EPUB 3 files locally in your browser."
+  canonicalPath="/html-to-epub"
+  jsonLd={jsonLd}
+>
+  <StudioApp
+    client:load
+    initialMode="html"
+    headlineBefore="Turn web HTML into "
+    headlineHighlight="readable"
+    headlineAfter=" ebooks."
+    subtitle="Drop saved web articles, newsletters, or Google Docs HTML exports. Scripts, navigation chrome, and inline styles are stripped locally."
+  />
+</BaseLayout>

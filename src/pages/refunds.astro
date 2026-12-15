@@ -1,0 +1,57 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+---
+
+<BaseLayout
+  title="Refund Policy"
+  description="Simple 14-day refund policy for Neatbook Pro lifetime licenses."
+  canonicalPath="/refunds"
+>
+  <article class="mx-auto max-w-3xl px-5 py-14 sm:px-8">
+    <h1 class="font-display text-4xl font-semibold tracking-tight text-[#333333]">
+      Refund Policy
+    </h1>
+    <p class="mt-2 text-xs text-[#5e5e5e]">Last updated: December 15, 2026</p>
+
+    <div class="mt-10 space-y-7 text-sm leading-relaxed text-[#5e5e5e]">
+      <section>
+        <h2 class="font-display text-xl font-semibold text-[#333333]">
+          14-day money-back guarantee
+        </h2>
+        <p class="mt-2">
+          We want you to be genuinely happy with {SITE.name} Pro. If a Pro theme, export profile,
+          or workflow doesn&apos;t work as expected for your books or e-reader, you can request a
+          full refund within <strong>14 days of purchase</strong>—no hoops to jump through.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-xl font-semibold text-[#333333]">How to request a refund</h2>
+        <p class="mt-2">
+          Email{' '}
+          <a
+            href={`mailto:${SITE.email}`}
+            class="font-medium text-[#333333] underline decoration-[#48e5c2] decoration-2 underline-offset-4"
+          >
+            {SITE.email}
+          </a>{' '}
+          with your order number or the email address used at checkout. We will process your full
+          refund promptly through Lemon Squeezy back to your original payment method (typically
+          appearing within 5–10 business days depending on your bank).
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-xl font-semibold text-[#333333]">
+          Try before you buy
+        </h2>
+        <p class="mt-2">
+          Every Pro theme can be previewed live inside the {SITE.name} e-reader before purchasing,
+          and all core EPUB 3 formatting and sanitization features are free forever with no account
+          required.
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

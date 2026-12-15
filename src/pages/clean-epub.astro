@@ -1,0 +1,73 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { StudioApp } from '@/components/StudioApp';
+import { SITE } from '@/config/site';
+
+const faqs = [
+  {
+    q: 'What is stripped when cleaning an existing EPUB?',
+    a: 'Neatbook unpacks the archive locally, extracts chapters in spine order, removes inline style="", hardcoded pixel fonts, layout divs, and conflicting CSS, then rebuilds a clean EPUB 3.',
+  },
+  {
+    q: 'Are existing covers and metadata preserved?',
+    a: 'Yes. Title, author, language, description, and cover artwork are read from content.opf and carried forward.',
+  },
+  {
+    q: 'Does this support DRM-protected books?',
+    a: 'No. Neatbook only processes DRM-free EPUBs such as your own manuscripts, web serials, and public domain editions.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `${SITE.name} EPUB Cleaner & Re-Themer`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    url: `${SITE.url}/clean-epub`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Clean & Re-Theme Messy EPUB Formatting Online"
+  description="Strip broken inline CSS and re-theme existing DRM-free EPUB files for Kindle, Kobo, and KOReader—100% locally in your browser."
+  canonicalPath="/clean-epub"
+  jsonLd={jsonLd}
+>
+  <StudioApp
+    client:load
+    initialMode="clean-epub"
+    headlineBefore="Fix messy EPUBs in a "
+    headlineHighlight="single"
+    headlineAfter=" drop."
+    subtitle="Strip locked micro-fonts, broken dark mode, and empty spacer tags from existing DRM-free EPUBs while keeping your chapters and cover."
+  />
+
+  <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">
+    <h2 class="font-display text-2xl font-semibold tracking-tight text-[#333333]">
+      What gets repaired
+    </h2>
+    <div class="mt-6 grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-3">
+      {
+        faqs.map((faq) => (
+          <div>
+            <h3 class="text-sm font-semibold text-[#333333]">{faq.q}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[#5e5e5e]">{faq.a}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

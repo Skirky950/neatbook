@@ -1,0 +1,79 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+---
+
+<BaseLayout
+  title="Terms of Service"
+  description="Terms of Service for using Neatbook's free client-side EPUB 3 formatter and Neatbook Pro lifetime license."
+  canonicalPath="/terms"
+>
+  <article class="mx-auto max-w-3xl px-5 py-14 sm:px-8">
+    <h1 class="font-display text-4xl font-semibold tracking-tight text-[#333333]">
+      Terms of Service
+    </h1>
+    <p class="mt-2 text-xs text-[#5e5e5e]">Last updated: December 15, 2026</p>
+
+    <div class="mt-10 space-y-7 text-sm leading-relaxed text-[#5e5e5e]">
+      <section>
+        <h2 class="font-display text-xl font-semibold text-[#333333]">1. Using {SITE.name}</h2>
+        <p class="mt-2">
+          {SITE.name} provides a browser-based tool for converting, sanitizing, and styling
+          DRM-free text, Markdown, HTML, and EPUB files into EPUB 3 archives. You retain 100%
+          ownership and rights to any manuscripts, covers, and ebooks you format with {SITE.name}.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-xl font-semibold text-[#333333]">
+          2. Content responsibility &amp; DRM
+        </h2>
+        <p class="mt-2">
+          You are responsible for ensuring you have the right to format or re-theme any files you
+          process in {SITE.name}. {SITE.name} does not remove DRM and is intended only for your own
+          works, DRM-free editions, or materials you are permitted to format for personal or
+          publishing use.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-xl font-semibold text-[#333333]">
+          3. {SITE.name} Pro lifetime license
+        </h2>
+        <p class="mt-2">
+          A {SITE.name} Pro lifetime license is a one-time payment granting you personal and
+          commercial use of Pro themes, Custom CSS injection, and device export profiles for the
+          lifetime of the {SITE.name} web app. Licenses are for a single individual and may not be
+          resold or redistributed publicly. Payments and taxes are handled by our Merchant of Record
+          (Lemon Squeezy).
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-xl font-semibold text-[#333333]">
+          4. Warranty &amp; liability
+        </h2>
+        <p class="mt-2">
+          {SITE.name} is provided &ldquo;as is&rdquo; without warranties of any kind. Always keep a
+          backup of your original manuscripts and preview exported EPUBs before commercial
+          distribution. To the fullest extent permitted by law, {SITE.name}&apos;s total liability
+          for any claim is limited to the amount you paid for your license.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-xl font-semibold text-[#333333]">5. Support &amp; contact</h2>
+        <p class="mt-2">
+          Need help or have questions about these terms? Reach out to{' '}
+          <a
+            href={`mailto:${SITE.email}`}
+            class="font-medium text-[#333333] underline decoration-[#48e5c2] decoration-2 underline-offset-4"
+          >
+            {SITE.email}
+          </a>
+          .
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

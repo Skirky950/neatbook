@@ -1,0 +1,72 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description="How Neatbook handles your files, analytics, and orders. Manuscripts are processed 100% locally in your browser with zero uploads and no tracking cookies."
+  canonicalPath="/privacy"
+>
+  <article class="mx-auto max-w-3xl px-5 py-14 sm:px-8">
+    <h1 class="font-display text-4xl font-semibold tracking-tight text-[#333333]">
+      Privacy Policy
+    </h1>
+    <p class="mt-2 text-xs text-[#5e5e5e]">Last updated: December 15, 2026</p>
+
+    <div class="mt-10 space-y-7 text-sm leading-relaxed text-[#5e5e5e]">
+      <section>
+        <h2 class="font-display text-xl font-semibold text-[#333333]">
+          1. Your files never leave your device
+        </h2>
+        <p class="mt-2">
+          {SITE.name} is a client-side web application. When you drop, select, or paste an
+          <code>.epub</code>, <code>.md</code>, <code>.html</code>, or <code>.txt</code> file—or
+          upload cover artwork—all parsing, HTML sanitization, CSS styling, and EPUB 3 packaging
+          execute locally inside your browser&apos;s memory. We do not upload, inspect, log, or
+          store your manuscripts or generated ebooks on any server.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-xl font-semibold text-[#333333]">
+          2. Pro license verification &amp; local storage
+        </h2>
+        <p class="mt-2">
+          If you purchase a {SITE.name} Pro lifetime license, checkout, tax/VAT handling, and order
+          emails are processed by our Merchant of Record, <strong>Lemon Squeezy</strong>. We do not
+          receive or store your credit card details. When you enter your license key in {SITE.name},
+          only the key string is sent to our verification endpoint (<code>/api/verify-license</code>)
+          to confirm validity with Lemon Squeezy, and your unlocked status is saved locally in your
+          browser&apos;s <code>localStorage</code>.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-xl font-semibold text-[#333333]">
+          3. Anonymous, cookie-free analytics
+        </h2>
+        <p class="mt-2">
+          To understand basic site traffic and feature usage (such as page views and anonymous
+          conversion counts), {SITE.name} uses privacy-first, cookieless analytics (such as
+          Cloudflare Web Analytics or Umami). No tracking cookies are set, no cross-site tracking is
+          performed, and no personal data or IP-linked user profiles are stored.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-xl font-semibold text-[#333333]">4. Contact</h2>
+        <p class="mt-2">
+          Questions about privacy or data handling? Email us at{' '}
+          <a
+            href={`mailto:${SITE.email}`}
+            class="font-medium text-[#333333] underline decoration-[#48e5c2] decoration-2 underline-offset-4"
+          >
+            {SITE.email}
+          </a>
+          .
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

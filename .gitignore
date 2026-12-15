@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.astro/
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+
+# Generated local test reports & OS junk
+test-report.html
+.DS_Store
+*.log
