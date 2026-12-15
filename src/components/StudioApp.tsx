@@ -7,6 +7,7 @@ import {
   SlidersHorizontal,
   BookOpen,
   ArrowLeft,
+  X,
 } from 'lucide-react';
 import { SITE } from '@/config/site';
 import { trackEvent } from '@/lib/analytics';
@@ -449,6 +450,15 @@ export function StudioApp({
 
             {/* Right: Compact Grouped Dropdown Triggers + Export */}
             <div className="flex flex-wrap items-center gap-2">
+              {/* Mobile Backdrop when any popover is open */}
+              {openDropdown && (
+                <div
+                  className="fixed inset-0 z-40 bg-[#333333]/30 backdrop-blur-[1px] lg:hidden"
+                  onClick={() => setOpenDropdown(null)}
+                  aria-hidden="true"
+                />
+              )}
+
               {/* Theme Dropdown */}
               <div className="relative">
                 <button
@@ -471,7 +481,17 @@ export function StudioApp({
                 </button>
 
                 {openDropdown === 'theme' && (
-                  <div className="soft-float absolute right-0 top-full z-40 mt-2 w-80 rounded-xl bg-white p-4">
+                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-xl bg-white p-4 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-80">
+                    <div className="mb-2 flex justify-end lg:hidden">
+                      <button
+                        type="button"
+                        onClick={() => setOpenDropdown(null)}
+                        aria-label="Close theme picker"
+                        className="rounded-md p-1 text-[#5e5e5e] hover:bg-[#333333]/5 hover:text-[#333333]"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
                     <ThemePickerGrid
                       themeId={project.themeId}
                       isPro={license.isPro}
@@ -502,7 +522,17 @@ export function StudioApp({
                 </button>
 
                 {openDropdown === 'typography' && (
-                  <div className="soft-float studio-scroll absolute right-0 top-full z-40 mt-2 max-h-[75vh] w-80 overflow-y-auto rounded-xl bg-white p-4">
+                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-xl bg-white p-4 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-80">
+                    <div className="mb-2 flex justify-end lg:hidden">
+                      <button
+                        type="button"
+                        onClick={() => setOpenDropdown(null)}
+                        aria-label="Close typography settings"
+                        className="rounded-md p-1 text-[#5e5e5e] hover:bg-[#333333]/5 hover:text-[#333333]"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
                     <TypographyControls
                       typography={project.typography}
                       isPro={license.isPro}
@@ -531,7 +561,17 @@ export function StudioApp({
                 </button>
 
                 {openDropdown === 'book' && (
-                  <div className="soft-float studio-scroll absolute right-0 top-full z-40 mt-2 max-h-[78vh] w-[360px] overflow-y-auto rounded-xl bg-[#fcfaf9] p-5 sm:w-[420px]">
+                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-xl bg-[#fcfaf9] p-5 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-[420px]">
+                    <div className="mb-2 flex justify-end lg:hidden">
+                      <button
+                        type="button"
+                        onClick={() => setOpenDropdown(null)}
+                        aria-label="Close book metadata"
+                        className="rounded-md p-1 text-[#5e5e5e] hover:bg-[#333333]/5 hover:text-[#333333]"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
                     <MetadataPanel
                       metadata={project.metadata}
                       themeId={project.themeId}

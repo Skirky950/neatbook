@@ -126,7 +126,7 @@ const navLinks = [
           <span class="font-display text-[17px] font-semibold tracking-tight">{SITE.name}</span>
         </a>
 
-        <nav aria-label="Primary navigation" class="flex items-center gap-6 sm:gap-7">
+        <nav aria-label="Primary navigation" class="hidden items-center gap-6 sm:flex sm:gap-7">
           {
             navLinks.map((link) => {
               const active =
@@ -149,8 +149,110 @@ const navLinks = [
             })
           }
         </nav>
+
+        <!-- Mobile Burger Toggle -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu-panel"
+          class="flex h-9 w-9 items-center justify-center rounded-md text-[#333333] transition hover:bg-[#f3d3bd]/45 sm:hidden"
+        >
+          <svg
+            id="mobile-menu-icon-open"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+          <svg
+            id="mobile-menu-icon-close"
+            class="hidden"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
       </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <nav
+        id="mobile-menu-panel"
+        aria-label="Mobile navigation"
+        class="hidden border-t border-[#333333]/8 bg-[#fcfaf9]/98 px-5 py-3 shadow-lg backdrop-blur-md sm:hidden"
+      >
+        <div class="flex flex-col gap-1">
+          {
+            navLinks.map((link) => {
+              const active =
+                currentPath === link.href ||
+                (link.href !== '/' &&
+                  !link.href.startsWith('/#') &&
+                  currentPath.startsWith(link.href));
+              return (
+                <a
+                  href={link.href}
+                  class={`rounded-md px-3 py-2.5 text-sm font-medium transition ${
+                    active
+                      ? 'bg-[#f3d3bd]/45 text-[#333333]'
+                      : 'text-[#5e5e5e] hover:bg-[#f3d3bd]/25 hover:text-[#333333]'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })
+          }
+        </div>
+      </nav>
     </header>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('mobile-menu-btn');
+        const panel = document.getElementById('mobile-menu-panel');
+        const openIcon = document.getElementById('mobile-menu-icon-open');
+        const closeIcon = document.getElementById('mobile-menu-icon-close');
+        if (!btn || !panel || !openIcon || !closeIcon) return;
+
+        const setOpen = (isOpen) => {
+          panel.classList.toggle('hidden', !isOpen);
+          openIcon.classList.toggle('hidden', isOpen);
+          closeIcon.classList.toggle('hidden', !isOpen);
+          btn.setAttribute('aria-expanded', String(isOpen));
+        };
+
+        btn.addEventListener('click', () => {
+          const isOpen = panel.classList.contains('hidden');
+          setOpen(isOpen);
+        });
+
+        panel.querySelectorAll('a').forEach((a) => {
+          a.addEventListener('click', () => setOpen(false));
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') setOpen(false);
+        });
+      })();
+    </script>
 
     <main class="flex-1">
       <slot />
