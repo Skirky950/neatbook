@@ -1,14 +1,15 @@
 /**
- * Cloudflare Pages Function: POST /api/verify-license
- * Validates a Lemon Squeezy lifetime Pro license key without exposing secrets to the browser.
- *
- * Environment variables to configure in Cloudflare Pages Dashboard:
- * - LEMONSQUEEZY_API_KEY (optional if using public validate endpoint, recommended)
- * - LEMONSQUEEZY_STORE_ID (optional: enforce key belongs to your store)
- * - ALLOW_DEMO_LICENSE ("true" in staging, "false" in production)
+ * Cloudflare Worker entrypoint for Neatbook (Workers Static Assets + API).
+ * - POST /api/verify-license validates Lemon Squeezy lifetime Pro license keys.
+ * - All other routes serve pre-rendered Astro static files from ./dist via env.ASSETS.
  */
 
+interface AssetsFetcher {
+  fetch(request: Request): Promise<Response>;
+}
+
 interface Env {
+  ASSETS: AssetsFetcher;
   LEMONSQUEEZY_API_KEY?: string;
   LEMONSQUEEZY_STORE_ID?: string;
   ALLOW_DEMO_LICENSE?: string;
@@ -25,14 +26,14 @@ interface LemonSqueezyValidateResponse {
   };
 }
 
-export const onRequestPost = async (context: { request: Request; env: Env }): Promise<Response> => {
+async function handleVerifyLicense(request: Request, env: Env): Promise<Response> {
   const headers = {
     'Content-Type': 'application/json',
     'Cache-Control': 'no-store',
   };
 
   try {
-    const body = (await context.request.json()) as { licenseKey?: string };
+    const body = (await request.json()) as { licenseKey?: string };
     const licenseKey = (body.licenseKey ?? '').trim().toUpperCase();
 
     if (!licenseKey || licenseKey.length < 6) {
@@ -42,8 +43,8 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
       );
     }
 
-    // Optional staging/demo bypass
-    if (context.env.ALLOW_DEMO_LICENSE === 'true' && licenseKey === 'NEATBOOK-PRO-DEMO') {
+    // Optional staging/demo key when ALLOW_DEMO_LICENSE="true"
+    if (env.ALLOW_DEMO_LICENSE === 'true' && licenseKey === 'NEATBOOK-PRO-DEMO') {
       return new Response(
         JSON.stringify({
           valid: true,
@@ -54,13 +55,12 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
       );
     }
 
-    // Validate against Lemon Squeezy License API
     const lsHeaders: Record<string, string> = {
       Accept: 'application/json',
       'Content-Type': 'application/x-www-form-urlencoded',
     };
-    if (context.env.LEMONSQUEEZY_API_KEY) {
-      lsHeaders.Authorization = `Bearer ${context.env.LEMONSQUEEZY_API_KEY}`;
+    if (env.LEMONSQUEEZY_API_KEY) {
+      lsHeaders.Authorization = `Bearer ${env.LEMONSQUEEZY_API_KEY}`;
     }
 
     const lsResp = await fetch('https://api.lemonsqueezy.com/v1/licenses/validate', {
@@ -81,8 +81,8 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
 
     const data = (await lsResp.json()) as LemonSqueezyValidateResponse;
     const storeMatches =
-      !context.env.LEMONSQUEEZY_STORE_ID ||
-      String(data.meta?.store_id ?? '') === String(context.env.LEMONSQUEEZY_STORE_ID);
+      !env.LEMONSQUEEZY_STORE_ID ||
+      String(data.meta?.store_id ?? '') === String(env.LEMONSQUEEZY_STORE_ID);
 
     if (data.valid && storeMatches && data.license_key?.status !== 'disabled') {
       return new Response(
@@ -108,4 +108,16 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
       { status: 500, headers }
     );
   }
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (url.pathname === '/api/verify-license' && request.method === 'POST') {
+      return handleVerifyLicense(request, env);
+    }
+
+    return env.ASSETS.fetch(request);
+  },
 };
