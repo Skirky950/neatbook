@@ -1,6 +1,6 @@
 /**
- * Central brand, SEO, and monetization configuration.
- * Change these values once to rebrand or update pricing across every page.
+ * Central brand, SEO, and feature-flag configuration.
+ * Pro monetization is intentionally parked for the initial free launch (see PRO_ROADMAP.md).
  */
 export const SITE = {
   name: 'Neatbook',
@@ -10,21 +10,19 @@ export const SITE = {
   url: 'https://neatbook.app',
   email: 'hello@neatbook.app',
   twitterHandle: '@neatbookapp',
-  pricing: {
+  features: {
     /**
-     * Flip to `false` during an initial free validation launch to unlock all Pro themes & CSS tools for everyone.
+     * Parked for initial free launch. Flip to `true` (and restore the #pricing section)
+     * once traffic is validated to re-enable Pro themes, Custom CSS, device tuning, and licensing.
      */
-    enablePaywall: true,
+    enableProTier: false,
+  },
+  pricing: {
+    enablePaywall: false,
     launchPrice: '$29',
     regularPrice: '$39',
     billingLabel: 'One-time lifetime license',
-    /**
-     * Replace with your live Lemon Squeezy / Paddle checkout URL once created.
-     */
     checkoutUrl: 'https://neatbook.lemonsqueezy.com/checkout/buy/pro-lifetime',
-    /**
-     * Local demo key accepted when ALLOW_DEMO_LICENSE is enabled or in offline preview.
-     */
     demoKeyHint: 'NEATBOOK-PRO-DEMO',
   },
 } as const;

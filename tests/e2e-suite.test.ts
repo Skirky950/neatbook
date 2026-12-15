@@ -10,7 +10,7 @@ import {
 } from '@/lib/epub/parsers';
 import { compileEpub } from '@/lib/epub/compiler';
 import { runPreflight } from '@/lib/epub/preflight';
-import { DEFAULT_TYPOGRAPHY, generateThemeCss, THEME_LIST } from '@/lib/epub/themes';
+import { DEFAULT_TYPOGRAPHY, generateThemeCss, PUBLIC_THEME_LIST, THEME_LIST } from '@/lib/epub/themes';
 import { sanitizeHtmlToXhtml } from '@/lib/epub/sanitizer';
 import {
   clearStoredLicense,
@@ -353,8 +353,11 @@ describe('E2E Themes, Preflight, Security & Licensing', () => {
     expect(report.checks.find((c) => c.id === 'cover')?.status).toBe('warn');
   });
 
-  it('activates, persists, and clears demo Pro license key cleanly', async () => {
-    expect(getStoredLicense().isPro).toBe(false);
+  it('hides parked Pro themes in public UI while preserving license verification logic', async () => {
+    expect(THEME_LIST).toHaveLength(6);
+    expect(PUBLIC_THEME_LIST).toHaveLength(3);
+    expect(PUBLIC_THEME_LIST.every((t) => !t.isPro)).toBe(true);
+
     const bad = await verifyAndActivateLicense('BAD-KEY-123');
     expect(bad.ok).toBe(false);
 
@@ -363,6 +366,6 @@ describe('E2E Themes, Preflight, Security & Licensing', () => {
     expect(getStoredLicense().isPro).toBe(true);
 
     clearStoredLicense();
-    expect(getStoredLicense().isPro).toBe(false);
+    expect(getStoredLicense().source).toBe('paywall-disabled');
   });
 });

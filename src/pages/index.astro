@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { StudioApp } from '@/components/StudioApp';
-import { PricingLicenseInput } from '@/components/PricingLicenseInput';
 import { SITE } from '@/config/site';
 
 const faqs = [
@@ -19,7 +18,7 @@ const faqs = [
   },
   {
     q: 'Why build this instead of using Calibre or Vellum?',
-    a: 'Generic converters preserve broken inline CSS, while desktop layout suites cost $150–$250. Neatbook stays focused on clean, immediate EPUB 3 typesetting in the browser.',
+    a: 'Generic converters preserve broken inline CSS, while desktop layout suites are heavy or expensive. Neatbook focuses on clean, immediate EPUB 3 typesetting right in your browser for free.',
   },
 ];
 
@@ -146,100 +145,10 @@ const jsonLd = [
               class="flex items-baseline justify-between rounded-lg px-4 py-3.5 transition hover:bg-[#f3d3bd]/35"
             >
               <span class="font-medium text-[#333333]">Theme Gallery</span>
-              <span class="text-xs text-[#5e5e5e]">6 reader styles</span>
+              <span class="text-xs text-[#5e5e5e]">Reader styles</span>
             </a>
           </li>
         </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- Airy Pricing Section (Pro lives exclusively here) -->
-  <section id="pricing" class="relative mx-auto mt-24 max-w-[1380px] scroll-mt-20 px-5 sm:px-8">
-    <div class="pointer-events-none absolute inset-0 -z-10 overflow-visible" aria-hidden="true">
-      <div
-        class="absolute right-[10%] top-6 h-80 w-96 rounded-full opacity-30 blur-[110px]"
-        style="background: radial-gradient(circle, #48e5c2 0%, transparent 70%);"
-      />
-      <div
-        class="absolute bottom-0 left-[12%] h-72 w-80 rounded-full opacity-55 blur-[110px]"
-        style="background: radial-gradient(circle, #f3d3bd 0%, transparent 72%);"
-      />
-    </div>
-
-    <div class="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-      <div>
-        <h2 class="font-display text-3xl font-semibold tracking-tight text-[#333333]">
-          Simple pricing
-        </h2>
-        <p class="mt-1 text-sm text-[#5e5e5e]">
-          Free for core formatting. One-time license if you want Pro themes and custom CSS.
-        </p>
-      </div>
-      <p class="text-xs text-[#5e5e5e]">No subscriptions · No account required</p>
-    </div>
-
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-      <!-- Standard -->
-      <div class="soft-float flex flex-col justify-between rounded-xl bg-white/88 p-7 backdrop-blur-sm sm:p-9">
-        <div>
-          <div class="flex items-baseline justify-between">
-            <h3 class="font-display text-lg font-semibold text-[#333333]">Standard</h3>
-            <span class="font-display text-3xl font-semibold tabular-nums text-[#333333]">$0</span>
-          </div>
-          <p class="mt-1 text-xs text-[#5e5e5e]">Unlimited local conversions, forever.</p>
-
-          <ul class="mt-6 space-y-3 text-sm text-[#333333]">
-            <li>Markdown, HTML, Plain Text &amp; existing EPUB import</li>
-            <li>Strict XHTML sanitization &amp; validated EPUB 3.2 export</li>
-            <li>Cover upload &amp; automatic typographic cover generator</li>
-            <li>Classic Serif, Modern Sans &amp; High-Contrast E-Ink themes</li>
-            <li>Typography controls, drop caps &amp; scene breaks</li>
-          </ul>
-        </div>
-
-        <a
-          href="#studio"
-          class="mt-8 block rounded-md bg-[#f3d3bd]/50 py-2.5 text-center text-xs font-semibold text-[#333333] transition hover:bg-[#f3d3bd]/80"
-        >
-          Use Free
-        </a>
-      </div>
-
-      <!-- Pro Lifetime -->
-      <div class="soft-float flex flex-col justify-between rounded-xl bg-white/92 p-7 backdrop-blur-sm sm:p-9">
-        <div>
-          <div class="flex items-baseline justify-between">
-            <h3 class="font-display text-lg font-semibold text-[#333333]">Pro Lifetime</h3>
-            <span class="font-display text-3xl font-semibold tabular-nums text-[#333333]">
-              {SITE.pricing.launchPrice}
-            </span>
-          </div>
-          <p class="mt-1 text-xs text-[#5e5e5e]">
-            One-time payment via Lemon Squeezy. License key unlocks permanently.
-          </p>
-
-          <ul class="mt-6 space-y-3 text-sm text-[#333333]">
-            <li>Everything in Standard</li>
-            <li>Kanagawa Night, Sepia Literary &amp; Technical Code themes</li>
-            <li>Custom CSS injection into <code>OEBPS/Styles/theme.css</code></li>
-            <li>Device-tuned Send-to-Kindle &amp; Kobo export profiles</li>
-            <li>All future themes and export presets included</li>
-          </ul>
-        </div>
-
-        <div>
-          <a
-            href={SITE.pricing.checkoutUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mt-8 block rounded-md bg-[#48e5c2] py-2.5 text-center text-xs font-semibold text-[#333333] shadow-[0_8px_22px_-8px_rgba(72,229,194,0.85)] transition hover:bg-[#3ad8b4]"
-          >
-            Buy Lifetime License ({SITE.pricing.launchPrice})
-          </a>
-
-          <PricingLicenseInput client:load />
-        </div>
       </div>
     </div>
   </section>

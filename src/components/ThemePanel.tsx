@@ -1,4 +1,5 @@
-import { THEME_LIST } from '@/lib/epub/themes';
+import { SITE } from '@/config/site';
+import { PUBLIC_THEME_LIST } from '@/lib/epub/themes';
 import type {
   DeviceProfile,
   HeadingStyle,
@@ -15,6 +16,8 @@ interface ThemePickerGridProps {
 }
 
 export function ThemePickerGrid({ themeId, isPro, onSelectTheme }: ThemePickerGridProps) {
+  const showProBadges = SITE.features.enableProTier;
+
   return (
     <div className="space-y-3">
       <div className="flex items-baseline justify-between">
@@ -22,8 +25,8 @@ export function ThemePickerGrid({ themeId, isPro, onSelectTheme }: ThemePickerGr
         <span className="text-[11px] text-[#5e5e5e]">Updates preview live</span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        {THEME_LIST.map((theme) => {
+      <div className={`grid gap-2.5 ${PUBLIC_THEME_LIST.length <= 3 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+        {PUBLIC_THEME_LIST.map((theme) => {
           const selected = theme.id === themeId;
           return (
             <button
@@ -35,7 +38,7 @@ export function ThemePickerGrid({ themeId, isPro, onSelectTheme }: ThemePickerGr
               }`}
             >
               <div
-                className="flex h-12 w-full items-center justify-between px-2.5"
+                className="flex h-12 w-full items-center justify-between px-3"
                 style={{
                   backgroundColor: theme.swatch.bg,
                   color: theme.swatch.fg,
@@ -52,11 +55,14 @@ export function ThemePickerGrid({ themeId, isPro, onSelectTheme }: ThemePickerGr
                   style={{ backgroundColor: theme.swatch.accent }}
                 />
               </div>
-              <div className="flex items-center justify-between gap-1 px-2.5 py-1.5">
-                <span className="truncate text-[11px] font-medium text-[#333333]">
-                  {theme.name}
-                </span>
-                {theme.isPro && !isPro && (
+              <div className="flex items-center justify-between gap-2 px-3 py-2">
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-medium text-[#333333]">{theme.name}</div>
+                  {PUBLIC_THEME_LIST.length <= 3 && (
+                    <div className="mt-0.5 truncate text-[11px] text-[#5e5e5e]">{theme.tagline}</div>
+                  )}
+                </div>
+                {showProBadges && theme.isPro && !isPro && (
                   <span className="shrink-0 text-[10px] font-medium text-[#138a72]">Pro</span>
                 )}
               </div>
@@ -79,6 +85,8 @@ export function TypographyControls({
   isPro,
   onUpdateTypography,
 }: TypographyControlsProps) {
+  const showProControls = SITE.features.enableProTier;
+
   return (
     <div className="space-y-5">
       <div className="text-xs font-semibold text-[#333333]">Typography &amp; Layout</div>
@@ -134,7 +142,7 @@ export function TypographyControls({
         </label>
       </div>
 
-      {/* Clean Dropdowns / Segmented Pairs */}
+      {/* Layout Selectors */}
       <div className="grid grid-cols-2 gap-3 text-xs">
         <label className="space-y-1">
           <span className="block text-[#5e5e5e]">Paragraphs</span>
@@ -163,7 +171,7 @@ export function TypographyControls({
           </select>
         </label>
 
-        <label className="space-y-1">
+        <label className={`space-y-1 ${!showProControls ? 'col-span-2' : ''}`}>
           <span className="block text-[#5e5e5e]">Scene break</span>
           <select
             value={typography.sceneBreak}
@@ -176,20 +184,22 @@ export function TypographyControls({
           </select>
         </label>
 
-        <label className="space-y-1">
-          <span className="block text-[#5e5e5e]">Device tuning</span>
-          <select
-            value={typography.deviceProfile}
-            onChange={(e) =>
-              onUpdateTypography({ deviceProfile: e.target.value as DeviceProfile })
-            }
-            className="w-full rounded-md bg-[#fcfaf9] px-2.5 py-1.5 text-xs text-[#333333] outline-none ring-1 ring-[#333333]/10 focus:ring-2 focus:ring-[#48e5c2]"
-          >
-            <option value="universal">Universal EPUB 3</option>
-            <option value="kindle">Kindle{!isPro ? ' (Pro)' : ''}</option>
-            <option value="kobo">Kobo{!isPro ? ' (Pro)' : ''}</option>
-          </select>
-        </label>
+        {showProControls && (
+          <label className="space-y-1">
+            <span className="block text-[#5e5e5e]">Device tuning</span>
+            <select
+              value={typography.deviceProfile}
+              onChange={(e) =>
+                onUpdateTypography({ deviceProfile: e.target.value as DeviceProfile })
+              }
+              className="w-full rounded-md bg-[#fcfaf9] px-2.5 py-1.5 text-xs text-[#333333] outline-none ring-1 ring-[#333333]/10 focus:ring-2 focus:ring-[#48e5c2]"
+            >
+              <option value="universal">Universal EPUB 3</option>
+              <option value="kindle">Kindle{!isPro ? ' (Pro)' : ''}</option>
+              <option value="kobo">Kobo{!isPro ? ' (Pro)' : ''}</option>
+            </select>
+          </label>
+        )}
       </div>
 
       {/* Toggles */}
@@ -214,23 +224,25 @@ export function TypographyControls({
         </label>
       </div>
 
-      {/* Optional Custom CSS */}
-      <div className="border-t border-[#333333]/8 pt-3.5">
-        <div className="mb-1.5 flex items-baseline justify-between text-xs">
-          <label htmlFor="custom-css-popover" className="text-[#5e5e5e]">
-            Custom CSS
-          </label>
-          {!isPro && <span className="text-[10px] font-medium text-[#138a72]">Pro export</span>}
+      {/* Custom CSS (Parked for Pro tier) */}
+      {showProControls && (
+        <div className="border-t border-[#333333]/8 pt-3.5">
+          <div className="mb-1.5 flex items-baseline justify-between text-xs">
+            <label htmlFor="custom-css-popover" className="text-[#5e5e5e]">
+              Custom CSS
+            </label>
+            {!isPro && <span className="text-[10px] font-medium text-[#138a72]">Pro export</span>}
+          </div>
+          <textarea
+            id="custom-css-popover"
+            value={typography.customCss}
+            onChange={(e) => onUpdateTypography({ customCss: e.target.value })}
+            rows={3}
+            placeholder="blockquote { font-size: 0.94em; }"
+            className="w-full rounded-md bg-[#fcfaf9] p-2.5 font-mono text-[11px] text-[#333333] outline-none ring-1 ring-[#333333]/10 focus:ring-2 focus:ring-[#48e5c2]"
+          />
         </div>
-        <textarea
-          id="custom-css-popover"
-          value={typography.customCss}
-          onChange={(e) => onUpdateTypography({ customCss: e.target.value })}
-          rows={3}
-          placeholder="blockquote { font-size: 0.94em; }"
-          className="w-full rounded-md bg-[#fcfaf9] p-2.5 font-mono text-[11px] text-[#333333] outline-none ring-1 ring-[#333333]/10 focus:ring-2 focus:ring-[#48e5c2]"
-        />
-      </div>
+      )}
     </div>
   );
 }

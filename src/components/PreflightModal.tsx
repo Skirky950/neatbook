@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { SITE } from '@/config/site';
 import { THEMES } from '@/lib/epub/themes';
 import type { BookProject, PreflightReport } from '@/lib/epub/types';
 
@@ -29,7 +30,8 @@ export function PreflightModal({
   const usesProTheme = activeTheme.isPro;
   const usesProCss = project.typography.customCss.trim().length > 0;
   const usesProDevice = project.typography.deviceProfile !== 'universal';
-  const blockedByPro = !isPro && (usesProTheme || usesProCss || usesProDevice);
+  const blockedByPro =
+    SITE.features.enableProTier && !isPro && (usesProTheme || usesProCss || usesProDevice);
   const hasFatalError = report.checks.some((c) => c.status === 'fail');
 
   return (

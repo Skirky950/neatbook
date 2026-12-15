@@ -1,3 +1,4 @@
+import { SITE } from '@/config/site';
 import type { ThemeDefinition, ThemeId, TypographySettings } from './types';
 
 export const DEFAULT_TYPOGRAPHY: TypographySettings = {
@@ -198,6 +199,13 @@ p code, li code {
 };
 
 export const THEME_LIST: ThemeDefinition[] = Object.values(THEMES);
+
+/**
+ * Themes currently exposed in the public UI (hides parked Pro themes while enableProTier is false).
+ */
+export const PUBLIC_THEME_LIST: ThemeDefinition[] = SITE.features.enableProTier
+  ? THEME_LIST
+  : THEME_LIST.filter((t) => !t.isPro);
 
 /**
  * Generates the final EPUB stylesheet (or preview-scoped stylesheet) from theme + typography settings.
