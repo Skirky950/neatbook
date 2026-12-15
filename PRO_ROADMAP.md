@@ -31,12 +31,15 @@ All Pro infrastructure has been **built, tested, and cleanly preserved** in the 
 
 ---
 
-## How to Re-Enable Pro Later (10-Minute Checklist)
-1. In `src/config/site.ts`, set `features.enableProTier = true` and `pricing.enablePaywall = true`, and paste your live Lemon Squeezy / Paddle checkout URL into `pricing.checkoutUrl`.
-2. Restore the `#pricing` section (using `<PricingLicenseInput client:load />`) in `src/pages/index.astro`, add `Pricing` back to `navLinks` in `src/layouts/BaseLayout.astro`, and re-link `/refunds` in the footer.
-3. Update `src/pages/privacy.astro` and `src/pages/terms.astro` to mention Lemon Squeezy Merchant of Record checkout & license verification.
-4. In Cloudflare Dashboard → `neatbook` Worker → **Variables and Secrets**, set:
+## Staging & Preview Workflow (Test Pro Safely Anytime)
+- **Production (`main` branch → `https://neatbook.app`):** `PUBLIC_ENABLE_PRO` is unset → 100% free launch, fully indexed by Google.
+- **Staging (`staging` branch → `https://staging.neatbook.app` or Cloudflare Preview URL):** Set `PUBLIC_ENABLE_PRO=true` and `PUBLIC_IS_STAGING=true` in Cloudflare Build Variables (and `ALLOW_DEMO_LICENSE=true` in Runtime Variables) → enables all 6 themes, Custom CSS, Kindle/Kobo profiles, `#pricing`, `NEATBOOK-PRO-DEMO`, a subtle `Staging` header tag, and automatic `<meta name="robots" content="noindex, nofollow" />`.
+
+## How to Re-Enable Pro on Production Later (5-Minute Checklist)
+1. In Cloudflare Dashboard → `neatbook` Worker → **Build Variables (Production)**, set `PUBLIC_ENABLE_PRO=true` (and paste your live Lemon Squeezy checkout URL in `src/config/site.ts`).
+2. Update `src/pages/privacy.astro` and `src/pages/terms.astro` to mention Lemon Squeezy Merchant of Record checkout & license verification.
+3. In Cloudflare Dashboard → `neatbook` Worker → **Runtime Variables & Secrets (Production)**, set:
    - `LEMONSQUEEZY_API_KEY` (Secret)
    - `LEMONSQUEEZY_STORE_ID`
    - `ALLOW_DEMO_LICENSE` = `false`
-5. Run `npm test && npm run build && git push`.
+4. Push to `main` (auto-deploys to `https://neatbook.app`).

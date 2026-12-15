@@ -33,6 +33,7 @@ const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN;
 const navLinks = [
   { href: '/epub-themes', label: 'Themes' },
   { href: '/guides', label: 'Guides' },
+  ...(SITE.features.enableProTier ? [{ href: '/#pricing', label: 'Pricing' }] : []),
 ];
 ---
 
@@ -43,6 +44,7 @@ const navLinks = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {SITE.features.isStaging && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#fcfaf9" />
@@ -123,6 +125,13 @@ const navLinks = [
         <a href="/" class="flex items-center gap-2.5 text-[#333333]">
           <img src="/favicon.svg" alt="" width="24" height="24" class="rounded-md" />
           <span class="font-display text-[17px] font-semibold tracking-tight">{SITE.name}</span>
+          {
+            SITE.features.isStaging && (
+              <span class="rounded bg-[#f3d3bd] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#333333]">
+                Staging
+              </span>
+            )
+          }
         </a>
 
         <nav aria-label="Primary navigation" class="hidden items-center gap-6 sm:flex sm:gap-7">
@@ -273,6 +282,7 @@ const navLinks = [
           <span class="text-[#333333]/20" aria-hidden="true">|</span>
           <a href="/privacy" class="hover:text-[#333333]">Privacy</a>
           <a href="/terms" class="hover:text-[#333333]">Terms</a>
+          {SITE.features.enableProTier && <a href="/refunds" class="hover:text-[#333333]">Refunds</a>}
           <span class="text-[#5e5e5e]/60">© {new Date().getFullYear()}</span>
         </div>
       </div>

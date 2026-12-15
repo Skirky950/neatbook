@@ -1,7 +1,13 @@
 /**
  * Central brand, SEO, and feature-flag configuration.
- * Pro monetization is intentionally parked for the initial free launch (see PRO_ROADMAP.md).
+ * - Production (default): PUBLIC_ENABLE_PRO is unset -> clean 100%-free launch.
+ * - Staging / Previews: set PUBLIC_ENABLE_PRO=true and PUBLIC_IS_STAGING=true
+ *   in Cloudflare Build Variables (Previews) to test Pro themes, Custom CSS,
+ *   device profiles, and Pricing without affecting neatbook.app.
  */
+const enableProTier = import.meta.env.PUBLIC_ENABLE_PRO === 'true';
+const isStaging = import.meta.env.PUBLIC_IS_STAGING === 'true';
+
 export const SITE = {
   name: 'Neatbook',
   tagline: 'Turn messy files into clean modern ebooks — 100% in your browser.',
@@ -11,14 +17,11 @@ export const SITE = {
   email: 'hello@neatbook.app',
   twitterHandle: '@neatbookapp',
   features: {
-    /**
-     * Parked for initial free launch. Flip to `true` (and restore the #pricing section)
-     * once traffic is validated to re-enable Pro themes, Custom CSS, device tuning, and licensing.
-     */
-    enableProTier: false,
+    enableProTier,
+    isStaging,
   },
   pricing: {
-    enablePaywall: false,
+    enablePaywall: enableProTier,
     launchPrice: '$29',
     regularPrice: '$39',
     billingLabel: 'One-time lifetime license',
