@@ -1,7 +1,3 @@
 name = "neatbook"
 compatibility_date = "2025-03-01"
 pages_build_output_dir = "dist"
-
-[vars]
-# Optional: set to "true" to accept demo license keys in staging
-ALLOW_DEMO_LICENSE = "true"
