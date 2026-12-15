@@ -1,6 +1,7 @@
 name = "neatbook"
 main = "worker/index.ts"
 compatibility_date = "2025-03-01"
+keep_vars = true
 
 [assets]
 directory = "./dist"
