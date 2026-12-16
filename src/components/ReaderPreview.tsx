@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { NavArrowLeft, NavArrowRight, Refresh } from 'iconoir-react';
 import { generateThemeCss, THEMES } from '@/lib/epub/themes';
 import type { BookProject } from '@/lib/epub/types';
 
@@ -93,24 +93,24 @@ export function ReaderPreview({
 
   return (
     <div className="relative flex flex-col">
-      {/* Ambient Blurred Background Aura (Turquoise + Desert Sand) */}
+      {/* Subtle reading-room ambient aura */}
       <div
         className="pointer-events-none absolute inset-0 -z-10 overflow-visible"
         aria-hidden="true"
       >
         <div
-          className="absolute right-4 top-8 h-80 w-80 rounded-full opacity-35 blur-[95px]"
-          style={{ background: 'radial-gradient(circle, #48e5c2 0%, transparent 70%)' }}
+          className="absolute right-4 top-8 h-80 w-80 rounded-full opacity-16 blur-[95px]"
+          style={{ background: 'radial-gradient(circle, #1b4d3e 0%, transparent 72%)' }}
         />
         <div
-          className="absolute bottom-6 left-4 h-80 w-80 rounded-full opacity-65 blur-[100px]"
-          style={{ background: 'radial-gradient(circle, #f3d3bd 0%, transparent 72%)' }}
+          className="absolute bottom-6 left-4 h-80 w-80 rounded-full opacity-22 blur-[100px]"
+          style={{ background: 'radial-gradient(circle, #a87b32 0%, transparent 74%)' }}
         />
       </div>
 
-      {/* Minimal View & Size Bar (device color swatches removed) */}
+      {/* Minimal View & Size Bar */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-1">
-        <div className="flex items-center gap-5 text-xs">
+        <div className="flex items-center gap-5 text-[14px]">
           {(
             [
               { id: 'read', label: 'Read' },
@@ -127,8 +127,8 @@ export function ReaderPreview({
               }}
               className={`pb-1 font-medium transition ${
                 viewMode === mode.id
-                  ? 'border-b-2 border-[#48e5c2] text-[#333333]'
-                  : 'border-b-2 border-transparent text-[#5e5e5e] hover:text-[#333333]'
+                  ? 'border-b-2 border-[#1b4d3e] text-[#1b4d3e]'
+                  : 'border-b-2 border-transparent text-[#5a4d43] hover:text-[#1f1814]'
               }`}
             >
               {mode.label}
@@ -136,7 +136,7 @@ export function ReaderPreview({
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px]">
+        <div className="flex items-center gap-1.5 text-[13px]">
           {(
             [
               { id: 'pocket', label: 'Pocket' },
@@ -148,10 +148,10 @@ export function ReaderPreview({
               key={sz.id}
               type="button"
               onClick={() => setFrameSize(sz.id)}
-              className={`rounded px-2 py-0.5 transition ${
+              className={`rounded-[6px] px-2.5 py-1 transition ${
                 frameSize === sz.id
-                  ? 'bg-[#333333] font-medium text-[#fcfaf9]'
-                  : 'text-[#5e5e5e] hover:text-[#333333]'
+                  ? 'bg-[#1f1814] font-medium text-[#fdfbf7]'
+                  : 'text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]'
               }`}
             >
               {sz.label}
@@ -165,9 +165,8 @@ export function ReaderPreview({
         <style dangerouslySetInnerHTML={{ __html: scopedCss }} />
 
         {viewMode === 'stack' ? (
-          /* 3D Perspective Chapter Stack */
           <div className="chapter-stack-stage flex w-full max-w-[460px] flex-col items-center">
-            <div className="mb-4 flex w-full items-center justify-between text-xs text-[#5e5e5e]">
+            <div className="mb-4 flex w-full items-center justify-between text-[14px] tabular-nums text-[#5a4d43]">
               <span>{chapterCount} chapters</span>
               <span>Click any sheet to read</span>
             </div>
@@ -187,35 +186,35 @@ export function ReaderPreview({
                     onMouseEnter={() => setHoveredStackIdx(idx)}
                     onMouseLeave={() => setHoveredStackIdx(null)}
                     onClick={() => goToChapter(idx, true)}
-                    className="group relative -mt-12 w-full rounded-lg text-left transition-all duration-200 ease-out first:mt-0"
+                    className="group relative -mt-12 w-full rounded-[8px] text-left transition-all duration-200 ease-out first:mt-0"
                     style={{
                       transform: `translateY(${liftY}px) scale(${isHovered ? Math.min(1.01, scale + 0.03) : scale}) rotateX(${isHovered ? 2 : 7}deg)`,
                       transformOrigin: 'top center',
                       zIndex: isHovered ? 40 : idx + 1,
                       background: isSelected
-                        ? 'linear-gradient(180deg, #383838 0%, #2a2a2a 100%)'
-                        : 'linear-gradient(180deg, #4b4b4b 0%, #383838 100%)',
+                        ? 'linear-gradient(180deg, #271e19 0%, #1b1410 100%)'
+                        : 'linear-gradient(180deg, #362a23 0%, #271e19 100%)',
                       boxShadow: isSelected
-                        ? '0 22px 42px -12px rgba(51,51,51,0.42), inset 0 2px 0 #48e5c2'
+                        ? '0 22px 42px -12px rgba(31,24,20,0.44), inset 0 2px 0 #a87b32'
                         : isHovered
-                          ? '0 22px 42px -12px rgba(51,51,51,0.38), inset 0 1px 0 rgba(255,255,255,0.25)'
-                          : '0 14px 28px -10px rgba(51,51,51,0.28), inset 0 1px 0 rgba(255,255,255,0.14)',
+                          ? '0 22px 42px -12px rgba(31,24,20,0.38), inset 0 1px 0 rgba(253,251,247,0.25)'
+                          : '0 14px 28px -10px rgba(31,24,20,0.3), inset 0 1px 0 rgba(253,251,247,0.12)',
                       padding: '18px 20px 26px',
                       minHeight: '132px',
                     }}
                   >
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className={isSelected ? 'font-medium text-[#48e5c2]' : 'text-[#f3d3bd]'}>
+                    <div className="flex items-center justify-between text-[13px]">
+                      <span className={isSelected ? 'font-medium text-[#a87b32]' : 'text-[#ebe3d5]'}>
                         Chapter {idx + 1}
                       </span>
-                      <span className="tabular-nums text-white/55">
+                      <span className="tabular-nums text-[#f6f1e7]/65">
                         {ch.wordCount.toLocaleString()} words
                       </span>
                     </div>
-                    <div className="mt-1.5 text-base font-medium tracking-tight text-[#fcfaf9]">
+                    <div className="font-display mt-1.5 text-[19px] font-semibold tracking-[-0.02em] text-[#fdfbf7]">
                       {ch.title || `Chapter ${idx + 1}`}
                     </div>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/65">
+                    <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[#f6f1e7]/70">
                       {stripHtmlForExcerpt(ch.xhtmlBody) || 'Empty chapter sheet'}
                     </p>
                   </button>
@@ -224,19 +223,19 @@ export function ReaderPreview({
             </div>
           </div>
         ) : (
-          /* Single Timeless Matte Graphite E-Reader Hardware Unit */
+          /* Matte Espresso E-Reader Hardware Unit */
           <div
             className={`w-full ${frameWidthClass} transition-all duration-300`}
             style={{
-              background: 'linear-gradient(165deg, #3e3e3e 0%, #2b2b2b 100%)',
-              border: '1px solid #242424',
+              background: 'linear-gradient(165deg, #2b221c 0%, #1a1411 100%)',
+              border: '1px solid #140f0c',
               borderRadius: '14px',
               padding: '14px 14px 16px',
               boxShadow: `
-                0 30px 60px -18px rgba(51, 51, 51, 0.28),
-                0 8px 20px -6px rgba(51, 51, 51, 0.14),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.1)
+                0 30px 60px -18px rgba(31, 24, 20, 0.32),
+                0 8px 20px -6px rgba(31, 24, 20, 0.16),
+                inset 0 1px 0 rgba(253, 251, 247, 0.1),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.15)
               `,
             }}
           >
@@ -245,17 +244,17 @@ export function ReaderPreview({
               className="relative overflow-hidden"
               style={{
                 borderRadius: '5px',
-                border: '1px solid rgba(51,51,51,0.28)',
+                border: '1px solid rgba(31,24,20,0.34)',
                 boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.24)',
-                backgroundColor: viewMode === 'cover' ? '#2c2c2c' : theme.swatch.bg,
+                backgroundColor: viewMode === 'cover' ? '#241c17' : theme.swatch.bg,
               }}
             >
               {/* Running Header */}
               <div
-                className={`flex items-center justify-between border-b px-3.5 py-1.5 text-[10px] ${
+                className={`flex items-center justify-between border-b px-3.5 py-1.5 text-[11px] ${
                   viewMode === 'cover' || isDarkScreen
-                    ? 'border-white/10 text-white/55'
-                    : 'border-black/10 text-black/50'
+                    ? 'border-white/10 text-white/60'
+                    : 'border-black/10 text-black/55'
                 }`}
               >
                 <span className="max-w-[65%] truncate">
@@ -264,7 +263,7 @@ export function ReaderPreview({
                 <span className="tabular-nums">
                   {viewMode === 'cover'
                     ? 'Cover'
-                    : `${String(safeIndex + 1).padStart(2, '0')} / ${String(Math.max(1, chapterCount)).padStart(2, '0')}`}
+                    : `Chapter ${safeIndex + 1} of ${Math.max(1, chapterCount)}`}
                 </span>
               </div>
 
@@ -277,7 +276,7 @@ export function ReaderPreview({
               >
                 {viewMode === 'cover' ? (
                   project.metadata.coverImage ? (
-                    <div className="flex h-full items-center justify-center bg-[#282828] p-5">
+                    <div className="flex h-full items-center justify-center bg-[#211a15] p-5">
                       <img
                         src={project.metadata.coverImage.dataUrl}
                         alt="Book cover"
@@ -285,16 +284,16 @@ export function ReaderPreview({
                       />
                     </div>
                   ) : (
-                    <div className="flex h-full flex-col items-center justify-center bg-[#2e2e2e] p-8 text-center">
+                    <div className="flex h-full flex-col items-center justify-center bg-[#241c17] p-8 text-center">
                       <div className="px-6 py-8">
-                        <div className="text-xs font-medium text-[#48e5c2]">No cover yet</div>
-                        <div className="mt-2.5 text-lg font-medium text-[#fcfaf9]">
+                        <div className="text-[13px] font-medium text-[#a87b32]">No cover yet</div>
+                        <div className="font-display mt-2.5 text-[22px] font-semibold tracking-[-0.02em] text-[#fdfbf7]">
                           {project.metadata.title || 'Untitled Book'}
                         </div>
-                        <div className="mt-1 text-xs text-[#f3d3bd]">
+                        <div className="mt-1 text-[14px] text-[#ebe3d5]">
                           {project.metadata.author || 'Anonymous'}
                         </div>
-                        <p className="mt-5 max-w-[210px] text-[11px] leading-relaxed text-white/55">
+                        <p className="mt-5 max-w-[220px] text-[13px] leading-relaxed text-[#f6f1e7]/65">
                           Open Book &amp; Cover in the toolbar to upload or auto-generate a cover.
                         </p>
                       </div>
@@ -311,7 +310,7 @@ export function ReaderPreview({
                     <div dangerouslySetInnerHTML={{ __html: chapter.xhtmlBody }} />
                   </div>
                 ) : (
-                  <div className="flex h-full items-center justify-center p-8 text-center text-xs text-[#5e5e5e]">
+                  <div className="flex h-full items-center justify-center p-8 text-center text-[14px] text-[#5a4d43]">
                     Add or import a chapter to preview your formatted book.
                   </div>
                 )}
@@ -328,9 +327,9 @@ export function ReaderPreview({
                     onClick={() => goToChapter(safeIndex - 1, true)}
                     title="Previous chapter"
                     aria-label="Previous chapter"
-                    className="flex h-7 w-9 items-center justify-center rounded bg-[#3a3a3a] text-[#fcfaf9] shadow-[0_2px_0_#1c1c1c,inset_0_1px_0_rgba(255,255,255,0.12)] transition active:translate-y-[1px] disabled:opacity-35"
+                    className="flex h-7 w-9 items-center justify-center rounded bg-[#322821] text-[#fdfbf7] shadow-[0_2px_0_#140f0c,inset_0_1px_0_rgba(253,251,247,0.12)] transition active:translate-y-[1px] disabled:opacity-35"
                   >
-                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <NavArrowLeft width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
@@ -338,13 +337,13 @@ export function ReaderPreview({
                     onClick={() => goToChapter(safeIndex + 1, true)}
                     title="Next chapter"
                     aria-label="Next chapter"
-                    className="flex h-7 w-9 items-center justify-center rounded bg-[#3a3a3a] text-[#fcfaf9] shadow-[0_2px_0_#1c1c1c,inset_0_1px_0_rgba(255,255,255,0.12)] transition active:translate-y-[1px] disabled:opacity-35"
+                    className="flex h-7 w-9 items-center justify-center rounded bg-[#322821] text-[#fdfbf7] shadow-[0_2px_0_#140f0c,inset_0_1px_0_rgba(253,251,247,0.12)] transition active:translate-y-[1px] disabled:opacity-35"
                   >
-                    <ChevronRight className="h-3.5 w-3.5" />
+                    <NavArrowRight width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                   </button>
                 </div>
 
-                <div className="hidden select-none text-[10px] text-white/45 sm:block">
+                <div className="hidden select-none text-[12px] text-[#f6f1e7]/50 sm:block">
                   {theme.name}
                 </div>
               </div>
@@ -358,8 +357,9 @@ export function ReaderPreview({
                     triggerEinkFlash();
                   }}
                   title="Simulate E-Ink display refresh"
-                  className="flex h-7 items-center justify-center rounded bg-[#48e5c2] px-3 text-[10px] font-semibold tracking-wide text-[#333333] shadow-[0_2px_0_#269c82,inset_0_1px_0_rgba(255,255,255,0.45)] transition active:translate-y-[1px]"
+                  className="inline-flex h-7 items-center gap-1.5 rounded bg-[#1b4d3e] px-3 text-[13px] font-medium text-[#fdfbf7] shadow-[0_2px_0_#0f2d24,inset_0_1px_0_rgba(253,251,247,0.18)] transition hover:bg-[#133a2e] active:translate-y-[1px]"
                 >
+                  <Refresh width={14} height={14} strokeWidth={1.5} aria-hidden="true" />
                   Refresh
                 </button>
               </div>
@@ -368,8 +368,8 @@ export function ReaderPreview({
         )}
       </div>
 
-      {/* Floating Graphite Chapter Scrubber */}
-      <div className="mx-auto mt-4 w-full max-w-[540px] rounded-lg bg-[#333333]/92 px-4 py-2.5 text-[#fcfaf9] shadow-[0_14px_32px_-12px_rgba(51,51,51,0.35)] backdrop-blur-md">
+      {/* Floating Espresso Chapter Scrubber */}
+      <div className="mx-auto mt-4 w-full max-w-[540px] rounded-[8px] bg-[#1f1814] px-4 py-2.5 text-[#fdfbf7] shadow-[0_14px_32px_-12px_rgba(31,24,20,0.38)]">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-0.5">
             <button
@@ -377,18 +377,18 @@ export function ReaderPreview({
               disabled={safeIndex === 0}
               onClick={() => goToChapter(safeIndex - 1, true)}
               aria-label="Step to previous chapter"
-              className="flex h-6 w-6 items-center justify-center text-white/55 transition hover:text-white disabled:opacity-25"
+              className="flex h-7 w-7 items-center justify-center text-[#f6f1e7]/60 transition hover:text-[#fdfbf7] disabled:opacity-25"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <NavArrowLeft width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
             </button>
             <button
               type="button"
               disabled={safeIndex >= chapterCount - 1}
               onClick={() => goToChapter(safeIndex + 1, true)}
               aria-label="Step to next chapter"
-              className="flex h-6 w-6 items-center justify-center text-white/55 transition hover:text-white disabled:opacity-25"
+              className="flex h-7 w-7 items-center justify-center text-[#f6f1e7]/60 transition hover:text-[#fdfbf7] disabled:opacity-25"
             >
-              <ChevronRight className="h-3.5 w-3.5" />
+              <NavArrowRight width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
             </button>
           </div>
 
@@ -406,7 +406,7 @@ export function ReaderPreview({
               />
             )}
 
-            <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[1px] bg-white/12" />
+            <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-[1px] bg-white/15" />
 
             <div className="relative z-10 flex w-full items-center justify-between">
               {project.chapters.map((ch, idx) => {
@@ -417,20 +417,20 @@ export function ReaderPreview({
                     type="button"
                     onMouseEnter={() => setScrubberHoverIdx(idx)}
                     onClick={() => goToChapter(idx, true)}
-                    title={`${idx + 1}. ${ch.title}`}
+                    title={`Chapter ${idx + 1}: ${ch.title}`}
                     className="group flex flex-col items-center px-1.5 py-0.5 focus:outline-none"
                   >
                     <span
                       className={`h-1.5 w-1.5 rounded-full transition ${
-                        active ? 'bg-[#48e5c2]' : 'bg-white/30 group-hover:bg-white/80'
+                        active ? 'bg-[#a87b32]' : 'bg-white/30 group-hover:bg-white/80'
                       }`}
                     />
                     <span
-                      className={`mt-1 text-[10px] tabular-nums transition ${
-                        active ? 'font-medium text-[#48e5c2]' : 'text-white/45 group-hover:text-white/85'
+                      className={`mt-1 text-[11px] tabular-nums transition ${
+                        active ? 'font-medium text-[#a87b32]' : 'text-white/50 group-hover:text-white/90'
                       }`}
                     >
-                      {String(idx + 1).padStart(2, '0')}
+                      {idx + 1}
                     </span>
                   </button>
                 );
@@ -438,11 +438,11 @@ export function ReaderPreview({
             </div>
           </div>
 
-          <div className="hidden min-w-[130px] text-right text-[11px] sm:block">
-            <div className="truncate font-medium text-[#fcfaf9]">
+          <div className="hidden min-w-[130px] text-right text-[12px] sm:block">
+            <div className="truncate font-medium text-[#fdfbf7]">
               {project.chapters[scrubberActiveIdx]?.title || '—'}
             </div>
-            <div className="tabular-nums text-[#f3d3bd]/85">
+            <div className="tabular-nums text-[#ebe3d5]/80">
               {totalWords.toLocaleString()} words
             </div>
           </div>

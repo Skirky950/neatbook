@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { X } from 'lucide-react';
+import { Upload, Xmark } from 'iconoir-react';
 import {
   parseExistingEpub,
   parseHtmlToChapters,
@@ -98,38 +98,33 @@ export function ImportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#333333]/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1f1814]/45 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Import content into Neatbook"
     >
-      <div className="relative w-full max-w-xl overflow-hidden rounded-xl bg-[#fcfaf9] shadow-2xl">
-        {/* Soft corner glow */}
-        <div
-          className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full opacity-35 blur-3xl"
-          style={{ background: '#48e5c2' }}
-          aria-hidden="true"
-        />
-
+      <div className="relative w-full max-w-xl overflow-hidden rounded-[10px] border border-[#d9cebe] bg-[#f6f1e7] shadow-2xl">
         <div className="relative flex items-center justify-between px-6 pt-5 pb-3">
           <div>
-            <h2 className="text-base font-semibold text-[#333333]">Import Source</h2>
-            <p className="text-xs text-[#5e5e5e]">
-              Processed locally in your browser — nothing is uploaded
+            <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+              Import Source
+            </h2>
+            <p className="text-[14px] text-[#5a4d43]">
+              Processed locally in your browser, nothing is uploaded
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-[#5e5e5e] hover:bg-[#333333]/5 hover:text-[#333333]"
+            className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]"
             aria-label="Close import modal"
           >
-            <X className="h-4 w-4" />
+            <Xmark width={20} height={20} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
         {/* Underline Tabs */}
-        <div className="flex gap-5 border-b border-[#333333]/8 px-6">
+        <div className="flex gap-5 border-b border-[#d9cebe] px-6">
           {[
             { id: 'file', label: 'Drop File' },
             { id: 'markdown', label: 'Markdown' },
@@ -143,10 +138,10 @@ export function ImportModal({
                 setActiveTab(id as typeof activeTab);
                 setError(null);
               }}
-              className={`-mb-[1px] border-b-2 py-2.5 text-xs font-medium transition ${
+              className={`-mb-[1px] border-b-2 py-2.5 text-[14px] font-medium transition ${
                 activeTab === id
-                  ? 'border-[#48e5c2] text-[#333333]'
-                  : 'border-transparent text-[#5e5e5e] hover:text-[#333333]'
+                  ? 'border-[#1b4d3e] text-[#1b4d3e]'
+                  : 'border-transparent text-[#5a4d43] hover:text-[#1f1814]'
               }`}
             >
               {label}
@@ -155,24 +150,24 @@ export function ImportModal({
         </div>
 
         <div className="space-y-4 p-6">
-          <div className="flex items-center gap-5 text-xs">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[#333333]">
+          <div className="flex items-center gap-5 text-[14px]">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-[#1f1814]">
               <input
                 type="radio"
                 name="importMode"
                 checked={importMode === 'replace'}
                 onChange={() => setImportMode('replace')}
-                className="accent-[#333333]"
+                className="accent-[#1b4d3e]"
               />
               Replace current book
             </label>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[#333333]">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-[#1f1814]">
               <input
                 type="radio"
                 name="importMode"
                 checked={importMode === 'append'}
                 onChange={() => setImportMode('append')}
-                className="accent-[#333333]"
+                className="accent-[#1b4d3e]"
               />
               Append chapters
             </label>
@@ -191,17 +186,24 @@ export function ImportModal({
                 void handleFiles(e.dataTransfer.files);
               }}
               onClick={() => fileInputRef.current?.click()}
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-12 text-center transition ${
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-[8px] border-2 border-dashed px-6 py-12 text-center transition ${
                 isDragging
-                  ? 'border-[#48e5c2] bg-[#48e5c2]/10'
-                  : 'border-[#333333]/15 bg-white/80 hover:border-[#48e5c2]'
+                  ? 'border-[#1b4d3e] bg-[#1b4d3e]/10'
+                  : 'border-[#d9cebe] bg-[#fdfbf7] hover:border-[#1b4d3e]'
               }`}
             >
-              <p className="text-sm font-semibold text-[#333333]">
+              <Upload
+                width={24}
+                height={24}
+                strokeWidth={1.5}
+                className="mb-3 text-[#1b4d3e]"
+                aria-hidden="true"
+              />
+              <p className="text-[16px] font-semibold text-[#1f1814]">
                 {busy ? 'Sanitizing file...' : 'Drop your file here, or click to select'}
               </p>
-              <p className="mt-1.5 font-mono text-[11px] text-[#5e5e5e]">
-                .epub (clean &amp; re-theme) · .md · .html · .txt
+              <p className="mt-1.5 text-[14px] text-[#5a4d43]">
+                Accepts .epub, .md, .html, or .txt
               </p>
               <input
                 ref={fileInputRef}
@@ -224,20 +226,20 @@ export function ImportModal({
                       ? '<article><h1>Title</h1><p>Paste HTML from a webpage or export. Inline styles are stripped.</p></article>'
                       : 'Chapter 1\n\nPaste plain text. Blank lines create paragraphs; Chapter headers split automatically.'
                 }
-                className="soft-float w-full rounded-lg bg-white p-3.5 font-mono text-xs text-[#333333] outline-none focus:ring-2 focus:ring-[#48e5c2]"
+                className="w-full rounded-[8px] border border-[#d9cebe] bg-[#fdfbf7] p-3.5 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-md px-4 py-2 text-xs text-[#5e5e5e] hover:bg-[#333333]/5 hover:text-[#333333]"
+                  className="rounded-[6px] px-4 py-2 text-[14px] text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handlePasteImport}
-                  className="rounded-md bg-[#48e5c2] px-4 py-2 text-xs font-semibold text-[#333333] hover:bg-[#3ad8b4]"
+                  className="rounded-[6px] bg-[#1b4d3e] px-4 py-2 text-[14px] font-medium text-[#fdfbf7] hover:bg-[#133a2e]"
                 >
                   Import &amp; Clean
                 </button>
@@ -246,7 +248,7 @@ export function ImportModal({
           )}
 
           {error && (
-            <div className="rounded-md bg-[#f3d3bd]/50 px-3.5 py-2.5 text-xs text-[#333333]">
+            <div className="rounded-[6px] border border-[#8c3427]/30 bg-[#8c3427]/[0.08] px-3.5 py-2.5 text-[14px] text-[#8c3427]">
               {error}
             </div>
           )}

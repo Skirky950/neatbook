@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { Upload } from 'iconoir-react';
 import { THEMES } from '@/lib/epub/themes';
 import type { BookMetadata, ThemeId } from '@/lib/epub/types';
 
@@ -56,7 +57,7 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
 
     ctx.fillStyle = theme.swatch.fg;
     ctx.textAlign = 'left';
-    ctx.font = 'bold 84px Georgia, serif';
+    ctx.font = '600 84px "Bodoni Moda", Georgia, serif';
 
     const title = metadata.title.trim() || 'Untitled Book';
     const words = title.split(/\s+/);
@@ -81,12 +82,12 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
     ctx.fillRect(120, 1140, 760, 2);
 
     ctx.fillStyle = theme.swatch.fg;
-    ctx.font = '500 38px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.font = '500 38px "Host Grotesk", sans-serif';
     ctx.fillText(metadata.author.trim() || 'Anonymous', 120, 1218);
 
-    ctx.globalAlpha = 0.55;
-    ctx.font = '500 22px monospace';
-    ctx.fillText((metadata.publisher.trim() || 'NEATBOOK EDITION').toUpperCase(), 120, 1340);
+    ctx.globalAlpha = 0.65;
+    ctx.font = '500 24px "Host Grotesk", sans-serif';
+    ctx.fillText(metadata.publisher.trim() || 'Neatbook Edition', 120, 1340);
 
     const dataUrl = canvas.toDataURL('image/png');
     onUpdate({
@@ -103,12 +104,12 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
       {/* Cover Artwork */}
       <div>
         <div className="mb-3 flex items-baseline justify-between">
-          <h3 className="text-xs font-semibold text-[#333333]">Cover Artwork</h3>
-          <span className="text-[11px] text-[#5e5e5e]/75">2:3 portrait</span>
+          <h3 className="text-[16px] font-semibold text-[#1f1814]">Cover Artwork</h3>
+          <span className="tabular-nums text-[12px] text-[#5a4d43]">2:3 portrait</span>
         </div>
 
         <div className="flex flex-col items-start gap-5 sm:flex-row">
-          <div className="soft-float relative flex h-40 w-27 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white">
+          <div className="relative flex h-40 w-27 shrink-0 items-center justify-center overflow-hidden rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7]">
             {metadata.coverImage?.dataUrl ? (
               <img
                 src={metadata.coverImage.dataUrl}
@@ -116,28 +117,30 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
                 className="h-full w-full object-cover"
               />
             ) : (
-              <span className="px-2 text-center font-mono text-[10px] uppercase text-[#5e5e5e]/60">
-                No Cover
+              <span className="px-2 text-center text-[12px] text-[#5a4d43]">
+                No cover
               </span>
             )}
           </div>
 
           <div className="flex-1 space-y-3">
-            <p className="text-xs leading-relaxed text-[#5e5e5e]">
-              Upload JPG/PNG artwork or generate a typographic cover matched to your active theme.
+            <p className="text-[14px] leading-relaxed text-[#5a4d43]">
+              Upload JPG or PNG artwork, or generate a typographic cover matched to your active
+              theme.
             </p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="rounded-md bg-[#f3d3bd]/45 px-3.5 py-2 text-xs font-medium text-[#333333] transition hover:bg-[#f3d3bd]/75"
+                className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#ebe3d5] px-3.5 py-2 text-[14px] font-medium text-[#1f1814] transition hover:bg-[#e1d6c3]"
               >
+                <Upload width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                 Upload Image
               </button>
               <button
                 type="button"
                 onClick={generateTypographicCover}
-                className="rounded-md bg-[#333333] px-3.5 py-2 text-xs font-medium text-[#fcfaf9] transition hover:bg-[#4a4a4a]"
+                className="rounded-[6px] bg-[#1b4d3e] px-3.5 py-2 text-[14px] font-medium text-[#fdfbf7] transition hover:bg-[#133a2e]"
               >
                 Generate Cover
               </button>
@@ -145,7 +148,7 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
                 <button
                   type="button"
                   onClick={() => onUpdate({ coverImage: undefined })}
-                  className="px-2 py-2 text-xs text-[#5e5e5e] underline underline-offset-4 hover:text-[#333333]"
+                  className="px-2 py-2 text-[14px] text-[#8c3427] underline underline-offset-4 hover:text-[#1f1814]"
                 >
                   Remove
                 </button>
@@ -163,38 +166,38 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
       </div>
 
       {/* Dublin Core Metadata */}
-      <div className="space-y-4">
-        <h3 className="text-xs font-semibold text-[#333333]">Book Metadata</h3>
+      <div className="space-y-4 border-t border-[#d9cebe] pt-5">
+        <h3 className="text-[16px] font-semibold text-[#1f1814]">Book Metadata</h3>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="space-y-1.5 text-xs">
-            <span className="block text-[#5e5e5e]">Title</span>
+          <label className="space-y-1.5 text-[13px]">
+            <span className="block text-[#5a4d43]">Title</span>
             <input
               type="text"
               value={metadata.title}
               onChange={(e) => onUpdate({ title: e.target.value })}
               placeholder="Book title"
-              className="soft-float w-full rounded-md bg-white px-3 py-2 text-xs text-[#333333] outline-none focus:ring-2 focus:ring-[#48e5c2]"
+              className="w-full rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7] px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
             />
           </label>
 
-          <label className="space-y-1.5 text-xs">
-            <span className="block text-[#5e5e5e]">Author</span>
+          <label className="space-y-1.5 text-[13px]">
+            <span className="block text-[#5a4d43]">Author</span>
             <input
               type="text"
               value={metadata.author}
               onChange={(e) => onUpdate({ author: e.target.value })}
               placeholder="Author name"
-              className="soft-float w-full rounded-md bg-white px-3 py-2 text-xs text-[#333333] outline-none focus:ring-2 focus:ring-[#48e5c2]"
+              className="w-full rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7] px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
             />
           </label>
 
-          <label className="space-y-1.5 text-xs">
-            <span className="block text-[#5e5e5e]">Language</span>
+          <label className="space-y-1.5 text-[13px]">
+            <span className="block text-[#5a4d43]">Language</span>
             <select
               value={metadata.language}
               onChange={(e) => onUpdate({ language: e.target.value })}
-              className="soft-float w-full rounded-md bg-white px-3 py-2 text-xs text-[#333333] outline-none focus:ring-2 focus:ring-[#48e5c2]"
+              className="w-full rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7] px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
             >
               {LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>
@@ -204,26 +207,26 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
             </select>
           </label>
 
-          <label className="space-y-1.5 text-xs">
-            <span className="block text-[#5e5e5e]">Publisher / Imprint</span>
+          <label className="space-y-1.5 text-[13px]">
+            <span className="block text-[#5a4d43]">Publisher / Imprint</span>
             <input
               type="text"
               value={metadata.publisher}
               onChange={(e) => onUpdate({ publisher: e.target.value })}
               placeholder="Optional"
-              className="soft-float w-full rounded-md bg-white px-3 py-2 text-xs text-[#333333] outline-none focus:ring-2 focus:ring-[#48e5c2]"
+              className="w-full rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7] px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
             />
           </label>
         </div>
 
-        <label className="block space-y-1.5 text-xs">
-          <span className="block text-[#5e5e5e]">Description</span>
+        <label className="block space-y-1.5 text-[13px]">
+          <span className="block text-[#5a4d43]">Description</span>
           <textarea
             value={metadata.description}
             onChange={(e) => onUpdate({ description: e.target.value })}
             rows={3}
             placeholder="Short synopsis embedded in content.opf..."
-            className="soft-float w-full rounded-md bg-white px-3 py-2 text-xs text-[#333333] outline-none focus:ring-2 focus:ring-[#48e5c2]"
+            className="w-full rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7] px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
           />
         </label>
       </div>

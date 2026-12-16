@@ -1,4 +1,8 @@
 ---
+import '@fontsource/bodoni-moda/600.css';
+import '@fontsource/host-grotesk/400.css';
+import '@fontsource/host-grotesk/500.css';
+import '@fontsource/host-grotesk/600.css';
 import '@/styles/global.css';
 import { SITE } from '@/config/site';
 
@@ -47,7 +51,7 @@ const navLinks = [
     {SITE.features.isStaging && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#fcfaf9" />
+    <meta name="theme-color" content="#f6f1e7" />
 
     <!-- OpenGraph -->
     <meta property="og:site_name" content={SITE.name} />
@@ -62,27 +66,6 @@ const navLinks = [
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-
-    <!-- Non-render-blocking Google Fonts (eliminates external CSS blocking FCP/LCP) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
 
     {
       jsonLdList.map((schema) => (
@@ -116,38 +99,38 @@ const navLinks = [
     }
   </head>
 
-  <body class="relative flex min-h-screen flex-col overflow-x-hidden bg-[#fcfaf9] text-[#333333]">
-    <!-- Subtle ambient top-page atmospheric washes (Turquoise + Desert Sand) -->
+  <body class="relative flex min-h-screen flex-col overflow-x-hidden bg-[#f6f1e7] text-[17px] leading-[1.5] text-[#1f1814]">
+    <!-- Subtle reading-room ambient washes (Banker's Emerald + Antique Brass) -->
     <div
-      class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[660px] overflow-hidden"
+      class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[580px] overflow-hidden"
       aria-hidden="true"
     >
       <div
-        class="absolute -top-28 right-[6%] h-[460px] w-[520px] rounded-full opacity-30 blur-[120px]"
-        style="background: radial-gradient(circle, #48e5c2 0%, transparent 70%);"
+        class="absolute -top-36 right-[4%] h-[440px] w-[520px] rounded-full opacity-15 blur-[125px]"
+        style="background: radial-gradient(circle, #1b4d3e 0%, transparent 72%);"
       />
       <div
-        class="absolute -top-12 left-[2%] h-[420px] w-[480px] rounded-full opacity-55 blur-[130px]"
-        style="background: radial-gradient(circle, #f3d3bd 0%, transparent 72%);"
+        class="absolute -top-24 left-[2%] h-[420px] w-[480px] rounded-full opacity-20 blur-[125px]"
+        style="background: radial-gradient(circle, #a87b32 0%, transparent 74%);"
       />
     </div>
 
-    <!-- Clean borderless frosted top bar -->
-    <header class="sticky top-0 z-40 bg-[#fcfaf9]/80 backdrop-blur-md">
+    <!-- Clean editorial top bar -->
+    <header class="sticky top-0 z-40 border-b border-[#d9cebe]/75 bg-[#f6f1e7]/88 backdrop-blur-md">
       <div class="mx-auto flex h-16 max-w-[1380px] items-center justify-between px-5 sm:px-8">
-        <a href="/" class="flex items-center gap-2.5 text-[#333333]">
-          <img src="/favicon.svg" alt="" width="24" height="24" class="rounded-md" />
-          <span class="font-display text-[17px] font-semibold tracking-tight">{SITE.name}</span>
+        <a href="/" class="flex items-center gap-2.5 text-[#1f1814]">
+          <img src="/favicon.svg" alt="" width="26" height="26" class="rounded-md" />
+          <span class="font-display text-[21px] font-semibold tracking-[-0.02em]">{SITE.name}</span>
           {
             SITE.features.isStaging && (
-              <span class="rounded bg-[#f3d3bd] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#333333]">
+              <span class="rounded bg-[#ebe3d5] px-2 py-0.5 text-[12px] font-medium text-[#5a4d43]">
                 Staging
               </span>
             )
           }
         </a>
 
-        <nav aria-label="Primary navigation" class="hidden items-center gap-6 sm:flex sm:gap-7">
+        <nav aria-label="Primary navigation" class="hidden items-center gap-7 sm:flex">
           {
             navLinks.map((link) => {
               const active =
@@ -158,10 +141,10 @@ const navLinks = [
               return (
                 <a
                   href={link.href}
-                  class={`text-[13.5px] transition ${
+                  class={`text-[14px] transition ${
                     active
-                      ? 'font-semibold text-[#333333] underline decoration-[#48e5c2] decoration-2 underline-offset-8'
-                      : 'text-[#5e5e5e] hover:text-[#333333]'
+                      ? 'font-semibold text-[#1b4d3e] underline decoration-[#1b4d3e] decoration-2 underline-offset-8'
+                      : 'text-[#5a4d43] hover:text-[#1f1814]'
                   }`}
                 >
                   {link.label}
@@ -171,14 +154,14 @@ const navLinks = [
           }
         </nav>
 
-        <!-- Mobile Burger Toggle -->
+        <!-- Mobile Menu Toggle (Iconoir Menu / Xmark, regular 1.5px stroke) -->
         <button
           id="mobile-menu-btn"
           type="button"
           aria-label="Toggle navigation menu"
           aria-expanded="false"
           aria-controls="mobile-menu-panel"
-          class="flex h-9 w-9 items-center justify-center rounded-md text-[#333333] transition hover:bg-[#f3d3bd]/45 sm:hidden"
+          class="flex h-9 w-9 items-center justify-center rounded-md text-[#1f1814] transition hover:bg-[#ebe3d5] sm:hidden"
         >
           <svg
             id="mobile-menu-icon-open"
@@ -187,13 +170,14 @@ const navLinks = [
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2"
+            stroke-width="1.5"
             stroke-linecap="round"
+            stroke-linejoin="round"
             aria-hidden="true"
           >
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
+            <path d="M3 5H21" />
+            <path d="M3 12H21" />
+            <path d="M3 19H21" />
           </svg>
           <svg
             id="mobile-menu-icon-close"
@@ -203,12 +187,12 @@ const navLinks = [
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2"
+            stroke-width="1.5"
             stroke-linecap="round"
+            stroke-linejoin="round"
             aria-hidden="true"
           >
-            <line x1="6" y1="6" x2="18" y2="18" />
-            <line x1="18" y1="6" x2="6" y2="18" />
+            <path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" />
           </svg>
         </button>
       </div>
@@ -217,7 +201,7 @@ const navLinks = [
       <nav
         id="mobile-menu-panel"
         aria-label="Mobile navigation"
-        class="hidden border-t border-[#333333]/8 bg-[#fcfaf9]/98 px-5 py-3 shadow-lg backdrop-blur-md sm:hidden"
+        class="hidden border-t border-[#d9cebe] bg-[#fdfbf7] px-5 py-3 shadow-lg sm:hidden"
       >
         <div class="flex flex-col gap-1">
           {
@@ -230,10 +214,10 @@ const navLinks = [
               return (
                 <a
                   href={link.href}
-                  class={`rounded-md px-3 py-2.5 text-sm font-medium transition ${
+                  class={`rounded-md px-3 py-2.5 text-[14px] font-medium transition ${
                     active
-                      ? 'bg-[#f3d3bd]/45 text-[#333333]'
-                      : 'text-[#5e5e5e] hover:bg-[#f3d3bd]/25 hover:text-[#333333]'
+                      ? 'bg-[#ebe3d5] text-[#1b4d3e]'
+                      : 'text-[#5a4d43] hover:bg-[#ebe3d5]/60 hover:text-[#1f1814]'
                   }`}
                 >
                   {link.label}
@@ -279,24 +263,24 @@ const navLinks = [
       <slot />
     </main>
 
-    <!-- Open footer -->
-    <footer class="mt-24">
-      <div class="mx-auto flex max-w-[1380px] flex-col gap-4 px-5 py-10 text-xs text-[#5e5e5e] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span class="font-display text-sm font-semibold text-[#333333]">{SITE.name}</span>
-          <span>Local EPUB 3.2 engine — files stay on your device.</span>
+    <!-- Editorial Footer -->
+    <footer class="mt-24 border-t border-[#d9cebe]">
+      <div class="mx-auto flex max-w-[1380px] flex-col gap-4 px-5 py-10 text-[14px] text-[#5a4d43] sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <span class="font-display text-[17px] font-semibold tracking-[-0.02em] text-[#1f1814]">{SITE.name}</span>
+          <span>Local EPUB 3.2 engine, files stay on your device.</span>
         </div>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <a href="/markdown-to-epub" class="hover:text-[#333333]">Markdown</a>
-          <a href="/clean-epub" class="hover:text-[#333333]">Clean EPUB</a>
-          <a href="/html-to-epub" class="hover:text-[#333333]">HTML</a>
-          <a href="/epub-themes" class="hover:text-[#333333]">Themes</a>
-          <a href="/guides" class="hover:text-[#333333]">Guides</a>
-          <span class="text-[#333333]/20" aria-hidden="true">|</span>
-          <a href="/privacy" class="hover:text-[#333333]">Privacy</a>
-          <a href="/terms" class="hover:text-[#333333]">Terms</a>
-          {SITE.features.enableProTier && <a href="/refunds" class="hover:text-[#333333]">Refunds</a>}
-          <span class="text-[#5e5e5e]/60">© {new Date().getFullYear()}</span>
+          <a href="/markdown-to-epub" class="hover:text-[#1b4d3e]">Markdown</a>
+          <a href="/clean-epub" class="hover:text-[#1b4d3e]">Clean EPUB</a>
+          <a href="/html-to-epub" class="hover:text-[#1b4d3e]">HTML</a>
+          <a href="/epub-themes" class="hover:text-[#1b4d3e]">Themes</a>
+          <a href="/guides" class="hover:text-[#1b4d3e]">Guides</a>
+          <span class="text-[#d9cebe]" aria-hidden="true">|</span>
+          <a href="/privacy" class="hover:text-[#1b4d3e]">Privacy</a>
+          <a href="/terms" class="hover:text-[#1b4d3e]">Terms</a>
+          {SITE.features.enableProTier && <a href="/refunds" class="hover:text-[#1b4d3e]">Refunds</a>}
+          <span class="tabular-nums text-[#5a4d43]/80">© {new Date().getFullYear()}</span>
         </div>
       </div>
     </footer>

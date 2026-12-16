@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ChevronDown,
-  ChevronUp,
-  Trash2,
-  Upload,
-  SlidersHorizontal,
-  BookOpen,
   ArrowLeft,
-  X,
-} from 'lucide-react';
+  Download,
+  NavArrowDown,
+  NavArrowUp,
+  OpenBook,
+  Plus,
+  TextSize,
+  Trash,
+  Upload,
+  Xmark,
+} from 'iconoir-react';
 import { SITE } from '@/config/site';
 import { trackEvent } from '@/lib/analytics';
 import { compileEpub, downloadCompiledEpub } from '@/lib/epub/compiler';
@@ -56,8 +58,8 @@ export function StudioApp({
   initialMode = 'default',
   headlineBefore = 'Turn messy files into ',
   headlineHighlight = 'clean',
-  headlineAfter = ' modern ebooks.',
-  subtitle = 'Drop an EPUB, Markdown draft, or raw HTML. Neatbook strips broken inline styles and typesets a validated EPUB 3 right in your browser.',
+  headlineAfter = ' editions.',
+  subtitle = 'Drop an EPUB, Markdown draft, or raw HTML export. Neatbook strips broken inline styles and typesets a validated EPUB 3 right in your browser.',
   startInStudio = false,
 }: StudioAppProps) {
   const [hasEnteredStudio, setHasEnteredStudio] = useState(startInStudio);
@@ -91,7 +93,6 @@ export function StudioApp({
     return () => window.removeEventListener('neatbook:license-updated', syncLicense);
   }, []);
 
-  // Close open toolbar popover when clicking outside or pressing Escape
   useEffect(() => {
     if (!openDropdown) return;
     const onPointerDown = (e: MouseEvent) => {
@@ -281,6 +282,8 @@ export function StudioApp({
     void executeExport(freeProject);
   };
 
+  const fullHeadline = `${headlineBefore}${headlineHighlight}${headlineAfter}`;
+
   return (
     <section
       id="studio"
@@ -288,26 +291,15 @@ export function StudioApp({
       aria-label="Neatbook EPUB Studio"
     >
       {!hasEnteredStudio ? (
-        /* ==============================================================
-           STATE 1: 40% Left Intro + Highlighted Upload / 60% Right Animation
-           ============================================================== */
-        <div className="grid grid-cols-1 items-center gap-10 py-6 lg:grid-cols-12 lg:gap-12 lg:py-10">
-          {/* Left 40% Column: Stylized Heading + Short Intro + Highlighted Upload Area */}
+        /* STATE 1: 40% Left Intro + Highlighted Upload / 60% Right Animation */
+        <div className="grid grid-cols-1 items-center gap-10 py-8 lg:grid-cols-12 lg:gap-12 lg:py-12">
           <div className="space-y-6 lg:col-span-5">
             <div>
-              <h1 className="font-display text-balance text-[40px] font-semibold leading-[1.03] tracking-[-0.035em] text-[#333333] sm:text-[52px]">
-                {headlineBefore}
-                <span className="relative inline-block">
-                  <span className="relative z-10">{headlineHighlight}</span>
-                  <span
-                    className="absolute bottom-1 left-0 right-0 -z-0 h-3 rounded-xs bg-[#48e5c2]/45 sm:bottom-1.5 sm:h-3.5"
-                    aria-hidden="true"
-                  />
-                </span>
-                {headlineAfter}
+              <h1 className="font-display text-balance text-[42px] font-semibold leading-[1.08] tracking-[-0.02em] text-[#1f1814] sm:text-[54px]">
+                {fullHeadline}
               </h1>
 
-              <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#5e5e5e]">
+              <p className="mt-5 max-w-[75ch] text-[17px] leading-[1.5] text-[#5a4d43]">
                 {subtitle}
               </p>
             </div>
@@ -325,37 +317,30 @@ export function StudioApp({
                 void handleHeroFiles(e.dataTransfer.files);
               }}
               onClick={() => heroFileInputRef.current?.click()}
-              className={`soft-float group relative cursor-pointer overflow-hidden rounded-xl p-6 transition-all ${
+              className={`soft-float group relative cursor-pointer overflow-hidden rounded-[10px] border p-6 transition-all ${
                 heroDragging
-                  ? 'scale-[1.01] bg-white ring-2 ring-[#48e5c2]'
-                  : 'bg-white/92 hover:bg-white'
+                  ? 'scale-[1.01] border-[#1b4d3e] bg-[#fdfbf7] ring-2 ring-[#1b4d3e]/30'
+                  : 'border-[#d9cebe] bg-[#fdfbf7] hover:border-[#1b4d3e]/60'
               }`}
             >
-              {/* Soft warm corner highlight inside drop area */}
-              <div
-                className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-45 blur-2xl transition group-hover:opacity-70"
-                style={{ background: 'radial-gradient(circle, #48e5c2 0%, transparent 70%)' }}
-                aria-hidden="true"
-              />
-              <div
-                className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full opacity-55 blur-2xl"
-                style={{ background: 'radial-gradient(circle, #f3d3bd 0%, transparent 70%)' }}
-                aria-hidden="true"
-              />
+              <div className="relative flex flex-col items-center rounded-[6px] border border-dashed border-[#d9cebe] px-5 py-8 text-center transition group-hover:border-[#1b4d3e]">
+                <Upload
+                  width={24}
+                  height={24}
+                  strokeWidth={1.5}
+                  className="mb-3 text-[#1b4d3e]"
+                  aria-hidden="true"
+                />
 
-              <div className="relative flex flex-col items-center rounded-lg border-2 border-dashed border-[#333333]/14 px-5 py-8 text-center transition group-hover:border-[#48e5c2]">
-                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-[#f3d3bd]/55 text-[#333333] transition group-hover:bg-[#48e5c2]">
-                  <Upload className="h-5 w-5" />
+                <div className="text-[16px] font-semibold text-[#1f1814]">
+                  {heroBusy ? 'Reading and sanitizing file...' : 'Drop your file here to begin'}
                 </div>
-
-                <div className="text-[15px] font-semibold text-[#333333]">
-                  {heroBusy ? 'Reading & sanitizing file...' : 'Drop your file here to begin'}
-                </div>
-                <p className="mt-1 text-xs text-[#5e5e5e]">
-                  Supports .epub, .md, .html, or .txt · Runs locally in your browser
+                <p className="mt-1.5 text-[14px] text-[#5a4d43]">
+                  Supports .epub, .md, .html, or .txt, processed locally in your browser
                 </p>
 
-                <span className="mt-4 inline-flex items-center rounded-md bg-[#48e5c2] px-4 py-2 text-xs font-semibold text-[#333333] shadow-[0_6px_18px_-6px_rgba(72,229,194,0.8)] transition group-hover:bg-[#3ad8b4]">
+                <span className="mt-5 inline-flex items-center gap-2 rounded-[6px] bg-[#1b4d3e] px-5 py-2.5 text-[16px] font-medium text-[#fdfbf7] transition group-hover:bg-[#133a2e]">
+                  <Upload width={20} height={20} strokeWidth={1.5} aria-hidden="true" />
                   Select file
                 </span>
 
@@ -370,26 +355,23 @@ export function StudioApp({
             </div>
 
             {heroError && (
-              <div className="rounded-md bg-[#f3d3bd]/55 px-3.5 py-2.5 text-xs text-[#333333]">
+              <div className="rounded-[6px] border border-[#8c3427]/30 bg-[#8c3427]/[0.08] px-4 py-3 text-[14px] text-[#8c3427]">
                 {heroError}
               </div>
             )}
 
             {/* Quiet Secondary Entry Actions */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#5e5e5e]">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[14px] text-[#5a4d43]">
               <button
                 type="button"
                 onClick={() => {
-                  setImportTabOverride(
-                    initialMode === 'html' ? 'html' : 'markdown'
-                  );
+                  setImportTabOverride(initialMode === 'html' ? 'html' : 'markdown');
                   setImportOpen(true);
                 }}
-                className="font-medium text-[#333333] underline decoration-[#48e5c2] decoration-2 underline-offset-4 transition hover:text-[#138a72]"
+                className="font-medium text-[#1b4d3e] underline decoration-[#1b4d3e]/45 underline-offset-4 transition hover:text-[#133a2e] hover:decoration-[#133a2e]"
               >
                 Paste text or Markdown
               </button>
-              <span className="text-[#333333]/20">·</span>
               <button
                 type="button"
                 onClick={() => {
@@ -397,27 +379,24 @@ export function StudioApp({
                   setActiveChapterIdx(0);
                   setHasEnteredStudio(true);
                 }}
-                className="transition hover:text-[#333333]"
+                className="underline decoration-[#d9cebe] underline-offset-4 transition hover:text-[#1f1814] hover:decoration-[#5a4d43]"
               >
                 Try sample manuscript
               </button>
             </div>
           </div>
 
-          {/* Right 60% Column: Framer-Style Animated Drop → Transform Showcase */}
+          {/* Right 60% Column: Choreographed Drop -> Transform Showcase */}
           <div className="lg:col-span-7">
             <HeroTransformShowcase />
           </div>
         </div>
       ) : (
-        /* ==============================================================
-           STATE 2: Active Studio — Progressive Disclosure via Dropdowns
-           ============================================================== */
-        <div className="anim-studio-enter py-4">
-          {/* Streamlined Top Studio Bar with Grouped Dropdown Popovers */}
+        /* STATE 2: Active Studio — Progressive Disclosure via Dropdowns */
+        <div className="anim-studio-enter py-5">
           <div
             ref={dropdownContainerRef}
-            className="relative z-30 mb-8 flex flex-wrap items-center justify-between gap-4"
+            className="relative z-30 mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#d9cebe] pb-5"
           >
             {/* Left: Back + Editable Book Title */}
             <div className="flex min-w-0 items-center gap-3">
@@ -428,9 +407,10 @@ export function StudioApp({
                   setHasEnteredStudio(false);
                 }}
                 title="Back to upload"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#5e5e5e] transition hover:bg-[#f3d3bd]/45 hover:text-[#333333]"
+                aria-label="Back to upload"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7] text-[#5a4d43] transition hover:border-[#5a4d43] hover:text-[#1f1814]"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
 
               <div className="min-w-0">
@@ -440,20 +420,20 @@ export function StudioApp({
                   value={project.metadata.title}
                   onChange={(e) => updateMetadata({ title: e.target.value })}
                   placeholder="Untitled Book"
-                  className="font-display w-56 bg-transparent text-lg font-semibold tracking-tight text-[#333333] outline-none placeholder:text-[#5e5e5e]/50 focus:underline focus:decoration-[#48e5c2] focus:decoration-2 focus:underline-offset-4 sm:w-72"
+                  className="font-display w-56 bg-transparent text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814] outline-none placeholder:text-[#5a4d43]/50 focus:underline focus:decoration-[#1b4d3e] focus:decoration-2 focus:underline-offset-4 sm:w-72"
                 />
-                <div className="text-xs tabular-nums text-[#5e5e5e]">
-                  {preflight.chapterCount} chapters · {preflight.totalWords.toLocaleString()} words
+                <div className="flex items-center gap-3 text-[14px] tabular-nums text-[#5a4d43]">
+                  <span>{preflight.chapterCount} chapters</span>
+                  <span>{preflight.totalWords.toLocaleString()} words</span>
                 </div>
               </div>
             </div>
 
-            {/* Right: Compact Grouped Dropdown Triggers + Export */}
+            {/* Right: Grouped Dropdown Triggers + Export */}
             <div className="flex flex-wrap items-center gap-2">
-              {/* Mobile Backdrop when any popover is open */}
               {openDropdown && (
                 <div
-                  className="fixed inset-0 z-40 bg-[#333333]/30 backdrop-blur-[1px] lg:hidden"
+                  className="fixed inset-0 z-40 bg-[#1f1814]/35 backdrop-blur-[1px] lg:hidden"
                   onClick={() => setOpenDropdown(null)}
                   aria-hidden="true"
                 />
@@ -466,30 +446,31 @@ export function StudioApp({
                   onClick={() =>
                     setOpenDropdown((curr) => (curr === 'theme' ? null : 'theme'))
                   }
-                  className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[14px] font-medium transition ${
                     openDropdown === 'theme'
-                      ? 'bg-[#333333] text-[#fcfaf9]'
-                      : 'bg-white/90 text-[#333333] shadow-2xs hover:bg-[#f3d3bd]/45'
+                      ? 'border-[#1f1814] bg-[#1f1814] text-[#fdfbf7]'
+                      : 'border-[#d9cebe] bg-[#fdfbf7] text-[#1f1814] hover:border-[#5a4d43]'
                   }`}
                 >
                   <span
-                    className="h-3 w-3 rounded-full ring-1 ring-black/15"
+                    className="h-3 w-3 rounded-full ring-1 ring-[#1f1814]/20"
                     style={{ backgroundColor: activeTheme.swatch.bg }}
+                    aria-hidden="true"
                   />
                   <span>{activeTheme.name}</span>
-                  <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+                  <NavArrowDown width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                 </button>
 
                 {openDropdown === 'theme' && (
-                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-xl bg-white p-4 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-80">
+                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-[10px] border border-[#d9cebe] bg-[#fdfbf7] p-4 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-80">
                     <div className="mb-2 flex justify-end lg:hidden">
                       <button
                         type="button"
                         onClick={() => setOpenDropdown(null)}
                         aria-label="Close theme picker"
-                        className="rounded-md p-1 text-[#5e5e5e] hover:bg-[#333333]/5 hover:text-[#333333]"
+                        className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]"
                       >
-                        <X className="h-4 w-4" />
+                        <Xmark width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                       </button>
                     </div>
                     <ThemePickerGrid
@@ -510,27 +491,27 @@ export function StudioApp({
                   onClick={() =>
                     setOpenDropdown((curr) => (curr === 'typography' ? null : 'typography'))
                   }
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[14px] font-medium transition ${
                     openDropdown === 'typography'
-                      ? 'bg-[#333333] text-[#fcfaf9]'
-                      : 'bg-white/90 text-[#333333] shadow-2xs hover:bg-[#f3d3bd]/45'
+                      ? 'border-[#1f1814] bg-[#1f1814] text-[#fdfbf7]'
+                      : 'border-[#d9cebe] bg-[#fdfbf7] text-[#1f1814] hover:border-[#5a4d43]'
                   }`}
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5 opacity-75" />
+                  <TextSize width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                   <span>Typography</span>
-                  <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+                  <NavArrowDown width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                 </button>
 
                 {openDropdown === 'typography' && (
-                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-xl bg-white p-4 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-80">
+                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-[10px] border border-[#d9cebe] bg-[#fdfbf7] p-4 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-80">
                     <div className="mb-2 flex justify-end lg:hidden">
                       <button
                         type="button"
                         onClick={() => setOpenDropdown(null)}
                         aria-label="Close typography settings"
-                        className="rounded-md p-1 text-[#5e5e5e] hover:bg-[#333333]/5 hover:text-[#333333]"
+                        className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]"
                       >
-                        <X className="h-4 w-4" />
+                        <Xmark width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                       </button>
                     </div>
                     <TypographyControls
@@ -549,27 +530,27 @@ export function StudioApp({
                   onClick={() =>
                     setOpenDropdown((curr) => (curr === 'book' ? null : 'book'))
                   }
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[14px] font-medium transition ${
                     openDropdown === 'book'
-                      ? 'bg-[#333333] text-[#fcfaf9]'
-                      : 'bg-white/90 text-[#333333] shadow-2xs hover:bg-[#f3d3bd]/45'
+                      ? 'border-[#1f1814] bg-[#1f1814] text-[#fdfbf7]'
+                      : 'border-[#d9cebe] bg-[#fdfbf7] text-[#1f1814] hover:border-[#5a4d43]'
                   }`}
                 >
-                  <BookOpen className="h-3.5 w-3.5 opacity-75" />
+                  <OpenBook width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                   <span>Book &amp; Cover</span>
-                  <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+                  <NavArrowDown width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                 </button>
 
                 {openDropdown === 'book' && (
-                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-xl bg-[#fcfaf9] p-5 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-[420px]">
+                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-[10px] border border-[#d9cebe] bg-[#f6f1e7] p-5 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-[420px]">
                     <div className="mb-2 flex justify-end lg:hidden">
                       <button
                         type="button"
                         onClick={() => setOpenDropdown(null)}
                         aria-label="Close book metadata"
-                        className="rounded-md p-1 text-[#5e5e5e] hover:bg-[#333333]/5 hover:text-[#333333]"
+                        className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]"
                       >
-                        <X className="h-4 w-4" />
+                        <Xmark width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                       </button>
                     </div>
                     <MetadataPanel
@@ -588,8 +569,9 @@ export function StudioApp({
                   setImportTabOverride('file');
                   setImportOpen(true);
                 }}
-                className="rounded-md bg-[#f3d3bd]/45 px-3 py-2 text-xs font-medium text-[#333333] transition hover:bg-[#f3d3bd]/75"
+                className="inline-flex items-center gap-2 rounded-[6px] bg-[#ebe3d5] px-3.5 py-2 text-[14px] font-medium text-[#1f1814] transition hover:bg-[#e1d6c3]"
               >
+                <Upload width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                 Import
               </button>
 
@@ -599,8 +581,9 @@ export function StudioApp({
                   setOpenDropdown(null);
                   setPreflightOpen(true);
                 }}
-                className="rounded-md bg-[#48e5c2] px-4 py-2 text-xs font-semibold text-[#333333] shadow-[0_6px_18px_-6px_rgba(72,229,194,0.8)] transition hover:bg-[#3ad8b4]"
+                className="inline-flex items-center gap-2 rounded-[6px] bg-[#1b4d3e] px-4 py-2 text-[14px] font-medium text-[#fdfbf7] transition hover:bg-[#133a2e]"
               >
+                <Download width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                 Export EPUB
               </button>
             </div>
@@ -608,42 +591,42 @@ export function StudioApp({
 
           {/* Focused 2-Pane Workspace: Clean Editor Left / Interactive E-Reader Right */}
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left Column: Chapters + Floating Writing Sheet */}
+            {/* Left Column: Chapters + Writing Sheet */}
             <div className="space-y-6 lg:col-span-5">
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#5e5e5e]">Chapters</span>
+                  <span className="text-[14px] font-semibold text-[#1f1814]">Chapters</span>
                   <button
                     type="button"
                     onClick={addChapter}
-                    className="text-xs font-medium text-[#138a72] transition hover:text-[#333333]"
+                    className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#1b4d3e] transition hover:text-[#133a2e]"
                   >
-                    + Add chapter
+                    <Plus width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                    Add chapter
                   </button>
                 </div>
 
-                <div className="studio-scroll max-h-40 space-y-1 overflow-y-auto">
+                <div className="studio-scroll max-h-44 space-y-1 overflow-y-auto">
                   {project.chapters.map((ch, idx) => {
                     const active = idx === safeChapterIdx;
                     return (
                       <div
                         key={ch.id}
                         onClick={() => setActiveChapterIdx(idx)}
-                        className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-xs transition ${
+                        className={`group flex cursor-pointer items-center justify-between rounded-[6px] px-3 py-2 text-[14px] transition ${
                           active
-                            ? 'bg-[#f3d3bd]/45 font-medium text-[#333333]'
-                            : 'text-[#5e5e5e] hover:bg-[#333333]/[0.035] hover:text-[#333333]'
+                            ? 'bg-[#ebe3d5] font-medium text-[#1f1814]'
+                            : 'text-[#5a4d43] hover:bg-[#ebe3d5]/55 hover:text-[#1f1814]'
                         }`}
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span
                             className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                              active ? 'bg-[#48e5c2]' : 'bg-[#333333]/15'
+                              active ? 'bg-[#8c3427]' : 'bg-[#d9cebe]'
                             }`}
+                            aria-hidden="true"
                           />
-                          <span className="tabular-nums text-[#5e5e5e]">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
+                          <span className="tabular-nums text-[#5a4d43]">{idx + 1}</span>
                           <span className="truncate">{ch.title || 'Untitled'}</span>
                         </div>
 
@@ -651,35 +634,35 @@ export function StudioApp({
                           className="ml-2 flex items-center gap-1"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <span className="mr-1 text-[11px] tabular-nums text-[#5e5e5e]/75">
-                            {ch.wordCount}w
+                          <span className="mr-1 text-[13px] tabular-nums text-[#5a4d43]">
+                            {ch.wordCount.toLocaleString()}w
                           </span>
                           <button
                             type="button"
                             onClick={() => moveChapter(idx, -1)}
                             disabled={idx === 0}
-                            className="p-0.5 opacity-0 transition group-hover:opacity-70 hover:!opacity-100 disabled:opacity-0"
+                            className="p-0.5 opacity-0 transition group-hover:opacity-75 hover:!opacity-100 disabled:opacity-0"
                             aria-label="Move chapter up"
                           >
-                            <ChevronUp className="h-3.5 w-3.5" />
+                            <NavArrowUp width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                           </button>
                           <button
                             type="button"
                             onClick={() => moveChapter(idx, 1)}
                             disabled={idx === project.chapters.length - 1}
-                            className="p-0.5 opacity-0 transition group-hover:opacity-70 hover:!opacity-100 disabled:opacity-0"
+                            className="p-0.5 opacity-0 transition group-hover:opacity-75 hover:!opacity-100 disabled:opacity-0"
                             aria-label="Move chapter down"
                           >
-                            <ChevronDown className="h-3.5 w-3.5" />
+                            <NavArrowDown width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                           </button>
                           {project.chapters.length > 1 && (
                             <button
                               type="button"
                               onClick={() => deleteChapter(idx)}
-                              className="p-0.5 opacity-0 transition group-hover:opacity-70 hover:text-[#333333] hover:!opacity-100"
+                              className="p-0.5 opacity-0 transition group-hover:opacity-75 hover:text-[#8c3427] hover:!opacity-100"
                               aria-label="Delete chapter"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Trash width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                             </button>
                           )}
                         </div>
@@ -690,8 +673,8 @@ export function StudioApp({
               </div>
 
               {activeChapter && (
-                <div className="soft-float rounded-xl bg-white/92 p-4 backdrop-blur-xs">
-                  <div className="mb-3 flex items-center justify-between gap-3 border-b border-[#333333]/6 pb-2.5">
+                <div className="soft-float rounded-[10px] border border-[#d9cebe] bg-[#fdfbf7] p-5">
+                  <div className="mb-3 flex items-center justify-between gap-3 border-b border-[#d9cebe] pb-3">
                     <input
                       type="text"
                       value={activeChapter.title}
@@ -699,7 +682,7 @@ export function StudioApp({
                         updateChapter(safeChapterIdx, { title: e.target.value })
                       }
                       placeholder="Chapter title"
-                      className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-[#333333] outline-none placeholder:text-[#5e5e5e]/50"
+                      className="font-display min-w-0 flex-1 bg-transparent text-[19px] font-semibold tracking-[-0.02em] text-[#1f1814] outline-none placeholder:text-[#5a4d43]/50"
                     />
                     <select
                       value={activeChapter.contentFormat}
@@ -709,7 +692,7 @@ export function StudioApp({
                         })
                       }
                       aria-label="Chapter source format"
-                      className="rounded bg-[#fcfaf9] px-2 py-1 text-xs text-[#5e5e5e] outline-none hover:text-[#333333]"
+                      className="rounded-[6px] border border-[#d9cebe] bg-[#f6f1e7] px-2.5 py-1 text-[13px] text-[#5a4d43] outline-none hover:text-[#1f1814]"
                     >
                       <option value="markdown">Markdown</option>
                       <option value="html">HTML</option>
@@ -722,12 +705,12 @@ export function StudioApp({
                     onChange={(e) =>
                       updateChapter(safeChapterIdx, { rawContent: e.target.value })
                     }
-                    rows={16}
+                    rows={15}
                     placeholder="Write or paste chapter prose..."
-                    className="studio-scroll w-full resize-none bg-transparent text-[13px] leading-relaxed text-[#333333] outline-none placeholder:text-[#5e5e5e]/45"
+                    className="studio-scroll w-full resize-none bg-transparent text-[15px] leading-[1.55] text-[#1f1814] outline-none placeholder:text-[#5a4d43]/45"
                   />
 
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-[#5e5e5e]/75">
+                  <div className="mt-2 flex items-center justify-between border-t border-[#d9cebe]/70 pt-2.5 text-[13px] text-[#5a4d43]">
                     <span>Use *** on its own line for scene breaks</span>
                     <span className="tabular-nums">
                       {activeChapter.wordCount.toLocaleString()} words
@@ -770,8 +753,11 @@ export function StudioApp({
 
       {/* Quiet Floating Notice */}
       {notice && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-md bg-[#333333] px-4 py-2.5 text-xs text-[#fcfaf9] shadow-xl">
-          <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-[#48e5c2]" />
+        <div className="fixed bottom-5 right-5 z-50 rounded-[6px] bg-[#1f1814] px-4 py-2.5 text-[14px] tabular-nums text-[#fdfbf7] shadow-xl">
+          <span
+            className="mr-2 inline-block h-2 w-2 rounded-full bg-[#a87b32]"
+            aria-hidden="true"
+          />
           {notice}
         </div>
       )}

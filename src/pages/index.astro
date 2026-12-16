@@ -58,95 +58,212 @@ const jsonLd = [
     initialMode="default"
     headlineBefore="Turn messy files into "
     headlineHighlight="clean"
-    headlineAfter=" modern ebooks."
-    subtitle="Drop an EPUB, Markdown draft, or raw HTML. Neatbook strips broken inline styles and typesets a validated EPUB 3 locally in your browser."
+    headlineAfter=" editions."
+    subtitle="Drop an EPUB, Markdown draft, or raw HTML export. Neatbook strips broken inline styles and typesets a validated EPUB 3 locally in your browser."
   />
 
-  <!-- Under the Hood & Direct Workflows -->
-  <section class="relative mx-auto mt-24 max-w-[1380px] px-5 sm:px-8">
-    <div
-      class="pointer-events-none absolute -left-16 top-0 -z-10 h-72 w-72 rounded-full opacity-45 blur-[110px]"
-      style="background: radial-gradient(circle, #f3d3bd 0%, transparent 70%);"
-      aria-hidden="true"
-    />
-
+  <!-- Feature Highlights (Bare Iconoir Duotone icons, zero rounded-square icon boxes) -->
+  <section class="mx-auto mt-24 max-w-[1380px] px-5 sm:px-8">
     <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
-      <div class="lg:col-span-7">
-        <h2 class="font-display text-2xl font-semibold tracking-tight text-[#333333]">
+      <div class="lg:col-span-8">
+        <h2 class="font-display text-[32px] font-semibold leading-[1.16] tracking-[-0.02em] text-[#1f1814]">
           Built for real e-readers
         </h2>
-        <dl class="mt-6 divide-y divide-[#333333]/8 text-sm">
-          <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3 sm:gap-4">
-            <dt class="font-semibold text-[#333333]">Sanitization</dt>
-            <dd class="text-[#5e5e5e] sm:col-span-2">
+
+        <div class="mt-8 grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2">
+          <div class="border-t border-[#d9cebe] pt-5">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              fill="none"
+              class="mb-3 text-[#1b4d3e]"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V17H6C4.89543 17 4 17.8954 4 19Z"
+                fill="#1B4D3E"
+                fill-opacity="0.14"
+              />
+              <path
+                d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143"
+                stroke="currentColor"
+                stroke-linecap="round"
+              />
+              <path
+                d="M8 3V11L10.5 9.4L13 11V3"
+                fill="#8C3427"
+                fill-opacity="0.26"
+                stroke="#8C3427"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path d="M6 17L20 17M6 21L20 21" stroke="currentColor" stroke-linecap="round" />
+              <path
+                d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <h3 class="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+              Sanitization
+            </h3>
+            <p class="mt-2 text-[17px] leading-[1.5] text-[#5a4d43]">
               DOMPurify and native XMLSerializer strip inline <code>style</code> attributes,
               nested web divs, scripts, and unescaped entities so e-readers reflow text cleanly.
-            </dd>
+            </p>
           </div>
-          <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3 sm:gap-4">
-            <dt class="font-semibold text-[#333333]">Packaging</dt>
-            <dd class="text-[#5e5e5e] sm:col-span-2">
+
+          <div class="border-t border-[#d9cebe] pt-5">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              fill="none"
+              class="mb-3 text-[#1b4d3e]"
+              aria-hidden="true"
+            >
+              <path
+                d="M20 12V5.74853C20 5.5894 19.9368 5.43679 19.8243 5.32426L16.6757 2.17574C16.5632 2.06321 16.4106 2 16.2515 2H4.6C4.26863 2 4 2.26863 4 2.6V21.4C4 21.7314 4.26863 22 4.6 22H11"
+                fill="#A87B32"
+                fill-opacity="0.18"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M8 10H16M8 6H12M8 14H11"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M16 2V5.4C16 5.73137 16.2686 6 16.6 6H20"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <h3 class="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+              Packaging
+            </h3>
+            <p class="mt-2 text-[17px] leading-[1.5] text-[#5a4d43]">
               Uncompressed root <code>mimetype</code>, Dublin Core metadata, required
               <code>dcterms:modified</code>, EPUB 3 <code>toc.xhtml</code>, and legacy
               <code>toc.ncx</code>.
-            </dd>
+            </p>
           </div>
-          <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3 sm:gap-4">
-            <dt class="font-semibold text-[#333333]">Inputs</dt>
-            <dd class="text-[#5e5e5e] sm:col-span-2">
-              Markdown (auto-splits top-level headings), HTML articles, plain text manuscripts, and
+
+          <div class="border-t border-[#d9cebe] pt-5">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              fill="none"
+              class="mb-3 text-[#1b4d3e]"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.5096 9.54C20.4243 9.77932 20.2918 9.99909 20.12 10.1863C19.9483 10.3735 19.7407 10.5244 19.5096 10.63C18.2796 11.1806 17.2346 12.0745 16.5002 13.2045C15.7659 14.3345 15.3733 15.6524 15.3696 17C15.3711 17.4701 15.418 17.9389 15.5096 18.4C15.5707 18.6818 15.5747 18.973 15.5215 19.2564C15.4682 19.5397 15.3588 19.8096 15.1996 20.05C15.0649 20.2604 14.8877 20.4403 14.6793 20.5781C14.4709 20.7158 14.2359 20.8085 13.9896 20.85C13.4554 20.9504 12.9131 21.0006 12.3696 21C11.1638 21.0006 9.97011 20.7588 8.85952 20.2891C7.74893 19.8194 6.74405 19.1314 5.90455 18.2657C5.06506 17.4001 4.40807 16.3747 3.97261 15.2502C3.53714 14.1257 3.33208 12.9252 3.36959 11.72C3.4472 9.47279 4.3586 7.33495 5.92622 5.72296C7.49385 4.11097 9.60542 3.14028 11.8496 3H12.3596C14.0353 3.00042 15.6777 3.46869 17.1017 4.35207C18.5257 5.23544 19.6748 6.49885 20.4196 8C20.6488 8.47498 20.6812 9.02129 20.5096 9.52V9.54Z"
+                fill="#A87B32"
+                fill-opacity="0.2"
+                stroke="currentColor"
+              />
+              <path
+                d="M8 16.01L8.01 15.9989M6 12.01L6.01 11.9989M8 8.01L8.01 7.99889M12 6.01L12.01 5.99889M16 8.01L16.01 7.99889"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <h3 class="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+              Flexible inputs
+            </h3>
+            <p class="mt-2 text-[17px] leading-[1.5] text-[#5a4d43]">
+              Markdown with automatic chapter splitting, saved HTML articles, plain text drafts, and
               existing DRM-free <code>.epub</code> files.
-            </dd>
+            </p>
           </div>
-          <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3 sm:gap-4">
-            <dt class="font-semibold text-[#333333]">Privacy</dt>
-            <dd class="text-[#5e5e5e] sm:col-span-2">
-              Zero server uploads. Every file is parsed, styled, and zipped inside local browser
+
+          <div class="border-t border-[#d9cebe] pt-5">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              fill="none"
+              class="mb-3 text-[#1b4d3e]"
+              aria-hidden="true"
+            >
+              <path
+                d="M5 18L3.13036 4.91253C3.05646 4.39524 3.39389 3.91247 3.90398 3.79912L11.5661 2.09641C11.8519 2.03291 12.1481 2.03291 12.4339 2.09641L20.096 3.79912C20.6061 3.91247 20.9435 4.39524 20.8696 4.91252L19 18C18.9293 18.495 18.5 21.5 12 21.5C5.5 21.5 5.07071 18.495 5 18Z"
+                fill="#A87B32"
+                fill-opacity="0.2"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M8.5 11.5L11.5 14.5L16.5 9.5"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <h3 class="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+              Private by design
+            </h3>
+            <p class="mt-2 text-[17px] leading-[1.5] text-[#5a4d43]">
+              Zero server uploads. Every file is parsed, styled, and packaged inside local browser
               memory.
-            </dd>
+            </p>
           </div>
-        </dl>
+        </div>
       </div>
 
-      <div class="lg:col-span-5">
-        <h2 class="font-display text-2xl font-semibold tracking-tight text-[#333333]">
+      <div class="lg:col-span-4">
+        <h2 class="font-display text-[32px] font-semibold leading-[1.16] tracking-[-0.02em] text-[#1f1814]">
           Direct workflows
         </h2>
-        <ul class="mt-6 space-y-2 text-sm">
+        <ul class="mt-8 divide-y divide-[#d9cebe] border-y border-[#d9cebe] text-[16px]">
           <li>
             <a
               href="/markdown-to-epub"
-              class="flex items-baseline justify-between rounded-lg px-4 py-3.5 transition hover:bg-[#f3d3bd]/35"
+              class="flex items-baseline justify-between py-4 transition hover:text-[#1b4d3e]"
             >
-              <span class="font-medium text-[#333333]">Markdown to EPUB</span>
-              <span class="text-xs text-[#5e5e5e]">.md → .epub</span>
+              <span class="font-medium text-[#1f1814]">Markdown to EPUB</span>
+              <span class="text-[14px] text-[#5a4d43]">Markdown drafts</span>
             </a>
           </li>
           <li>
             <a
               href="/clean-epub"
-              class="flex items-baseline justify-between rounded-lg px-4 py-3.5 transition hover:bg-[#f3d3bd]/35"
+              class="flex items-baseline justify-between py-4 transition hover:text-[#1b4d3e]"
             >
-              <span class="font-medium text-[#333333]">Clean &amp; Re-Theme EPUB</span>
-              <span class="text-xs text-[#5e5e5e]">Strip inline CSS</span>
+              <span class="font-medium text-[#1f1814]">Clean &amp; Re-Theme EPUB</span>
+              <span class="text-[14px] text-[#5a4d43]">Strip inline CSS</span>
             </a>
           </li>
           <li>
             <a
               href="/html-to-epub"
-              class="flex items-baseline justify-between rounded-lg px-4 py-3.5 transition hover:bg-[#f3d3bd]/35"
+              class="flex items-baseline justify-between py-4 transition hover:text-[#1b4d3e]"
             >
-              <span class="font-medium text-[#333333]">HTML &amp; Web Articles</span>
-              <span class="text-xs text-[#5e5e5e]">Strict XHTML</span>
+              <span class="font-medium text-[#1f1814]">HTML &amp; Web Articles</span>
+              <span class="text-[14px] text-[#5a4d43]">Strict XHTML</span>
             </a>
           </li>
           <li>
             <a
               href="/epub-themes"
-              class="flex items-baseline justify-between rounded-lg px-4 py-3.5 transition hover:bg-[#f3d3bd]/35"
+              class="flex items-baseline justify-between py-4 transition hover:text-[#1b4d3e]"
             >
-              <span class="font-medium text-[#333333]">Theme Gallery</span>
-              <span class="text-xs text-[#5e5e5e]">Reader styles</span>
+              <span class="font-medium text-[#1f1814]">Theme Gallery</span>
+              <span class="text-[14px] text-[#5a4d43]">Reader styles</span>
             </a>
           </li>
         </ul>
@@ -157,69 +274,60 @@ const jsonLd = [
   {
     SITE.features.enableProTier && (
       <section id="pricing" class="relative mx-auto mt-24 max-w-[1380px] scroll-mt-20 px-5 sm:px-8">
-        <div class="pointer-events-none absolute inset-0 -z-10 overflow-visible" aria-hidden="true">
-          <div
-            class="absolute right-[10%] top-6 h-80 w-96 rounded-full opacity-30 blur-[110px]"
-            style="background: radial-gradient(circle, #48e5c2 0%, transparent 70%);"
-          />
-          <div
-            class="absolute bottom-0 left-[12%] h-72 w-80 rounded-full opacity-55 blur-[110px]"
-            style="background: radial-gradient(circle, #f3d3bd 0%, transparent 72%);"
-          />
-        </div>
-
-        <div class="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div class="mb-8 flex flex-col justify-between gap-2 border-b border-[#d9cebe] pb-5 sm:flex-row sm:items-end">
           <div>
-            <h2 class="font-display text-3xl font-semibold tracking-tight text-[#333333]">
+            <h2 class="font-display text-[32px] font-semibold tracking-[-0.02em] text-[#1f1814]">
               Simple pricing
             </h2>
-            <p class="mt-1 text-sm text-[#5e5e5e]">
+            <p class="mt-1 text-[17px] leading-[1.5] text-[#5a4d43]">
               Free for core formatting. One-time license for Pro themes and custom CSS.
             </p>
           </div>
-          <p class="text-xs text-[#5e5e5e]">No subscriptions · No account required</p>
+          <p class="text-[14px] text-[#5a4d43]">No subscriptions, no account required</p>
         </div>
 
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div class="soft-float flex flex-col justify-between rounded-xl bg-white/88 p-7 backdrop-blur-sm sm:p-9">
+          <div class="soft-float flex flex-col justify-between rounded-[10px] border border-[#d9cebe] bg-[#fdfbf7] p-7 sm:p-9">
             <div>
               <div class="flex items-baseline justify-between">
-                <h3 class="font-display text-lg font-semibold text-[#333333]">Standard</h3>
-                <span class="font-display text-3xl font-semibold tabular-nums text-[#333333]">$0</span>
+                <h3 class="font-display text-[24px] font-semibold text-[#1f1814]">Standard</h3>
+                <span class="font-display text-[34px] font-semibold tabular-nums text-[#1f1814]">
+                  $0
+                </span>
               </div>
-              <p class="mt-1 text-xs text-[#5e5e5e]">Unlimited local conversions, forever.</p>
-              <ul class="mt-6 space-y-3 text-sm text-[#333333]">
-                <li>Markdown, HTML, Plain Text &amp; existing EPUB import</li>
-                <li>Strict XHTML sanitization &amp; validated EPUB 3.2 export</li>
-                <li>Cover upload &amp; automatic typographic cover generator</li>
-                <li>Classic Serif, Modern Sans &amp; High-Contrast E-Ink themes</li>
-                <li>Typography controls, drop caps &amp; scene breaks</li>
+              <p class="mt-1 text-[14px] text-[#5a4d43]">Unlimited local conversions, forever.</p>
+              <ul class="mt-6 space-y-3 text-[16px] text-[#1f1814]">
+                <li>Markdown, HTML, Plain Text, and existing EPUB import</li>
+                <li>Strict XHTML sanitization and validated EPUB 3.2 export</li>
+                <li>Cover upload and automatic typographic cover generator</li>
+                <li>Classic Serif, Modern Sans, and High-Contrast E-Ink themes</li>
+                <li>Typography controls, drop caps, and scene breaks</li>
               </ul>
             </div>
             <a
               href="#studio"
-              class="mt-8 block rounded-md bg-[#f3d3bd]/50 py-2.5 text-center text-xs font-semibold text-[#333333] transition hover:bg-[#f3d3bd]/80"
+              class="mt-8 block rounded-[6px] bg-[#ebe3d5] py-3 text-center text-[16px] font-medium text-[#1f1814] transition hover:bg-[#e1d6c3]"
             >
               Use Free
             </a>
           </div>
 
-          <div class="soft-float flex flex-col justify-between rounded-xl bg-white/92 p-7 backdrop-blur-sm sm:p-9">
+          <div class="soft-float flex flex-col justify-between rounded-[10px] border border-[#1b4d3e]/35 bg-[#fdfbf7] p-7 sm:p-9">
             <div>
               <div class="flex items-baseline justify-between">
-                <h3 class="font-display text-lg font-semibold text-[#333333]">Pro Lifetime</h3>
-                <span class="font-display text-3xl font-semibold tabular-nums text-[#333333]">
+                <h3 class="font-display text-[24px] font-semibold text-[#1f1814]">Pro Lifetime</h3>
+                <span class="font-display text-[34px] font-semibold tabular-nums text-[#1f1814]">
                   {SITE.pricing.launchPrice}
                 </span>
               </div>
-              <p class="mt-1 text-xs text-[#5e5e5e]">
+              <p class="mt-1 text-[14px] text-[#5a4d43]">
                 One-time payment via Lemon Squeezy. License key unlocks permanently.
               </p>
-              <ul class="mt-6 space-y-3 text-sm text-[#333333]">
+              <ul class="mt-6 space-y-3 text-[16px] text-[#1f1814]">
                 <li>Everything in Standard</li>
-                <li>Kanagawa Night, Sepia Literary &amp; Technical Code themes</li>
+                <li>Kanagawa Night, Sepia Literary, and Technical Code themes</li>
                 <li>Custom CSS injection into <code>OEBPS/Styles/theme.css</code></li>
-                <li>Device-tuned Send-to-Kindle &amp; Kobo export profiles</li>
+                <li>Device-tuned Send-to-Kindle and Kobo export profiles</li>
                 <li>All future themes and export presets included</li>
               </ul>
             </div>
@@ -228,7 +336,7 @@ const jsonLd = [
                 href={SITE.pricing.checkoutUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="mt-8 block rounded-md bg-[#48e5c2] py-2.5 text-center text-xs font-semibold text-[#333333] shadow-[0_8px_22px_-8px_rgba(72,229,194,0.85)] transition hover:bg-[#3ad8b4]"
+                class="mt-8 block rounded-[6px] bg-[#1b4d3e] py-3 text-center text-[16px] font-medium text-[#fdfbf7] transition hover:bg-[#133a2e]"
               >
                 Buy Lifetime License ({SITE.pricing.launchPrice})
               </a>
@@ -242,15 +350,17 @@ const jsonLd = [
 
   <!-- Open Q&A -->
   <section class="mx-auto mt-24 max-w-[1380px] px-5 sm:px-8">
-    <h2 class="font-display text-2xl font-semibold tracking-tight text-[#333333]">
+    <h2 class="font-display border-b border-[#d9cebe] pb-4 text-[32px] font-semibold tracking-[-0.02em] text-[#1f1814]">
       Common questions
     </h2>
     <div class="mt-8 grid grid-cols-1 gap-x-14 gap-y-8 md:grid-cols-2">
       {
         faqs.map((faq) => (
           <div>
-            <h3 class="text-sm font-semibold text-[#333333]">{faq.q}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[#5e5e5e]">{faq.a}</p>
+            <h3 class="font-display text-[21px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+              {faq.q}
+            </h3>
+            <p class="mt-2 text-[17px] leading-[1.5] text-[#5a4d43]">{faq.a}</p>
           </div>
         ))
       }

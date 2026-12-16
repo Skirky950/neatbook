@@ -7,7 +7,7 @@ const guides = [
     tag: 'Troubleshooting',
     title: 'How to Fix Broken Kindle & Send-to-Kindle EPUB Formatting',
     excerpt:
-      'Why Amazon Send to Kindle rejects or mangles poorly formatted EPUBs—and the XML/CSS fixes that resolve them.',
+      'Why Amazon Send to Kindle rejects or mangles poorly formatted EPUBs—and the XML and CSS fixes that resolve them.',
     readTime: '4 min read',
   },
   {
@@ -15,7 +15,7 @@ const guides = [
     tag: 'Typography',
     title: 'EPUB 3 Typography & CSS Best Practices for E-Ink and OLED Screens',
     excerpt:
-      'Relative em sizing, widows/orphans control, drop caps, dark mode safety, and reflowable tables across Kindle, Kobo, and KOReader.',
+      'Relative em sizing, widows and orphans control, drop caps, dark mode safety, and reflowable tables across Kindle, Kobo, and KOReader.',
     readTime: '5 min read',
   },
 ];
@@ -27,29 +27,28 @@ const guides = [
   canonicalPath="/guides"
 >
   <section class="mx-auto max-w-4xl px-5 py-14 sm:px-8">
-    <h1 class="font-display text-4xl font-semibold tracking-tight text-[#333333]">
+    <h1 class="font-display text-[42px] font-semibold leading-[1.08] tracking-[-0.02em] text-[#1f1814]">
       Formatting &amp; typography guides
     </h1>
-    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[#5e5e5e]">
+    <p class="mt-4 max-w-[75ch] text-[17px] leading-[1.5] text-[#5a4d43]">
       Field-tested reference notes on building valid EPUB 3 archives that open cleanly on Kindle,
       Kobo, Apple Books, Calibre, and KOReader.
     </p>
 
-    <div class="mt-10 space-y-4">
+    <div class="mt-10 divide-y divide-[#d9cebe] border-y border-[#d9cebe]">
       {
         guides.map((guide) => (
-          <a
-            href={guide.href}
-            class="soft-float group block rounded-xl bg-white/88 p-6 backdrop-blur-xs transition hover:-translate-y-0.5"
-          >
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-medium text-[#138a72]">{guide.tag}</span>
-              <span class="text-[#5e5e5e]">{guide.readTime}</span>
+          <a href={guide.href} class="group block py-7 transition">
+            <div class="flex items-center justify-between text-[14px]">
+              <span class="font-medium text-[#1b4d3e]">{guide.tag}</span>
+              <span class="tabular-nums text-[#5a4d43]">{guide.readTime}</span>
             </div>
-            <h2 class="font-display mt-2 text-xl font-semibold text-[#333333] group-hover:text-[#138a72]">
+            <h2 class="font-display mt-2 text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#1f1814] group-hover:text-[#1b4d3e]">
               {guide.title}
             </h2>
-            <p class="mt-1.5 text-sm leading-relaxed text-[#5e5e5e]">{guide.excerpt}</p>
+            <p class="mt-2 max-w-[75ch] text-[17px] leading-[1.5] text-[#5a4d43]">
+              {guide.excerpt}
+            </p>
           </a>
         ))
       }

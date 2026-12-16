@@ -6,7 +6,7 @@ import { SITE } from '@/config/site';
 const faqs = [
   {
     q: 'What is stripped when cleaning an existing EPUB?',
-    a: 'Neatbook unpacks the archive locally, extracts chapters in spine order, removes inline style="", hardcoded pixel fonts, layout divs, and conflicting CSS, then rebuilds a clean EPUB 3.',
+    a: 'Neatbook unpacks the archive locally, extracts chapters in spine order, removes inline style attributes, hardcoded pixel fonts, layout divs, and conflicting CSS, then rebuilds a clean EPUB 3.',
   },
   {
     q: 'Are existing covers and metadata preserved?',
@@ -56,15 +56,17 @@ const jsonLd = [
   />
 
   <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">
-    <h2 class="font-display text-2xl font-semibold tracking-tight text-[#333333]">
+    <h2 class="font-display border-b border-[#d9cebe] pb-4 text-[32px] font-semibold tracking-[-0.02em] text-[#1f1814]">
       What gets repaired
     </h2>
-    <div class="mt-6 grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-3">
+    <div class="mt-8 grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-3">
       {
         faqs.map((faq) => (
           <div>
-            <h3 class="text-sm font-semibold text-[#333333]">{faq.q}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[#5e5e5e]">{faq.a}</p>
+            <h3 class="font-display text-[21px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+              {faq.q}
+            </h3>
+            <p class="mt-2 text-[17px] leading-[1.5] text-[#5a4d43]">{faq.a}</p>
           </div>
         ))
       }

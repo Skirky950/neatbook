@@ -53,12 +53,14 @@ export function PricingLicenseInput() {
 
   if (license.isPro && license.source !== 'paywall-disabled') {
     return (
-      <div className="mt-5 flex items-center justify-between pt-4 text-xs">
-        <span className="font-mono text-[#138a72]">Pro active ({license.licenseKey})</span>
+      <div className="mt-5 flex items-center justify-between border-t border-[#d9cebe] pt-4 text-[14px]">
+        <span className="tabular-nums font-medium text-[#1b4d3e]">
+          Pro active ({license.licenseKey})
+        </span>
         <button
           type="button"
           onClick={handleDeactivate}
-          className="text-[#5e5e5e] underline underline-offset-4 hover:text-[#333333]"
+          className="text-[#5a4d43] underline underline-offset-4 hover:text-[#1f1814]"
         >
           Remove key
         </button>
@@ -67,10 +69,10 @@ export function PricingLicenseInput() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-5 space-y-2 border-t border-[#333333]/8 pt-4">
+    <form onSubmit={handleSubmit} className="mt-5 space-y-2 border-t border-[#d9cebe] pt-4">
       <label
         htmlFor="pricing-license-key"
-        className="block text-[11px] font-medium text-[#5e5e5e]"
+        className="block text-[13px] font-medium text-[#5a4d43]"
       >
         Already purchased? Enter license key
       </label>
@@ -81,27 +83,27 @@ export function PricingLicenseInput() {
           value={keyInput}
           onChange={(e) => setKeyInput(e.target.value)}
           placeholder="XXXX-XXXX-XXXX-XXXX"
-          className="min-w-0 flex-1 rounded-md bg-[#fcfaf9] px-3 py-2 font-mono text-xs uppercase text-[#333333] outline-none focus:ring-2 focus:ring-[#48e5c2]"
+          className="min-w-0 flex-1 rounded-[6px] border border-[#d9cebe] bg-[#f6f1e7] px-3 py-2 tabular-nums text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
         />
         <button
           type="submit"
           disabled={busy || !keyInput.trim()}
-          className="rounded-md bg-[#333333] px-3.5 py-2 text-xs font-medium text-[#fcfaf9] transition hover:bg-[#4a4a4a] disabled:opacity-35"
+          className="rounded-[6px] bg-[#1f1814] px-4 py-2 text-[14px] font-medium text-[#fdfbf7] transition hover:bg-[#322821] disabled:opacity-35"
         >
           {busy ? '...' : 'Activate'}
         </button>
       </div>
       {message && (
-        <p className={`text-xs ${message.ok ? 'text-[#138a72]' : 'text-[#333333]'}`}>
+        <p className={`text-[13px] ${message.ok ? 'text-[#1b4d3e]' : 'text-[#8c3427]'}`}>
           {message.text}
         </p>
       )}
-      <p className="font-mono text-[10px] text-[#5e5e5e]/70">
+      <p className="tabular-nums text-[12px] text-[#5a4d43]">
         Test key:{' '}
         <button
           type="button"
           onClick={() => setKeyInput(SITE.pricing.demoKeyHint)}
-          className="underline hover:text-[#333333]"
+          className="underline hover:text-[#1f1814]"
         >
           {SITE.pricing.demoKeyHint}
         </button>
