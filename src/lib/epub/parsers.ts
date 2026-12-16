@@ -1,4 +1,3 @@
-import JSZip from 'jszip';
 import { marked } from 'marked';
 import { countWords, sanitizeHtmlToXhtml } from './sanitizer';
 import type { BookMetadata, Chapter, ImportResult } from './types';
@@ -279,6 +278,7 @@ export async function parseExistingEpub(
   data: ArrayBuffer | Uint8Array,
   filename = 'imported.epub'
 ): Promise<ImportResult> {
+  const { default: JSZip } = await import('jszip');
   const warnings: string[] = [];
   const zip = await JSZip.loadAsync(data);
 
