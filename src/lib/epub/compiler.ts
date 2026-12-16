@@ -1,4 +1,3 @@
-import JSZip from 'jszip';
 import { escapeXml } from './sanitizer';
 import { generateThemeCss } from './themes';
 import type { BookProject } from './types';
@@ -44,6 +43,7 @@ function padChapterNumber(n: number): string {
  * Runs 100% client-side with zero server calls.
  */
 export async function compileEpub(project: BookProject): Promise<CompiledEpub> {
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
 
   const title = project.metadata.title.trim() || 'Untitled Book';

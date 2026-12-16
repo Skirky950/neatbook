@@ -94,7 +94,9 @@ input[type="range"].fp-slider::-moz-range-thumb {
   animation: eink-flash 240ms steps(4, end);
 }
 
-/* Framer-style Hero Choreography Keyframes (9.6s seamless loop) */
+/* Framer-style Hero Choreography Keyframes (9.6s seamless loop)
+   Note: Never animate large text layers from opacity:0 -> 1 after initial paint,
+   which causes Chrome to report a late ~6s LCP. Use clip-path + initial painted state instead. */
 @keyframes fp-file-drop {
   0% {
     opacity: 0;
@@ -134,14 +136,14 @@ input[type="range"].fp-slider::-moz-range-thumb {
 }
 
 @keyframes fp-raw-layer {
-  0%, 20% {
-    opacity: 0;
+  0%, 21% {
+    clip-path: inset(0 0 100% 0);
   }
-  24%, 49% {
-    opacity: 1;
+  24%, 63% {
+    clip-path: inset(0 0 0% 0);
   }
-  58%, 100% {
-    opacity: 0;
+  64%, 100% {
+    clip-path: inset(0 0 100% 0);
   }
 }
 
@@ -165,25 +167,14 @@ input[type="range"].fp-slider::-moz-range-thumb {
 }
 
 @keyframes fp-clean-reveal {
-  0%, 45% {
-    opacity: 0;
+  0%, 46% {
     clip-path: inset(0 0 100% 0);
   }
-  47% {
-    opacity: 1;
-    clip-path: inset(0 0 100% 0);
-  }
-  63% {
-    opacity: 1;
-    clip-path: inset(0 0 0% 0);
-  }
-  94% {
-    opacity: 1;
+  63%, 96% {
     clip-path: inset(0 0 0% 0);
   }
   100% {
-    opacity: 0;
-    clip-path: inset(0 0 0% 0);
+    clip-path: inset(0 0 100% 0);
   }
 }
 
@@ -195,13 +186,8 @@ input[type="range"].fp-slider::-moz-range-thumb {
 
 @keyframes fp-status-clean {
   0%, 62% { opacity: 0; transform: translateY(8px); }
-  67%, 93% { opacity: 1; transform: translateY(0); }
+  67%, 94% { opacity: 1; transform: translateY(0); }
   98%, 100% { opacity: 0; transform: translateY(-6px); }
-}
-
-@keyframes fp-shimmer-text {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
 }
 
 @keyframes fp-studio-enter {
@@ -209,26 +195,28 @@ input[type="range"].fp-slider::-moz-range-thumb {
   100% { opacity: 1; transform: translateY(0); }
 }
 
+/* Negative delay (-5.4s) starts visitors mid-sweep into the clean book on first paint
+   so the screen is immediately rich at t=0ms and never triggers a delayed 6s LCP! */
 .anim-file-drop {
-  animation: fp-file-drop 9.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: fp-file-drop 9.6s cubic-bezier(0.22, 1, 0.36, 1) -5.4s infinite;
 }
 .anim-drop-target {
-  animation: fp-drop-target 9.6s ease-out infinite;
+  animation: fp-drop-target 9.6s ease-out -5.4s infinite;
 }
 .anim-raw-layer {
-  animation: fp-raw-layer 9.6s ease-in-out infinite;
+  animation: fp-raw-layer 9.6s ease-in-out -5.4s infinite;
 }
 .anim-scan-beam {
-  animation: fp-scan-beam 9.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: fp-scan-beam 9.6s cubic-bezier(0.4, 0, 0.2, 1) -5.4s infinite;
 }
 .anim-clean-reveal {
-  animation: fp-clean-reveal 9.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: fp-clean-reveal 9.6s cubic-bezier(0.4, 0, 0.2, 1) -5.4s infinite;
 }
 .anim-status-raw {
-  animation: fp-status-raw 9.6s ease-out infinite;
+  animation: fp-status-raw 9.6s ease-out -5.4s infinite;
 }
 .anim-status-clean {
-  animation: fp-status-clean 9.6s ease-out infinite;
+  animation: fp-status-clean 9.6s ease-out -5.4s infinite;
 }
 .anim-studio-enter {
   animation: fp-studio-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
