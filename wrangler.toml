@@ -7,3 +7,5 @@ keep_vars = true
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "404-page"
+
+[previews]
