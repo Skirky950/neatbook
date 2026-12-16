@@ -5,12 +5,12 @@
   --font-sans: "Host Grotesk", sans-serif;
 
   /* Classic editorial library palette */
-  --color-paper: #f6f1e7;
-  --color-folio: #fdfbf7;
-  --color-linen: #ebe3d5;
+  --color-paper: #fcfaf9;
+  --color-folio: #ffffff;
+  --color-linen: #f3eee7;
   --color-espresso: #1f1814;
   --color-walnut: #5a4d43;
-  --color-rule: #d9cebe;
+  --color-rule: #e5ddd2;
   --color-emerald: #1b4d3e;
   --color-emerald-deep: #133a2e;
   --color-oxblood: #8c3427;
@@ -20,11 +20,11 @@
 
 @layer base {
   html {
-    background-color: #f6f1e7;
+    background-color: #fcfaf9;
     color: #1f1814;
     font-family: var(--font-sans);
-    font-size: 17px;
-    line-height: 1.5;
+    font-size: 15px;
+    line-height: 1.55;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
   }
@@ -47,7 +47,7 @@
     font-family: var(--font-sans);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    background-color: #ebe3d5;
+    background-color: #f3eee7;
     color: #1f1814;
     padding: 0.08em 0.36em;
     border-radius: 4px;

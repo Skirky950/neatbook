@@ -103,7 +103,7 @@ export function ImportModal({
       aria-modal="true"
       aria-label="Import content into Neatbook"
     >
-      <div className="relative w-full max-w-xl overflow-hidden rounded-[10px] border border-[#d9cebe] bg-[#f6f1e7] shadow-2xl">
+      <div className="relative w-full max-w-xl overflow-hidden rounded-[10px] border border-[#e5ddd2] bg-[#fcfaf9] shadow-2xl">
         <div className="relative flex items-center justify-between px-6 pt-5 pb-3">
           <div>
             <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814]">
@@ -116,7 +116,7 @@ export function ImportModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]"
+            className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#f3eee7] hover:text-[#1f1814]"
             aria-label="Close import modal"
           >
             <Xmark width={20} height={20} strokeWidth={1.5} aria-hidden="true" />
@@ -124,7 +124,7 @@ export function ImportModal({
         </div>
 
         {/* Underline Tabs */}
-        <div className="flex gap-5 border-b border-[#d9cebe] px-6">
+        <div className="flex gap-5 border-b border-[#e5ddd2] px-6">
           {[
             { id: 'file', label: 'Drop File' },
             { id: 'markdown', label: 'Markdown' },
@@ -189,7 +189,7 @@ export function ImportModal({
               className={`flex cursor-pointer flex-col items-center justify-center rounded-[8px] border-2 border-dashed px-6 py-12 text-center transition ${
                 isDragging
                   ? 'border-[#1b4d3e] bg-[#1b4d3e]/10'
-                  : 'border-[#d9cebe] bg-[#fdfbf7] hover:border-[#1b4d3e]'
+                  : 'border-[#e5ddd2] bg-white hover:border-[#1b4d3e]'
               }`}
             >
               <Upload
@@ -226,13 +226,13 @@ export function ImportModal({
                       ? '<article><h1>Title</h1><p>Paste HTML from a webpage or export. Inline styles are stripped.</p></article>'
                       : 'Chapter 1\n\nPaste plain text. Blank lines create paragraphs; Chapter headers split automatically.'
                 }
-                className="w-full rounded-[8px] border border-[#d9cebe] bg-[#fdfbf7] p-3.5 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
+                className="w-full rounded-[8px] border border-[#e5ddd2] bg-white p-3.5 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-[6px] px-4 py-2 text-[14px] text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]"
+                  className="rounded-[6px] px-4 py-2 text-[14px] text-[#5a4d43] hover:bg-[#f3eee7] hover:text-[#1f1814]"
                 >
                   Cancel
                 </button>

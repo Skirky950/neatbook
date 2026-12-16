@@ -299,7 +299,7 @@ export function StudioApp({
                 {fullHeadline}
               </h1>
 
-              <p className="mt-5 max-w-[75ch] text-[17px] leading-[1.5] text-[#5a4d43]">
+              <p className="mt-5 max-w-[75ch] text-[15px] leading-[1.6] text-[#5a4d43]">
                 {subtitle}
               </p>
             </div>
@@ -319,11 +319,11 @@ export function StudioApp({
               onClick={() => heroFileInputRef.current?.click()}
               className={`soft-float group relative cursor-pointer overflow-hidden rounded-[10px] border p-6 transition-all ${
                 heroDragging
-                  ? 'scale-[1.01] border-[#1b4d3e] bg-[#fdfbf7] ring-2 ring-[#1b4d3e]/30'
-                  : 'border-[#d9cebe] bg-[#fdfbf7] hover:border-[#1b4d3e]/60'
+                  ? 'scale-[1.01] border-[#1b4d3e] bg-white ring-2 ring-[#1b4d3e]/30'
+                  : 'border-[#e5ddd2] bg-white hover:border-[#1b4d3e]/60'
               }`}
             >
-              <div className="relative flex flex-col items-center rounded-[6px] border border-dashed border-[#d9cebe] px-5 py-8 text-center transition group-hover:border-[#1b4d3e]">
+              <div className="relative flex flex-col items-center rounded-[6px] border border-dashed border-[#e5ddd2] px-5 py-8 text-center transition group-hover:border-[#1b4d3e]">
                 <Upload
                   width={24}
                   height={24}
@@ -379,7 +379,7 @@ export function StudioApp({
                   setActiveChapterIdx(0);
                   setHasEnteredStudio(true);
                 }}
-                className="underline decoration-[#d9cebe] underline-offset-4 transition hover:text-[#1f1814] hover:decoration-[#5a4d43]"
+                className="underline decoration-[#e5ddd2] underline-offset-4 transition hover:text-[#1f1814] hover:decoration-[#5a4d43]"
               >
                 Try sample manuscript
               </button>
@@ -396,7 +396,7 @@ export function StudioApp({
         <div className="anim-studio-enter py-5">
           <div
             ref={dropdownContainerRef}
-            className="relative z-30 mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#d9cebe] pb-5"
+            className="relative z-30 mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#e5ddd2] pb-5"
           >
             {/* Left: Back + Editable Book Title */}
             <div className="flex min-w-0 items-center gap-3">
@@ -408,7 +408,7 @@ export function StudioApp({
                 }}
                 title="Back to upload"
                 aria-label="Back to upload"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7] text-[#5a4d43] transition hover:border-[#5a4d43] hover:text-[#1f1814]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-[#e5ddd2] bg-white text-[#5a4d43] transition hover:border-[#5a4d43] hover:text-[#1f1814]"
               >
                 <ArrowLeft width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
@@ -449,7 +449,7 @@ export function StudioApp({
                   className={`inline-flex items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[14px] font-medium transition ${
                     openDropdown === 'theme'
                       ? 'border-[#1f1814] bg-[#1f1814] text-[#fdfbf7]'
-                      : 'border-[#d9cebe] bg-[#fdfbf7] text-[#1f1814] hover:border-[#5a4d43]'
+                      : 'border-[#e5ddd2] bg-white text-[#1f1814] hover:border-[#5a4d43]'
                   }`}
                 >
                   <span
@@ -462,13 +462,13 @@ export function StudioApp({
                 </button>
 
                 {openDropdown === 'theme' && (
-                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-[10px] border border-[#d9cebe] bg-[#fdfbf7] p-4 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-80">
+                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-[10px] border border-[#e5ddd2] bg-white p-4 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-80">
                     <div className="mb-2 flex justify-end lg:hidden">
                       <button
                         type="button"
                         onClick={() => setOpenDropdown(null)}
                         aria-label="Close theme picker"
-                        className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]"
+                        className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#f3eee7] hover:text-[#1f1814]"
                       >
                         <Xmark width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                       </button>
@@ -494,7 +494,7 @@ export function StudioApp({
                   className={`inline-flex items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[14px] font-medium transition ${
                     openDropdown === 'typography'
                       ? 'border-[#1f1814] bg-[#1f1814] text-[#fdfbf7]'
-                      : 'border-[#d9cebe] bg-[#fdfbf7] text-[#1f1814] hover:border-[#5a4d43]'
+                      : 'border-[#e5ddd2] bg-white text-[#1f1814] hover:border-[#5a4d43]'
                   }`}
                 >
                   <TextSize width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
@@ -503,13 +503,13 @@ export function StudioApp({
                 </button>
 
                 {openDropdown === 'typography' && (
-                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-[10px] border border-[#d9cebe] bg-[#fdfbf7] p-4 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-80">
+                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-[10px] border border-[#e5ddd2] bg-white p-4 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-80">
                     <div className="mb-2 flex justify-end lg:hidden">
                       <button
                         type="button"
                         onClick={() => setOpenDropdown(null)}
                         aria-label="Close typography settings"
-                        className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]"
+                        className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#f3eee7] hover:text-[#1f1814]"
                       >
                         <Xmark width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                       </button>
@@ -533,7 +533,7 @@ export function StudioApp({
                   className={`inline-flex items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[14px] font-medium transition ${
                     openDropdown === 'book'
                       ? 'border-[#1f1814] bg-[#1f1814] text-[#fdfbf7]'
-                      : 'border-[#d9cebe] bg-[#fdfbf7] text-[#1f1814] hover:border-[#5a4d43]'
+                      : 'border-[#e5ddd2] bg-white text-[#1f1814] hover:border-[#5a4d43]'
                   }`}
                 >
                   <OpenBook width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
@@ -542,13 +542,13 @@ export function StudioApp({
                 </button>
 
                 {openDropdown === 'book' && (
-                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-[10px] border border-[#d9cebe] bg-[#f6f1e7] p-5 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-[420px]">
+                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-[10px] border border-[#e5ddd2] bg-[#fcfaf9] p-5 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-[420px]">
                     <div className="mb-2 flex justify-end lg:hidden">
                       <button
                         type="button"
                         onClick={() => setOpenDropdown(null)}
                         aria-label="Close book metadata"
-                        className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]"
+                        className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#f3eee7] hover:text-[#1f1814]"
                       >
                         <Xmark width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                       </button>
@@ -569,7 +569,7 @@ export function StudioApp({
                   setImportTabOverride('file');
                   setImportOpen(true);
                 }}
-                className="inline-flex items-center gap-2 rounded-[6px] bg-[#ebe3d5] px-3.5 py-2 text-[14px] font-medium text-[#1f1814] transition hover:bg-[#e1d6c3]"
+                className="inline-flex items-center gap-2 rounded-[6px] bg-[#f3eee7] px-3.5 py-2 text-[14px] font-medium text-[#1f1814] transition hover:bg-[#e8e0d4]"
               >
                 <Upload width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                 Import
@@ -615,14 +615,14 @@ export function StudioApp({
                         onClick={() => setActiveChapterIdx(idx)}
                         className={`group flex cursor-pointer items-center justify-between rounded-[6px] px-3 py-2 text-[14px] transition ${
                           active
-                            ? 'bg-[#ebe3d5] font-medium text-[#1f1814]'
-                            : 'text-[#5a4d43] hover:bg-[#ebe3d5]/55 hover:text-[#1f1814]'
+                            ? 'bg-[#f3eee7] font-medium text-[#1f1814]'
+                            : 'text-[#5a4d43] hover:bg-[#f3eee7]/55 hover:text-[#1f1814]'
                         }`}
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span
                             className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                              active ? 'bg-[#8c3427]' : 'bg-[#d9cebe]'
+                              active ? 'bg-[#8c3427]' : 'bg-[#e5ddd2]'
                             }`}
                             aria-hidden="true"
                           />
@@ -673,8 +673,8 @@ export function StudioApp({
               </div>
 
               {activeChapter && (
-                <div className="soft-float rounded-[10px] border border-[#d9cebe] bg-[#fdfbf7] p-5">
-                  <div className="mb-3 flex items-center justify-between gap-3 border-b border-[#d9cebe] pb-3">
+                <div className="soft-float rounded-[10px] border border-[#e5ddd2] bg-white p-5">
+                  <div className="mb-3 flex items-center justify-between gap-3 border-b border-[#e5ddd2] pb-3">
                     <input
                       type="text"
                       value={activeChapter.title}
@@ -692,7 +692,7 @@ export function StudioApp({
                         })
                       }
                       aria-label="Chapter source format"
-                      className="rounded-[6px] border border-[#d9cebe] bg-[#f6f1e7] px-2.5 py-1 text-[13px] text-[#5a4d43] outline-none hover:text-[#1f1814]"
+                      className="rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-2.5 py-1 text-[13px] text-[#5a4d43] outline-none hover:text-[#1f1814]"
                     >
                       <option value="markdown">Markdown</option>
                       <option value="html">HTML</option>
@@ -710,7 +710,7 @@ export function StudioApp({
                     className="studio-scroll w-full resize-none bg-transparent text-[15px] leading-[1.55] text-[#1f1814] outline-none placeholder:text-[#5a4d43]/45"
                   />
 
-                  <div className="mt-2 flex items-center justify-between border-t border-[#d9cebe]/70 pt-2.5 text-[13px] text-[#5a4d43]">
+                  <div className="mt-2 flex items-center justify-between border-t border-[#e5ddd2]/70 pt-2.5 text-[13px] text-[#5a4d43]">
                     <span>Use *** on its own line for scene breaks</span>
                     <span className="tabular-nums">
                       {activeChapter.wordCount.toLocaleString()} words

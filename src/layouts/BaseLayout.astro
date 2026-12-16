@@ -51,7 +51,7 @@ const navLinks = [
     {SITE.features.isStaging && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#f6f1e7" />
+    <meta name="theme-color" content="#fcfaf9" />
 
     <!-- OpenGraph -->
     <meta property="og:site_name" content={SITE.name} />
@@ -99,7 +99,7 @@ const navLinks = [
     }
   </head>
 
-  <body class="relative flex min-h-screen flex-col overflow-x-hidden bg-[#f6f1e7] text-[17px] leading-[1.5] text-[#1f1814]">
+  <body class="relative flex min-h-screen flex-col overflow-x-hidden bg-[#fcfaf9] text-[15px] leading-[1.6] text-[#1f1814]">
     <!-- Subtle reading-room ambient washes (Banker's Emerald + Antique Brass) -->
     <div
       class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[580px] overflow-hidden"
@@ -116,14 +116,14 @@ const navLinks = [
     </div>
 
     <!-- Clean editorial top bar -->
-    <header class="sticky top-0 z-40 border-b border-[#d9cebe]/75 bg-[#f6f1e7]/88 backdrop-blur-md">
+    <header class="sticky top-0 z-40 border-b border-[#e5ddd2]/75 bg-[#fcfaf9]/88 backdrop-blur-md">
       <div class="mx-auto flex h-16 max-w-[1380px] items-center justify-between px-5 sm:px-8">
         <a href="/" class="flex items-center gap-2.5 text-[#1f1814]">
           <img src="/favicon.svg" alt="" width="26" height="26" class="rounded-md" />
           <span class="font-display text-[21px] font-semibold tracking-[-0.02em]">{SITE.name}</span>
           {
             SITE.features.isStaging && (
-              <span class="rounded bg-[#ebe3d5] px-2 py-0.5 text-[12px] font-medium text-[#5a4d43]">
+              <span class="rounded bg-[#f3eee7] px-2 py-0.5 text-[12px] font-medium text-[#5a4d43]">
                 Staging
               </span>
             )
@@ -161,7 +161,7 @@ const navLinks = [
           aria-label="Toggle navigation menu"
           aria-expanded="false"
           aria-controls="mobile-menu-panel"
-          class="flex h-9 w-9 items-center justify-center rounded-md text-[#1f1814] transition hover:bg-[#ebe3d5] sm:hidden"
+          class="flex h-9 w-9 items-center justify-center rounded-md text-[#1f1814] transition hover:bg-[#f3eee7] sm:hidden"
         >
           <svg
             id="mobile-menu-icon-open"
@@ -201,7 +201,7 @@ const navLinks = [
       <nav
         id="mobile-menu-panel"
         aria-label="Mobile navigation"
-        class="hidden border-t border-[#d9cebe] bg-[#fdfbf7] px-5 py-3 shadow-lg sm:hidden"
+        class="hidden border-t border-[#e5ddd2] bg-white px-5 py-3 shadow-lg sm:hidden"
       >
         <div class="flex flex-col gap-1">
           {
@@ -216,8 +216,8 @@ const navLinks = [
                   href={link.href}
                   class={`rounded-md px-3 py-2.5 text-[14px] font-medium transition ${
                     active
-                      ? 'bg-[#ebe3d5] text-[#1b4d3e]'
-                      : 'text-[#5a4d43] hover:bg-[#ebe3d5]/60 hover:text-[#1f1814]'
+                      ? 'bg-[#f3eee7] text-[#1b4d3e]'
+                      : 'text-[#5a4d43] hover:bg-[#f3eee7]/60 hover:text-[#1f1814]'
                   }`}
                 >
                   {link.label}
@@ -264,7 +264,7 @@ const navLinks = [
     </main>
 
     <!-- Editorial Footer -->
-    <footer class="mt-24 border-t border-[#d9cebe]">
+    <footer class="mt-24 border-t border-[#e5ddd2]">
       <div class="mx-auto flex max-w-[1380px] flex-col gap-4 px-5 py-10 text-[14px] text-[#5a4d43] sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <span class="font-display text-[17px] font-semibold tracking-[-0.02em] text-[#1f1814]">{SITE.name}</span>
@@ -276,7 +276,7 @@ const navLinks = [
           <a href="/html-to-epub" class="hover:text-[#1b4d3e]">HTML</a>
           <a href="/epub-themes" class="hover:text-[#1b4d3e]">Themes</a>
           <a href="/guides" class="hover:text-[#1b4d3e]">Guides</a>
-          <span class="text-[#d9cebe]" aria-hidden="true">|</span>
+          <span class="text-[#e5ddd2]" aria-hidden="true">|</span>
           <a href="/privacy" class="hover:text-[#1b4d3e]">Privacy</a>
           <a href="/terms" class="hover:text-[#1b4d3e]">Terms</a>
           {SITE.features.enableProTier && <a href="/refunds" class="hover:text-[#1b4d3e]">Refunds</a>}

@@ -30,12 +30,12 @@ const guides = [
     <h1 class="font-display text-[42px] font-semibold leading-[1.08] tracking-[-0.02em] text-[#1f1814]">
       Formatting &amp; typography guides
     </h1>
-    <p class="mt-4 max-w-[75ch] text-[17px] leading-[1.5] text-[#5a4d43]">
+    <p class="mt-4 max-w-[75ch] text-[15px] leading-[1.6] text-[#5a4d43]">
       Field-tested reference notes on building valid EPUB 3 archives that open cleanly on Kindle,
       Kobo, Apple Books, Calibre, and KOReader.
     </p>
 
-    <div class="mt-10 divide-y divide-[#d9cebe] border-y border-[#d9cebe]">
+    <div class="mt-10 divide-y divide-[#e5ddd2] border-y border-[#e5ddd2]">
       {
         guides.map((guide) => (
           <a href={guide.href} class="group block py-7 transition">
@@ -46,7 +46,7 @@ const guides = [
             <h2 class="font-display mt-2 text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#1f1814] group-hover:text-[#1b4d3e]">
               {guide.title}
             </h2>
-            <p class="mt-2 max-w-[75ch] text-[17px] leading-[1.5] text-[#5a4d43]">
+            <p class="mt-2 max-w-[75ch] text-[15px] leading-[1.6] text-[#5a4d43]">
               {guide.excerpt}
             </p>
           </a>

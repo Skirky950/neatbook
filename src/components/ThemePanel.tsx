@@ -33,10 +33,10 @@ export function ThemePickerGrid({ themeId, isPro, onSelectTheme }: ThemePickerGr
               key={theme.id}
               type="button"
               onClick={() => onSelectTheme(theme.id)}
-              className={`group flex flex-col overflow-hidden rounded-[8px] border bg-[#f6f1e7] text-left transition ${
+              className={`group flex flex-col overflow-hidden rounded-[8px] border bg-[#fcfaf9] text-left transition ${
                 selected
                   ? 'border-[#1b4d3e] ring-2 ring-[#1b4d3e]/35'
-                  : 'border-[#d9cebe] hover:border-[#5a4d43]'
+                  : 'border-[#e5ddd2] hover:border-[#5a4d43]'
               }`}
             >
               <div
@@ -148,7 +148,7 @@ export function TypographyControls({
             onChange={(e) =>
               onUpdateTypography({ paragraphStyle: e.target.value as ParagraphStyle })
             }
-            className="w-full rounded-[6px] border border-[#d9cebe] bg-[#f6f1e7] px-2.5 py-1.5 text-[13px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
+            className="w-full rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-2.5 py-1.5 text-[13px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
           >
             <option value="book-indent">Book indent</option>
             <option value="block-spaced">Spaced blocks</option>
@@ -160,7 +160,7 @@ export function TypographyControls({
           <select
             value={typography.headingStyle}
             onChange={(e) => onUpdateTypography({ headingStyle: e.target.value as HeadingStyle })}
-            className="w-full rounded-[6px] border border-[#d9cebe] bg-[#f6f1e7] px-2.5 py-1.5 text-[13px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
+            className="w-full rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-2.5 py-1.5 text-[13px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
           >
             <option value="classic-centered">Centered</option>
             <option value="editorial-left">Editorial rule</option>
@@ -173,7 +173,7 @@ export function TypographyControls({
           <select
             value={typography.sceneBreak}
             onChange={(e) => onUpdateTypography({ sceneBreak: e.target.value as SceneBreakStyle })}
-            className="w-full rounded-[6px] border border-[#d9cebe] bg-[#f6f1e7] px-2.5 py-1.5 text-[13px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
+            className="w-full rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-2.5 py-1.5 text-[13px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
           >
             <option value="asterisks">* * * Asterisks</option>
             <option value="rule">Hairline rule</option>
@@ -189,7 +189,7 @@ export function TypographyControls({
               onChange={(e) =>
                 onUpdateTypography({ deviceProfile: e.target.value as DeviceProfile })
               }
-              className="w-full rounded-[6px] border border-[#d9cebe] bg-[#f6f1e7] px-2.5 py-1.5 text-[13px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
+              className="w-full rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-2.5 py-1.5 text-[13px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
             >
               <option value="universal">Universal EPUB 3</option>
               <option value="kindle">Kindle{!isPro ? ' (Pro)' : ''}</option>
@@ -223,7 +223,7 @@ export function TypographyControls({
 
       {/* Custom CSS (Pro tier) */}
       {showProControls && (
-        <div className="border-t border-[#d9cebe] pt-3.5">
+        <div className="border-t border-[#e5ddd2] pt-3.5">
           <div className="mb-1.5 flex items-baseline justify-between text-[13px]">
             <label htmlFor="custom-css-popover" className="text-[#5a4d43]">
               Custom CSS
@@ -236,7 +236,7 @@ export function TypographyControls({
             onChange={(e) => onUpdateTypography({ customCss: e.target.value })}
             rows={3}
             placeholder="blockquote { font-size: 0.94em; }"
-            className="w-full rounded-[6px] border border-[#d9cebe] bg-[#f6f1e7] p-2.5 tabular-nums text-[13px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
+            className="w-full rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] p-2.5 tabular-nums text-[13px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
           />
         </div>
       )}

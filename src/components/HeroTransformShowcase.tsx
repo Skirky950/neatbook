@@ -45,7 +45,7 @@ export function HeroTransformShowcase() {
         >
           {/* Recessed E-Reader Screen */}
           <div
-            className="relative h-[405px] overflow-hidden bg-[#f6f1e7] sm:h-[425px]"
+            className="relative h-[405px] overflow-hidden bg-[#faf7f0] sm:h-[425px]"
             style={{
               borderRadius: '6px',
               border: '1px solid rgba(0, 0, 0, 0.35)',
@@ -53,7 +53,7 @@ export function HeroTransformShowcase() {
             }}
           >
             {/* Resting canvas before drop */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#f6f1e7] px-8 text-center">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#faf7f0] px-8 text-center">
               <div className="text-[14px] font-medium text-[#5a4d43]">
                 Ready for .epub, .md, .html, or .txt
               </div>
@@ -122,9 +122,9 @@ export function HeroTransformShowcase() {
             </div>
 
             {/* PHASE 4: Clean Transformed Neatbook Chapter (Clip-Path Revealed) */}
-            <div className="anim-clean-reveal screen-paper-grain absolute inset-0 overflow-hidden bg-[#f6f1e7] text-[#1f1814]">
+            <div className="anim-clean-reveal screen-paper-grain absolute inset-0 overflow-hidden bg-[#faf7f0] text-[#1f1814]">
               {/* Clean Running Header */}
-              <div className="flex items-center justify-between border-b border-[#d9cebe] px-4 py-1.5 text-[11px] text-[#5a4d43]">
+              <div className="flex items-center justify-between border-b border-[#e5ddd2] px-4 py-1.5 text-[11px] text-[#5a4d43]">
                 <span>The Saltwater Typesetter</span>
                 <span className="tabular-nums">Chapter 1 of 3</span>
               </div>
@@ -195,7 +195,7 @@ export function HeroTransformShowcase() {
 
           {/* Minimal Hardware Chin */}
           <div className="mt-3 flex items-center justify-between px-1.5">
-            <span className="text-[11px] font-medium text-[#f6f1e7]/50">
+            <span className="text-[11px] font-medium text-[#fcfaf9]/50">
               Neatbook Preview
             </span>
             <div className="flex items-center gap-2.5">
@@ -206,7 +206,7 @@ export function HeroTransformShowcase() {
         </div>
 
         {/* PHASE 1A: Floating Messy File Card + Simulated Pointer Cursor */}
-        <div className="anim-file-drop pointer-events-none absolute left-1/2 top-1/2 z-30 -ml-28 -mt-20 w-56 rounded-[8px] border border-[#d9cebe] bg-[#fdfbf7] p-3.5 shadow-[0_24px_48px_-12px_rgba(31,24,20,0.3)]">
+        <div className="anim-file-drop pointer-events-none absolute left-1/2 top-1/2 z-30 -ml-28 -mt-20 w-56 rounded-[8px] border border-[#e5ddd2] bg-white p-3.5 shadow-[0_24px_48px_-12px_rgba(31,24,20,0.3)]">
           <div className="flex items-center gap-2.5">
             <WarningTriangle
               width={20}
@@ -224,7 +224,7 @@ export function HeroTransformShowcase() {
               </div>
             </div>
           </div>
-          <div className="mt-2.5 rounded bg-[#f6f1e7] p-2 tabular-nums text-[11px] leading-snug text-[#5a4d43]">
+          <div className="mt-2.5 rounded bg-[#faf7f0] p-2 tabular-nums text-[11px] leading-snug text-[#5a4d43]">
             &lt;div style=&quot;font-size:10px&quot;&gt;
             <br />
             &lt;p&gt;&amp;nbsp;&amp;nbsp;&lt;/p&gt;&lt;span...
@@ -249,7 +249,7 @@ export function HeroTransformShowcase() {
         </div>
 
         {/* Floating Live Status Callout: Raw File State */}
-        <div className="anim-status-raw pointer-events-none absolute -bottom-2 left-2 z-20 rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7]/95 px-3.5 py-2 text-[13px] tabular-nums shadow-lg backdrop-blur-sm sm:left-6">
+        <div className="anim-status-raw pointer-events-none absolute -bottom-2 left-2 z-20 rounded-[6px] border border-[#e5ddd2] bg-white/95 px-3.5 py-2 text-[13px] tabular-nums shadow-lg backdrop-blur-sm sm:left-6">
           <span className="font-semibold text-[#8c3427]">Raw import</span>
           <span className="ml-2 text-[#5a4d43]">42 inline styles, empty breaks</span>
         </div>
@@ -258,16 +258,16 @@ export function HeroTransformShowcase() {
         <div className="anim-status-clean pointer-events-none absolute -bottom-2 right-2 z-20 flex items-center gap-2 rounded-[6px] bg-[#1f1814] px-3.5 py-2 text-[13px] tabular-nums text-[#fdfbf7] shadow-lg sm:right-6">
           <span className="h-2 w-2 rounded-full bg-[#a87b32]" aria-hidden="true" />
           <span className="font-medium">EPUB 3.2 edition</span>
-          <span className="text-[#ebe3d5]">0 inline styles</span>
+          <span className="text-[#f3eee7]">0 inline styles</span>
         </div>
       </div>
 
       {/* Quiet Sequence Legend (no arrows, no numbered prefixes) */}
       <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[14px] text-[#5a4d43]">
         <span>Drop messy file</span>
-        <span className="text-[#d9cebe]" aria-hidden="true">/</span>
+        <span className="text-[#e5ddd2]" aria-hidden="true">/</span>
         <span>Strip broken HTML and CSS</span>
-        <span className="text-[#d9cebe]" aria-hidden="true">/</span>
+        <span className="text-[#e5ddd2]" aria-hidden="true">/</span>
         <span className="font-medium text-[#1b4d3e]">Export clean EPUB</span>
       </div>
     </div>

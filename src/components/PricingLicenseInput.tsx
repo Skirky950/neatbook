@@ -53,7 +53,7 @@ export function PricingLicenseInput() {
 
   if (license.isPro && license.source !== 'paywall-disabled') {
     return (
-      <div className="mt-5 flex items-center justify-between border-t border-[#d9cebe] pt-4 text-[14px]">
+      <div className="mt-5 flex items-center justify-between border-t border-[#e5ddd2] pt-4 text-[14px]">
         <span className="tabular-nums font-medium text-[#1b4d3e]">
           Pro active ({license.licenseKey})
         </span>
@@ -69,7 +69,7 @@ export function PricingLicenseInput() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-5 space-y-2 border-t border-[#d9cebe] pt-4">
+    <form onSubmit={handleSubmit} className="mt-5 space-y-2 border-t border-[#e5ddd2] pt-4">
       <label
         htmlFor="pricing-license-key"
         className="block text-[13px] font-medium text-[#5a4d43]"
@@ -83,7 +83,7 @@ export function PricingLicenseInput() {
           value={keyInput}
           onChange={(e) => setKeyInput(e.target.value)}
           placeholder="XXXX-XXXX-XXXX-XXXX"
-          className="min-w-0 flex-1 rounded-[6px] border border-[#d9cebe] bg-[#f6f1e7] px-3 py-2 tabular-nums text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
+          className="min-w-0 flex-1 rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-3 py-2 tabular-nums text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
         />
         <button
           type="submit"

@@ -109,7 +109,7 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
         </div>
 
         <div className="flex flex-col items-start gap-5 sm:flex-row">
-          <div className="relative flex h-40 w-27 shrink-0 items-center justify-center overflow-hidden rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7]">
+          <div className="relative flex h-40 w-27 shrink-0 items-center justify-center overflow-hidden rounded-[6px] border border-[#e5ddd2] bg-white">
             {metadata.coverImage?.dataUrl ? (
               <img
                 src={metadata.coverImage.dataUrl}
@@ -132,7 +132,7 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#ebe3d5] px-3.5 py-2 text-[14px] font-medium text-[#1f1814] transition hover:bg-[#e1d6c3]"
+                className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#f3eee7] px-3.5 py-2 text-[14px] font-medium text-[#1f1814] transition hover:bg-[#e8e0d4]"
               >
                 <Upload width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                 Upload Image
@@ -166,7 +166,7 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
       </div>
 
       {/* Dublin Core Metadata */}
-      <div className="space-y-4 border-t border-[#d9cebe] pt-5">
+      <div className="space-y-4 border-t border-[#e5ddd2] pt-5">
         <h3 className="text-[16px] font-semibold text-[#1f1814]">Book Metadata</h3>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -177,7 +177,7 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
               value={metadata.title}
               onChange={(e) => onUpdate({ title: e.target.value })}
               placeholder="Book title"
-              className="w-full rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7] px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
+              className="w-full rounded-[6px] border border-[#e5ddd2] bg-white px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
             />
           </label>
 
@@ -188,7 +188,7 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
               value={metadata.author}
               onChange={(e) => onUpdate({ author: e.target.value })}
               placeholder="Author name"
-              className="w-full rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7] px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
+              className="w-full rounded-[6px] border border-[#e5ddd2] bg-white px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
             />
           </label>
 
@@ -197,7 +197,7 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
             <select
               value={metadata.language}
               onChange={(e) => onUpdate({ language: e.target.value })}
-              className="w-full rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7] px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
+              className="w-full rounded-[6px] border border-[#e5ddd2] bg-white px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
             >
               {LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>
@@ -214,7 +214,7 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
               value={metadata.publisher}
               onChange={(e) => onUpdate({ publisher: e.target.value })}
               placeholder="Optional"
-              className="w-full rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7] px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
+              className="w-full rounded-[6px] border border-[#e5ddd2] bg-white px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
             />
           </label>
         </div>
@@ -226,7 +226,7 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
             onChange={(e) => onUpdate({ description: e.target.value })}
             rows={3}
             placeholder="Short synopsis embedded in content.opf..."
-            className="w-full rounded-[6px] border border-[#d9cebe] bg-[#fdfbf7] px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
+            className="w-full rounded-[6px] border border-[#e5ddd2] bg-white px-3 py-2 text-[14px] text-[#1f1814] outline-none focus:border-[#1b4d3e]"
           />
         </label>
       </div>

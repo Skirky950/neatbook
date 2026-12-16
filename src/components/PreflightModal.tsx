@@ -41,8 +41,8 @@ export function PreflightModal({
       aria-modal="true"
       aria-label="EPUB Preflight & Export"
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-[10px] border border-[#d9cebe] bg-[#f6f1e7] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#d9cebe] px-6 py-4">
+      <div className="w-full max-w-lg overflow-hidden rounded-[10px] border border-[#e5ddd2] bg-[#fcfaf9] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#e5ddd2] px-6 py-4">
           <div>
             <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814]">
               EPUB 3 Preflight
@@ -56,7 +56,7 @@ export function PreflightModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]"
+            className="rounded-[6px] p-1.5 text-[#5a4d43] hover:bg-[#f3eee7] hover:text-[#1f1814]"
             aria-label="Close export modal"
           >
             <Xmark width={20} height={20} strokeWidth={1.5} aria-hidden="true" />
@@ -72,7 +72,7 @@ export function PreflightModal({
               ? 'rounded-[6px] border border-[#8c3427]/30 bg-[#8c3427]/[0.08] px-3.5 py-3'
               : isWarn
                 ? 'rounded-[6px] border border-[#a87b32]/32 bg-[#a87b32]/[0.10] px-3.5 py-3'
-                : 'rounded-[6px] border border-[#d9cebe]/75 bg-[#fdfbf7] px-3.5 py-2.5';
+                : 'rounded-[6px] border border-[#e5ddd2]/75 bg-white px-3.5 py-2.5';
 
             const badgeClasses = isFail
               ? 'text-[#8c3427]'
@@ -111,7 +111,7 @@ export function PreflightModal({
         </div>
 
         {blockedByPro && (
-          <div className="mx-6 mb-3 rounded-[8px] border border-[#a87b32]/30 bg-[#ebe3d5] p-4 text-[14px]">
+          <div className="mx-6 mb-3 rounded-[8px] border border-[#a87b32]/30 bg-[#f3eee7] p-4 text-[14px]">
             <div className="font-semibold text-[#1f1814]">
               Active selection includes a Pro feature ({activeTheme.name})
             </div>
@@ -138,11 +138,11 @@ export function PreflightModal({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2 border-t border-[#d9cebe] px-6 py-4">
+        <div className="flex items-center justify-end gap-2 border-t border-[#e5ddd2] px-6 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[6px] px-4 py-2 text-[14px] text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]"
+            className="rounded-[6px] px-4 py-2 text-[14px] text-[#5a4d43] hover:bg-[#f3eee7] hover:text-[#1f1814]"
           >
             Cancel
           </button>

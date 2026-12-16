@@ -151,7 +151,7 @@ export function ReaderPreview({
               className={`rounded-[6px] px-2.5 py-1 transition ${
                 frameSize === sz.id
                   ? 'bg-[#1f1814] font-medium text-[#fdfbf7]'
-                  : 'text-[#5a4d43] hover:bg-[#ebe3d5] hover:text-[#1f1814]'
+                  : 'text-[#5a4d43] hover:bg-[#f3eee7] hover:text-[#1f1814]'
               }`}
             >
               {sz.label}
@@ -204,17 +204,17 @@ export function ReaderPreview({
                     }}
                   >
                     <div className="flex items-center justify-between text-[13px]">
-                      <span className={isSelected ? 'font-medium text-[#a87b32]' : 'text-[#ebe3d5]'}>
+                      <span className={isSelected ? 'font-medium text-[#a87b32]' : 'text-[#f3eee7]'}>
                         Chapter {idx + 1}
                       </span>
-                      <span className="tabular-nums text-[#f6f1e7]/65">
+                      <span className="tabular-nums text-[#fcfaf9]/65">
                         {ch.wordCount.toLocaleString()} words
                       </span>
                     </div>
                     <div className="font-display mt-1.5 text-[19px] font-semibold tracking-[-0.02em] text-[#fdfbf7]">
                       {ch.title || `Chapter ${idx + 1}`}
                     </div>
-                    <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[#f6f1e7]/70">
+                    <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[#fcfaf9]/70">
                       {stripHtmlForExcerpt(ch.xhtmlBody) || 'Empty chapter sheet'}
                     </p>
                   </button>
@@ -290,10 +290,10 @@ export function ReaderPreview({
                         <div className="font-display mt-2.5 text-[22px] font-semibold tracking-[-0.02em] text-[#fdfbf7]">
                           {project.metadata.title || 'Untitled Book'}
                         </div>
-                        <div className="mt-1 text-[14px] text-[#ebe3d5]">
+                        <div className="mt-1 text-[14px] text-[#f3eee7]">
                           {project.metadata.author || 'Anonymous'}
                         </div>
-                        <p className="mt-5 max-w-[220px] text-[13px] leading-relaxed text-[#f6f1e7]/65">
+                        <p className="mt-5 max-w-[220px] text-[13px] leading-relaxed text-[#fcfaf9]/65">
                           Open Book &amp; Cover in the toolbar to upload or auto-generate a cover.
                         </p>
                       </div>
@@ -343,7 +343,7 @@ export function ReaderPreview({
                   </button>
                 </div>
 
-                <div className="hidden select-none text-[12px] text-[#f6f1e7]/50 sm:block">
+                <div className="hidden select-none text-[12px] text-[#fcfaf9]/50 sm:block">
                   {theme.name}
                 </div>
               </div>
@@ -377,7 +377,7 @@ export function ReaderPreview({
               disabled={safeIndex === 0}
               onClick={() => goToChapter(safeIndex - 1, true)}
               aria-label="Step to previous chapter"
-              className="flex h-7 w-7 items-center justify-center text-[#f6f1e7]/60 transition hover:text-[#fdfbf7] disabled:opacity-25"
+              className="flex h-7 w-7 items-center justify-center text-[#fcfaf9]/60 transition hover:text-[#fdfbf7] disabled:opacity-25"
             >
               <NavArrowLeft width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -386,7 +386,7 @@ export function ReaderPreview({
               disabled={safeIndex >= chapterCount - 1}
               onClick={() => goToChapter(safeIndex + 1, true)}
               aria-label="Step to next chapter"
-              className="flex h-7 w-7 items-center justify-center text-[#f6f1e7]/60 transition hover:text-[#fdfbf7] disabled:opacity-25"
+              className="flex h-7 w-7 items-center justify-center text-[#fcfaf9]/60 transition hover:text-[#fdfbf7] disabled:opacity-25"
             >
               <NavArrowRight width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -442,7 +442,7 @@ export function ReaderPreview({
             <div className="truncate font-medium text-[#fdfbf7]">
               {project.chapters[scrubberActiveIdx]?.title || '—'}
             </div>
-            <div className="tabular-nums text-[#ebe3d5]/80">
+            <div className="tabular-nums text-[#f3eee7]/80">
               {totalWords.toLocaleString()} words
             </div>
           </div>
