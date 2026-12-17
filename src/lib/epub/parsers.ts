@@ -1,6 +1,7 @@
 import { marked } from 'marked';
+import { extractMobiContent, inspectPdbMobiHeader } from './mobiParser';
 import { countWords, sanitizeHtmlToXhtml } from './sanitizer';
-import type { BookMetadata, Chapter, CoverImage, ImportResult } from './types';
+import type { BookMetadata, Chapter, ImportResult } from './types';
 
 export const ACCEPTED_FILE_EXTENSIONS =
   '.epub,.mobi,.azw3,.azw,.kf8,.prc,.fb2,.docx,.md,.markdown,.html,.htm,.xhtml,.txt';
@@ -430,13 +431,22 @@ export async function parseExistingEpub(
     chapterCounter += 1;
   }
 
-  if (chapters.length === 0) {
+  // If an imported EPUB stored the whole book in 1 long chapter, auto-detect chapter splits
+  let finalChapters = chapters;
+  if (chapters.length === 1 && chapters[0].wordCount > 1000) {
+    const autoSplit = splitLargeHtmlIntoChapters(chapters[0].xhtmlBody, chapters[0].title);
+    if (autoSplit.length > 1) {
+      finalChapters = autoSplit;
+    }
+  }
+
+  if (finalChapters.length === 0) {
     warnings.push('No readable chapters were found in this EPUB.');
   }
 
   return {
     metadata,
-    chapters,
+    chapters: finalChapters,
     sourceLabel: filename,
     warnings,
   };
@@ -447,62 +457,112 @@ export async function parseExistingEpub(
  * to detect DRM-protected `.mobi` / `.azw` / `.azw3` / `.prc` files cleanly before parsing.
  */
 export function detectMobiDrm(bytes: Uint8Array): boolean {
-  if (bytes.byteLength < 96) return false;
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const numRecords = view.getUint16(76, false);
-  if (numRecords === 0 || 78 + numRecords * 8 > bytes.byteLength) return false;
-  const rec0Offset = view.getUint32(78, false);
-  if (rec0Offset + 14 > bytes.byteLength) return false;
-  const encryptionType = view.getUint16(rec0Offset + 12, false);
-  return encryptionType !== 0;
+  const info = inspectPdbMobiHeader(bytes);
+  return info !== null && info.encryptionType !== 0;
 }
 
-async function resolveCoverUrlToDataUrl(coverUrl: string | undefined): Promise<CoverImage | undefined> {
-  if (!coverUrl) return undefined;
-  if (coverUrl.startsWith('data:image/')) {
-    const match = coverUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
-    const mimeType = match?.[1] || 'image/jpeg';
-    const ext = mimeType.includes('png') ? 'png' : mimeType.includes('webp') ? 'webp' : 'jpg';
-    return { filename: `cover.${ext}`, mimeType, dataUrl: coverUrl };
+const CHAPTER_HEADING_TEXT_REGEX =
+  /^(?:(?:chapter|chap\.?|ch\.?|part|book|section|act|scene)\s+(?:[0-9]{1,3}|[ivxlcdm]{1,7}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty)(?:\s*[:.\-–—]\s*.*)?|prologue|epilogue|introduction|preface|foreword|afterword|postscript|acknowledgm?ents|appendix(?:\s+[a-z0-9]+)?)$/i;
+
+const STANDALONE_NUMERAL_REGEX = /^(?:[0-9]{1,3}|[IVXLCDM]{1,6})$/;
+
+function flattenWrapperBlocks(root: Element): Element[] {
+  let current: Element = root;
+  // Unwrap nested single-container divs/sections/articles (very common in Calibre & MOBI exports)
+  while (
+    current.children.length === 1 &&
+    ['div', 'section', 'article', 'main'].includes(current.children[0].tagName.toLowerCase())
+  ) {
+    current = current.children[0];
   }
-  if (coverUrl.startsWith('blob:') && typeof fetch === 'function') {
-    try {
-      const resp = await fetch(coverUrl);
-      const blob = await resp.blob();
-      const buf = new Uint8Array(await blob.arrayBuffer());
-      const mimeType = blob.type || 'image/jpeg';
-      const ext = mimeType.includes('png') ? 'png' : mimeType.includes('webp') ? 'webp' : 'jpg';
-      return {
-        filename: `cover.${ext}`,
-        mimeType,
-        dataUrl: `data:${mimeType};base64,${arrayBufferToBase64(buf)}`,
-      };
-    } catch {
-      return undefined;
+
+  const flat: Element[] = [];
+  const walk = (parent: Element) => {
+    for (const el of Array.from(parent.children)) {
+      const tag = el.tagName.toLowerCase();
+      if (['div', 'section', 'article', 'main'].includes(tag)) {
+        const hasNestedBlock = Array.from(el.children).some((c) =>
+          ['div', 'section', 'article', 'p', 'h1', 'h2', 'h3', 'h4', 'blockquote', 'ul', 'ol', 'hr', 'table'].includes(
+            c.tagName.toLowerCase()
+          )
+        );
+        if (hasNestedBlock) {
+          walk(el);
+          continue;
+        }
+      }
+      flat.push(el);
     }
-  }
-  return undefined;
+  };
+  walk(current);
+  return flat;
 }
 
-function splitLargeHtmlIntoChapters(rawHtml: string, fallbackTitle: string): Chapter[] {
+function isPatternChapterHeading(el: Element): boolean {
+  const tag = el.tagName.toLowerCase();
+  if (!['p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5'].includes(tag)) return false;
+  const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+  if (!text || text.length > 96) return false;
+  if (CHAPTER_HEADING_TEXT_REGEX.test(text)) return true;
+
+  // Standalone bold/heading numeral like "I", "II", "1", "2"
+  if (STANDALONE_NUMERAL_REGEX.test(text)) {
+    const isHeadingTag = /^h[1-5]$/.test(tag);
+    const hasEmphasisWrapper = el.querySelector('b, strong') !== null;
+    const isCentered =
+      (el.getAttribute('align') || '').toLowerCase() === 'center' ||
+      /text-align\s*:\s*center/i.test(el.getAttribute('style') || '');
+    return isHeadingTag || hasEmphasisWrapper || isCentered;
+  }
+
+  return false;
+}
+
+/**
+ * Smart chapter auto-detector for raw HTML flows (used by MOBI, AZW3, single-file EPUBs, and long HTML).
+ * Automatically unwraps Calibre/MOBI wrapper divs, detects heading levels (h1/h2/h3),
+ * and recognizes typographic chapter markers ("Chapter 1", "PROLOGUE", bold Roman numerals, etc.).
+ */
+export function splitLargeHtmlIntoChapters(rawHtml: string, fallbackTitle: string): Chapter[] {
   const parser = new DOMParser();
   const doc = parser.parseFromString(rawHtml, 'text/html');
   const body = doc.body;
   if (!body) return [];
 
-  // Split by top-level heading elements (h1 or h2) if 2+ headings exist
-  const children = Array.from(body.children);
-  const headingTag =
-    children.filter((el) => el.tagName.toLowerCase() === 'h1').length >= 2
-      ? 'h1'
-      : children.filter((el) => el.tagName.toLowerCase() === 'h2').length >= 2
-        ? 'h2'
-        : null;
+  const blocks = flattenWrapperBlocks(body);
 
-  if (!headingTag) {
-    const firstHeading = body.querySelector('h1, h2');
-    const title = firstHeading?.textContent?.trim() || fallbackTitle;
-    if (firstHeading && firstHeading.tagName.toLowerCase() === 'h1') {
+  // Strategy 1: Structural heading tags (h1, h2, or h3) appearing 2+ times
+  let splitIndices: number[] = [];
+  for (const tag of ['h1', 'h2', 'h3']) {
+    const indices: number[] = [];
+    blocks.forEach((el, idx) => {
+      if (el.tagName.toLowerCase() === tag && (el.textContent ?? '').trim().length > 0) {
+        indices.push(idx);
+      }
+    });
+    if (indices.length >= 2) {
+      splitIndices = indices;
+      break;
+    }
+  }
+
+  // Strategy 2: Pattern-based chapter titles ("Chapter 1", "PROLOGUE", bold "I", "II", etc.)
+  if (splitIndices.length < 2) {
+    const patternIndices: number[] = [];
+    blocks.forEach((el, idx) => {
+      if (isPatternChapterHeading(el)) {
+        patternIndices.push(idx);
+      }
+    });
+    if (patternIndices.length >= 2) {
+      splitIndices = patternIndices;
+    }
+  }
+
+  if (splitIndices.length < 2) {
+    const firstHeading = body.querySelector('h1, h2, h3');
+    const title = firstHeading?.textContent?.replace(/\s+/g, ' ').trim() || fallbackTitle;
+    if (firstHeading && /^h[12]$/i.test(firstHeading.tagName)) {
       firstHeading.remove();
     }
     const xhtmlBody = sanitizeHtmlToXhtml(body.innerHTML);
@@ -521,26 +581,44 @@ function splitLargeHtmlIntoChapters(rawHtml: string, fallbackTitle: string): Cha
   }
 
   const sections: Array<{ title: string; nodes: string[] }> = [];
-  let current: { title: string; nodes: string[] } | null = null;
 
-  for (const el of children) {
-    if (el.tagName.toLowerCase() === headingTag) {
-      if (current && current.nodes.length > 0) {
-        sections.push(current);
-      }
-      current = {
-        title: el.textContent?.trim() || `Chapter ${sections.length + 1}`,
-        nodes: [],
-      };
-    } else {
-      if (!current) {
-        current = { title: fallbackTitle, nodes: [] };
-      }
-      current.nodes.push(el.outerHTML);
+  // Optional front-matter before first detected chapter heading (only keep if substantial)
+  if (splitIndices[0] > 0) {
+    const leadHtml = blocks
+      .slice(0, splitIndices[0])
+      .map((el) => el.outerHTML)
+      .join('\n');
+    const leadClean = sanitizeHtmlToXhtml(leadHtml);
+    if (countWords(leadClean) >= 30) {
+      sections.push({
+        title: 'Front Matter',
+        nodes: [leadHtml],
+      });
     }
   }
-  if (current && current.nodes.length > 0) {
-    sections.push(current);
+
+  for (let s = 0; s < splitIndices.length; s += 1) {
+    const startIdx = splitIndices[s];
+    const endIdx = s + 1 < splitIndices.length ? splitIndices[s + 1] : blocks.length;
+    const headingEl = blocks[startIdx];
+    const headingText = (headingEl.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const contentNodes = blocks.slice(startIdx + 1, endIdx).map((el) => el.outerHTML);
+
+    // If two chapter headings sit back-to-back (e.g., "CHAPTER 1" followed by "The Lantern"),
+    // merge them cleanly into one chapter title!
+    if (contentNodes.length === 0 && s + 1 < splitIndices.length) {
+      const nextHeading = blocks[splitIndices[s + 1]];
+      const nextText = (nextHeading.textContent ?? '').replace(/\s+/g, ' ').trim();
+      if (nextText && !CHAPTER_HEADING_TEXT_REGEX.test(nextText)) {
+        nextHeading.textContent = `${headingText}: ${nextText}`;
+      }
+      continue;
+    }
+
+    sections.push({
+      title: headingText || `Chapter ${sections.length + 1}`,
+      nodes: contentNodes,
+    });
   }
 
   return sections
@@ -560,9 +638,8 @@ function splitLargeHtmlIntoChapters(rawHtml: string, fallbackTitle: string): Cha
 }
 
 /**
- * Lazy-loads `@lingo-reader/mobi-parser` to unpack DRM-free `.mobi`, `.azw3`, `.azw`, `.kf8`,
- * and `.prc` files directly in the browser, preserving metadata, cover, and chapters while
- * sanitizing legacy markup for clean EPUB 3 output.
+ * Unpacks DRM-free `.mobi`, `.azw3`, `.azw`, `.kf8`, and `.prc` files directly in the browser,
+ * preserving metadata, cover art, and auto-detected chapters while cleaning legacy markup.
  */
 export async function parseMobiOrAzw3(
   data: ArrayBuffer | Uint8Array,
@@ -575,97 +652,58 @@ export async function parseMobiOrAzw3(
     );
   }
 
-  const { initMobiFile, initKf8File } = await import('@lingo-reader/mobi-parser');
-  const ext = filename.split('.').pop()?.toLowerCase() ?? 'mobi';
-  const preferKf8 = ext === 'azw3' || ext === 'kf8';
+  const extracted = await extractMobiContent(bytes, filename);
+  const chapters: Chapter[] = [];
+  const domParser = new DOMParser();
 
-  const openBook = async () => {
-    try {
-      return preferKf8 ? await initKf8File(bytes) : await initMobiFile(bytes);
-    } catch (primaryErr) {
-      const msg = primaryErr instanceof Error ? primaryErr.message.toLowerCase() : '';
-      if (msg.includes('drm') || msg.includes('encrypt')) {
-        throw new DrmProtectedError(
-          `"${filename}" is DRM-protected. Neatbook can only convert DRM-free MOBI and AZW3 files.`
+  if (extracted.htmlSections.length === 1) {
+    const only = extracted.htmlSections[0];
+    chapters.push(
+      ...splitLargeHtmlIntoChapters(
+        only.html,
+        only.title || extracted.metadata.title || 'Chapter 1'
+      )
+    );
+  } else {
+    for (const sec of extracted.htmlSections) {
+      const doc = domParser.parseFromString(sec.html, 'text/html');
+      const rawWordCount = countWords(doc.body?.textContent ?? '');
+      if (rawWordCount === 0) continue;
+
+      // If an individual pagebreak section is still huge (> 2,500 words) and contains
+      // multiple chapter headings inside, auto-split it too!
+      if (rawWordCount > 2500) {
+        const subChapters = splitLargeHtmlIntoChapters(
+          sec.html,
+          sec.title || `Chapter ${chapters.length + 1}`
         );
-      }
-      try {
-        return preferKf8 ? await initMobiFile(bytes) : await initKf8File(bytes);
-      } catch (secondaryErr) {
-        const msg2 = secondaryErr instanceof Error ? secondaryErr.message.toLowerCase() : '';
-        if (msg2.includes('drm') || msg2.includes('encrypt')) {
-          throw new DrmProtectedError(
-            `"${filename}" is DRM-protected. Neatbook can only convert DRM-free MOBI and AZW3 files.`
-          );
-        }
-        throw primaryErr;
-      }
-    }
-  };
-
-  const book = await openBook();
-  const warnings: string[] = [];
-
-  try {
-    const rawMeta = book.getMetadata();
-    const coverImage = await resolveCoverUrlToDataUrl(book.getCoverImage?.());
-    const metadata: Partial<BookMetadata> = {
-      title: rawMeta?.title?.trim() || stripFileExtension(filename),
-      author:
-        Array.isArray(rawMeta?.author) && rawMeta.author.length > 0
-          ? rawMeta.author.filter(Boolean).join(', ')
-          : 'Unknown Author',
-      language: rawMeta?.language?.trim() || 'en',
-      description: rawMeta?.description?.trim() || '',
-      publisher: rawMeta?.publisher?.trim() || '',
-      ...(coverImage ? { coverImage } : {}),
-    };
-
-    // Map TOC labels to spine chapter IDs whenever possible
-    const tocLabelById = new Map<string, string>();
-    const walkToc = (items: Array<{ label: string; href: string; children?: any[] }> = []) => {
-      for (const item of items) {
-        const resolved = item.href ? book.resolveHref?.(item.href) : undefined;
-        if (resolved?.id && item.label && !tocLabelById.has(resolved.id)) {
-          tocLabelById.set(resolved.id, item.label.trim());
-        }
-        if (Array.isArray(item.children) && item.children.length > 0) {
-          walkToc(item.children);
+        if (subChapters.length > 1) {
+          chapters.push(...subChapters);
+          continue;
         }
       }
-    };
-    walkToc(book.getToc?.() as Array<{ label: string; href: string; children?: any[] }>);
 
-    const spine = book.getSpine?.() ?? [];
-    const chapters: Chapter[] = [];
-    const domParser = new DOMParser();
+      const blocks = flattenWrapperBlocks(doc.body);
+      const firstBlock = blocks[0];
+      let chapterTitle = sec.title?.trim() || '';
 
-    for (let i = 0; i < spine.length; i++) {
-      const spineItem = spine[i];
-      const loaded = book.loadChapter(spineItem.id);
-      if (!loaded?.html) continue;
-
-      if (spine.length === 1) {
-        const split = splitLargeHtmlIntoChapters(
-          loaded.html,
-          tocLabelById.get(spineItem.id) || metadata.title || 'Chapter 1'
-        );
-        chapters.push(...split);
-        continue;
+      if (!chapterTitle && firstBlock) {
+        const firstText = (firstBlock.textContent ?? '').replace(/\s+/g, ' ').trim();
+        if (
+          /^h[1-4]$/i.test(firstBlock.tagName) ||
+          isPatternChapterHeading(firstBlock) ||
+          (firstText.length > 0 && firstText.length <= 72 && blocks.length > 1)
+        ) {
+          chapterTitle = firstText;
+          firstBlock.remove();
+        }
       }
 
-      const doc = domParser.parseFromString(loaded.html, 'text/html');
-      const headingEl = doc.querySelector('h1, h2');
-      const chapterTitle =
-        tocLabelById.get(spineItem.id) ||
-        headingEl?.textContent?.trim() ||
-        `Chapter ${chapters.length + 1}`;
-
-      if (headingEl && headingEl.tagName.toLowerCase() === 'h1') {
-        headingEl.remove();
+      if (!chapterTitle) {
+        chapterTitle = `Chapter ${chapters.length + 1}`;
       }
 
-      const xhtmlBody = sanitizeHtmlToXhtml(doc.body?.innerHTML || loaded.html);
+      const xhtmlBody = sanitizeHtmlToXhtml(doc.body?.innerHTML || sec.html);
       const wordCount = countWords(xhtmlBody);
       if (wordCount === 0) continue;
 
@@ -678,20 +716,28 @@ export async function parseMobiOrAzw3(
         wordCount,
       });
     }
-
-    if (chapters.length === 0) {
-      warnings.push('No readable chapters were extracted from this MOBI/AZW3 file.');
-    }
-
-    return {
-      metadata,
-      chapters,
-      sourceLabel: filename,
-      warnings,
-    };
-  } finally {
-    book.destroy?.();
   }
+
+  // Filter out pure table-of-contents link lists if real chapters exist
+  const cleanedChapters =
+    chapters.length > 2
+      ? chapters.filter((ch) => {
+          const isTocTitle = /^(table of contents|contents)$/i.test(ch.title.trim());
+          return !(isTocTitle && ch.wordCount < 180);
+        })
+      : chapters;
+
+  const warnings = [...extracted.warnings];
+  if (cleanedChapters.length === 0) {
+    warnings.push('No readable chapters were extracted from this MOBI/AZW3 file.');
+  }
+
+  return {
+    metadata: extracted.metadata,
+    chapters: cleanedChapters,
+    sourceLabel: filename,
+    warnings,
+  };
 }
 
 /**

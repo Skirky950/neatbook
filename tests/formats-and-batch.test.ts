@@ -9,7 +9,9 @@ import {
   parseDocxToChapters,
   parseFb2ToChapters,
   parseMobiOrAzw3,
+  splitLargeHtmlIntoChapters,
 } from '@/lib/epub/parsers';
+import { sanitizeHtmlToXhtml } from '@/lib/epub/sanitizer';
 import { createSampleBook } from '@/lib/epub/sampleBook';
 
 const DEFAULT_TYPOGRAPHY = createSampleBook().typography;
@@ -21,15 +23,17 @@ function buildMinimalMobiBuffer(options: {
   title: string;
   htmlBody: string;
   encryptionType?: number;
+  includeExth?: boolean;
 }): Uint8Array {
   const enc = new TextEncoder();
   const textBytes = enc.encode(options.htmlBody);
   const titleBytes = enc.encode(options.title);
+  const includeExth = options.includeExth ?? true;
 
   // PalmDB header (78 bytes) + 2 record info entries (16 bytes) + 2 bytes gap = 96 bytes
   const headerSize = 96;
   const mobiHeaderLen = 232;
-  const exthHeaderLen = 12; // 'EXTH' + length (12) + count (0)
+  const exthHeaderLen = includeExth ? 12 : 0; // 'EXTH' + length (12) + count (0)
   const fullNameOffset = 16 + mobiHeaderLen + exthHeaderLen;
   const rec0Size = fullNameOffset + titleBytes.length + 16;
   const rec0Offset = headerSize;
@@ -40,46 +44,39 @@ function buildMinimalMobiBuffer(options: {
   const bytes = new Uint8Array(buf);
   const view = new DataView(buf);
 
-  // PDB name (bytes 0..31)
   bytes.set(titleBytes.slice(0, 31), 0);
-  // Type 'BOOK' + Creator 'MOBI' (bytes 60..67)
   bytes.set(enc.encode('BOOKMOBI'), 60);
-  // Number of records = 2 (bytes 76..77)
   view.setUint16(76, 2, false);
-
-  // Record 0 info (bytes 78..85)
   view.setUint32(78, rec0Offset, false);
-  // Record 1 info (bytes 86..93)
   view.setUint32(86, rec1Offset, false);
 
-  // Record 0: PalmDOC header (16 bytes)
   view.setUint16(rec0Offset + 0, 1, false); // compression = 1 (uncompressed)
-  view.setUint32(rec0Offset + 4, textBytes.length, false); // text length
-  view.setUint16(rec0Offset + 8, 1, false); // record count = 1
-  view.setUint16(rec0Offset + 10, 4096, false); // record size
-  view.setUint16(rec0Offset + 12, options.encryptionType ?? 0, false); // encryption
+  view.setUint32(rec0Offset + 4, textBytes.length, false);
+  view.setUint16(rec0Offset + 8, 1, false);
+  view.setUint16(rec0Offset + 10, 4096, false);
+  view.setUint16(rec0Offset + 12, options.encryptionType ?? 0, false);
 
-  // MOBI header (starts at rec0Offset + 16)
   const mobiStart = rec0Offset + 16;
   bytes.set(enc.encode('MOBI'), mobiStart);
-  view.setUint32(mobiStart + 4, mobiHeaderLen, false); // header length
-  view.setUint32(mobiStart + 8, 2, false); // mobi type = Mobipocket book
-  view.setUint32(mobiStart + 12, 65001, false); // UTF-8 encoding
-  view.setUint32(mobiStart + 20, 6, false); // file version 6
+  view.setUint32(mobiStart + 4, mobiHeaderLen, false);
+  view.setUint32(mobiStart + 8, 2, false);
+  view.setUint32(mobiStart + 12, 65001, false);
+  view.setUint32(mobiStart + 20, 6, false);
   for (const off of [24, 28, 32, 36, 40, 44, 48, 52, 56, 60]) {
     view.setUint32(mobiStart + off, 0xffffffff, false);
   }
-  view.setUint32(mobiStart + 68, fullNameOffset, false); // full name offset from rec0
-  view.setUint32(mobiStart + 72, titleBytes.length, false); // full name length
-  view.setUint32(mobiStart + 76, 0x09, false); // English locale
-  view.setUint32(mobiStart + 92, 0xffffffff, false); // first image index (none)
-  view.setUint32(mobiStart + 112, 0x40, false); // EXTH flags (bit 6 = EXTH present)
+  view.setUint32(mobiStart + 68, fullNameOffset, false);
+  view.setUint32(mobiStart + 72, titleBytes.length, false);
+  view.setUint32(mobiStart + 76, 0x09, false);
+  view.setUint32(mobiStart + 92, 0xffffffff, false);
+  view.setUint32(mobiStart + 112, includeExth ? 0x40 : 0, false);
 
-  // Minimal EXTH header immediately after MOBI header
-  const exthStart = mobiStart + mobiHeaderLen;
-  bytes.set(enc.encode('EXTH'), exthStart);
-  view.setUint32(exthStart + 4, exthHeaderLen, false);
-  view.setUint32(exthStart + 8, 0, false);
+  if (includeExth) {
+    const exthStart = mobiStart + mobiHeaderLen;
+    bytes.set(enc.encode('EXTH'), exthStart);
+    view.setUint32(exthStart + 4, exthHeaderLen, false);
+    view.setUint32(exthStart + 8, 0, false);
+  }
 
   bytes.set(titleBytes, rec0Offset + fullNameOffset);
   bytes.set(textBytes, rec1Offset);
@@ -231,5 +228,64 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
     expect(doneItem.compiled?.filename).toBe('essay.epub');
     expect(drmItem.status).toBe('drm');
     expect(drmItem.errorMessage).toContain('DRM-protected');
+  });
+
+  it('parses EXTH-less legacy MOBI with <body class="calibre"> and <mbp:pagebreak> chapters', async () => {
+    const mobiBytes = buildMinimalMobiBuffer({
+      title: 'Old Sea Tales',
+      includeExth: false,
+      htmlBody: `<html><body class="calibre">
+        <div class="calibre1">
+          <p align="center"><b>PROLOGUE</b></p>
+          <p>The tide turned slowly beneath the wooden pilings.<br><br>Fog drifted past the buoy.</p>
+          <mbp:pagebreak/>
+          <p align="center"><b>CHAPTER 1: The Harbor</b></p>
+          <p><br></p>
+          <p>Rain fell steadily across the slate roofs.<br>Morning bells rang out across the stone quay as fishermen sorted their nets.</p>
+        </div>
+      </body></html>`,
+    });
+
+    const res = await parseMobiOrAzw3(mobiBytes, 'old-sea-tales.mobi');
+    expect(res.chapters.length).toBe(2);
+    expect(res.chapters[0].title).toBe('PROLOGUE');
+    expect(res.chapters[1].title).toBe('CHAPTER 1: The Harbor');
+    // Double <br> and long single-<br> lines split cleanly into <p> tags with zero stray <br />
+    expect(res.chapters[0].xhtmlBody).not.toContain('<br');
+    expect(res.chapters[0].xhtmlBody).toContain('<p>Fog drifted past the buoy.</p>');
+    expect(res.chapters[1].xhtmlBody).not.toContain('<br');
+  });
+
+  it('auto-detects chapters nested inside Calibre wrapper divs using bold chapter patterns', () => {
+    const wrappedHtml = `
+      <div class="calibre1">
+        <div class="inner">
+          <p align="center"><strong>Chapter One</strong></p>
+          <p>First chapter prose goes here with enough words to count cleanly.</p>
+          <p align="center"><strong>Chapter Two</strong></p>
+          <p>Second chapter begins after a quiet night on the moor.</p>
+          <p align="center"><strong>Epilogue</strong></p>
+          <p>Years later the lighthouse still burned through winter storms.</p>
+        </div>
+      </div>
+    `;
+    const chapters = splitLargeHtmlIntoChapters(wrappedHtml, 'Fallback');
+    expect(chapters.length).toBe(3);
+    expect(chapters.map((c) => c.title)).toEqual(['Chapter One', 'Chapter Two', 'Epilogue']);
+  });
+
+  it('strips empty <p><br /></p> spacers, leading/trailing <br>, and splits double <br> into paragraphs', () => {
+    const messy = `
+      <div><br />First line of story.<br /><br />Second paragraph of story.<br /></div>
+      <p><br /></p>
+      <p>&nbsp;<br /></p>
+      <p>Third paragraph.<br /><br /><br />Fourth paragraph.</p>
+    `;
+    const clean = sanitizeHtmlToXhtml(messy);
+    expect(clean).not.toContain('<br');
+    expect(clean).toContain('<p>First line of story.</p>');
+    expect(clean).toContain('<p>Second paragraph of story.</p>');
+    expect(clean).toContain('<p>Third paragraph.</p>');
+    expect(clean).toContain('<p>Fourth paragraph.</p>');
   });
 });

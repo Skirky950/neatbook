@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import {
   Archive,
   CheckCircle,
+  Copy,
   Download,
   Eye,
   Lock,
@@ -52,6 +53,7 @@ export function BatchQueueView({
   onClearAll,
 }: BatchQueueViewProps) {
   const [dragging, setDragging] = useState(false);
+  const [copiedErrors, setCopiedErrors] = useState(false);
   const addInputRef = useRef<HTMLInputElement>(null);
 
   const activeTheme = THEMES[activeThemeId];
@@ -62,6 +64,18 @@ export function BatchQueueView({
   const queuedCount = items.filter((i) => i.status === 'queued').length;
   const completedOrFailed = doneCount + drmCount + errorCount;
   const progressPercent = totalCount > 0 ? Math.round((completedOrFailed / totalCount) * 100) : 0;
+
+  const handleCopyErrorSummary = () => {
+    const failed = items.filter((i) => i.status === 'error' || i.status === 'drm');
+    if (failed.length === 0) return;
+    const lines = failed.map(
+      (f, idx) =>
+        `File ${idx + 1} (.${f.extension || 'unknown'}, ${formatKb(f.sourceBytes)}): [${f.status}] ${f.errorMessage || 'Unknown error'}`
+    );
+    navigator.clipboard?.writeText(lines.join('\n'));
+    setCopiedErrors(true);
+    setTimeout(() => setCopiedErrors(false), 2200);
+  };
 
   return (
     <div className="space-y-6">
@@ -75,7 +89,18 @@ export function BatchQueueView({
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] tabular-nums text-[#5a4d43]">
               <span>{totalCount} files in queue</span>
               <span>Theme: {activeTheme.name}</span>
-              {doneCount > 0 && (
+              {errorCount + drmCount > 0 && !isConverting && (
+              <button
+                type="button"
+                onClick={handleCopyErrorSummary}
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-3.5 py-2 text-[14px] font-medium text-[#5a4d43] transition hover:border-[#5a4d43] hover:text-[#1f1814]"
+              >
+                <Copy width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                {copiedErrors ? 'Copied error log' : 'Copy error log'}
+              </button>
+            )}
+
+            {doneCount > 0 && (
                 <span className="font-medium text-[#1b4d3e]">{doneCount} converted</span>
               )}
               {drmCount > 0 && (
@@ -135,6 +160,17 @@ export function BatchQueueView({
                   : queuedCount > 0
                     ? `Convert ${queuedCount} ${queuedCount === 1 ? 'book' : 'books'}`
                     : 'All converted'}
+              </button>
+            )}
+
+            {errorCount + drmCount > 0 && !isConverting && (
+              <button
+                type="button"
+                onClick={handleCopyErrorSummary}
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-3.5 py-2 text-[14px] font-medium text-[#5a4d43] transition hover:border-[#5a4d43] hover:text-[#1f1814]"
+              >
+                <Copy width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                {copiedErrors ? 'Copied error log' : 'Copy error log'}
               </button>
             )}
 
