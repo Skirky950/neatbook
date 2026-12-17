@@ -43,6 +43,15 @@
     max-width: 75ch;
   }
 
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
   code {
     font-family: var(--font-sans);
     font-weight: 500;
