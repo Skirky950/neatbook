@@ -247,12 +247,20 @@ export function sanitizeHtmlToXhtml(rawHtml: string): string {
     return '<p></p>';
   }
 
-  // Strip non-content blocks and Mobipocket-specific XML tags before DOMPurify
+  // Strip non-content blocks, normalize Windows-1252 numeric entities (e.g. &#146; -> ’),
+  // and strip Mobipocket-specific XML tags before DOMPurify
   const preCleaned = rawHtml
     .replace(
       /<(script|style|noscript|nav|header|footer|aside|iframe|form|button)\b[^>]*>[\s\S]*?<\/\1>/gi,
       ''
     )
+    .replace(/&#(?:133|x85);|\u0085/gi, '…')
+    .replace(/&#(?:145|x91);|\u0091/gi, '‘')
+    .replace(/&#(?:146|x92);|\u0092/gi, '’')
+    .replace(/&#(?:147|x93);|\u0093/gi, '“')
+    .replace(/&#(?:148|x94);|\u0094/gi, '”')
+    .replace(/&#(?:150|x96);|\u0096/gi, '–')
+    .replace(/&#(?:151|x97);|\u0097/gi, '—')
     .replace(/<\/?mbp:[^>]*>/gi, '')
     .replace(/<a\b[^>]*>\s*<\/a>/gi, '');
 

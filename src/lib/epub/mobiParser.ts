@@ -50,12 +50,54 @@ function readAscii(bytes: Uint8Array, start: number, len: number): string {
   return out;
 }
 
+// Explicit Windows-1252 mapping for bytes 0x80..0x9F (guarantees proper Unicode
+// curly quotes/apostrophes/dashes regardless of runtime TextDecoder/ICU support)
+const CP1252_HIGH: Record<number, string> = {
+  0x80: '€', 0x82: '‚', 0x83: 'ƒ', 0x84: '„', 0x85: '…', 0x86: '†', 0x87: '‡',
+  0x88: 'ˆ', 0x89: '‰', 0x8a: 'Š', 0x8b: '‹', 0x8c: 'Œ', 0x8e: 'Ž',
+  0x91: '‘', 0x92: '’', 0x93: '“', 0x94: '”', 0x95: '•', 0x96: '–', 0x97: '—',
+  0x98: '˜', 0x99: '™', 0x9a: 'š', 0x9b: '›', 0x9c: 'œ', 0x9e: 'ž', 0x9f: 'Ÿ',
+};
+
+function decodeWindows1252(bytes: Uint8Array): string {
+  const chunks: string[] = [];
+  const step = 0x4000;
+  for (let start = 0; start < bytes.length; start += step) {
+    const end = Math.min(bytes.length, start + step);
+    let part = '';
+    for (let i = start; i < end; i += 1) {
+      const b = bytes[i];
+      if (b >= 0x80 && b <= 0x9f) {
+        part += CP1252_HIGH[b] ?? '';
+      } else {
+        part += String.fromCharCode(b);
+      }
+    }
+    chunks.push(part);
+  }
+  return chunks.join('');
+}
+
 function decodeText(bytes: Uint8Array, encoding: number): string {
-  const label = encoding === 1252 ? 'windows-1252' : 'utf-8';
+  if (encoding === 1252) {
+    return decodeWindows1252(bytes);
+  }
+
+  // First attempt strict UTF-8 decoding. Many legacy MOBI files declare UTF-8 (65001)
+  // in their header even though their bytes are actually Windows-1252 (0x92 curly apostrophe,
+  // 0x93/0x94 smart quotes, 0x97 em-dash). Strict UTF-8 catches that cleanly and falls back
+  // to Windows-1252 instead of emitting U+FFFD replacement diamonds.
   try {
-    return new TextDecoder(label, { fatal: false }).decode(bytes);
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {
-    return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+    const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+    const cp1252 = decodeWindows1252(bytes);
+    const utf8Bad = (utf8.match(/\uFFFD/g) || []).length;
+    const cp1252Mojibake = (cp1252.match(/â€[™œ“”–—]|Ã[¡-¿]/g) || []).length;
+    if (utf8Bad > 0 && cp1252Mojibake < utf8Bad) {
+      return cp1252;
+    }
+    return utf8;
   }
 }
 
@@ -517,6 +559,22 @@ export async function extractMobiContent(
   if (hasKf8Boundary || ext === 'azw3' || ext === 'kf8') {
     try {
       const res = await extractViaLingoKf8OrMobi(bytes, 'kf8', filename, info);
+      const hasReplacementChars = res.htmlSections.some((s) => s.html.includes('\uFFFD'));
+      if (res.htmlSections.length > 0 && !hasReplacementChars) return res;
+      // If KF8 output contains replacement diamonds () and we can decode cleanly natively,
+      // try native MOBI6 with strict UTF-8 / Windows-1252 fallback before keeping it.
+      if (res.htmlSections.length > 0 && info && (info.compression === 1 || info.compression === 2)) {
+        try {
+          const nativeRes = extractNativeMobi6(bytes, info, filename);
+          const nativeHasReplacement = nativeRes.htmlSections.some((s) => s.html.includes('\uFFFD'));
+          if (nativeRes.htmlSections.length > 0 && !nativeHasReplacement) {
+            return nativeRes;
+          }
+        } catch {
+          // Keep KF8 result if native fallback fails
+        }
+        return res;
+      }
       if (res.htmlSections.length > 0) return res;
     } catch (err) {
       errors.push(`KF8 parser: ${err instanceof Error ? err.message : String(err)}`);

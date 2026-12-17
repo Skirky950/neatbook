@@ -335,4 +335,41 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
     expect(ch4Xhtml).toContain('<h1 class="chapter-title">Chapter 1</h1>');
     expect(ch4Xhtml).not.toContain('Chapter 4');
   });
+
+  it('auto-falls back to Windows-1252 when a MOBI falsely declares UTF-8 (fixes  apostrophes)', async () => {
+    // Build raw Windows-1252 bytes: "It’s “quiet”—very quiet."
+    // 0x92 = ’ (right single quote/apostrophe), 0x93 = “, 0x94 = ”, 0x97 = —
+    const prefix = new TextEncoder().encode('<html><body><h1>Chapter 1</h1><p>It');
+    const middle1 = new TextEncoder().encode('s ');
+    const middle2 = new TextEncoder().encode('quiet');
+    const suffix = new TextEncoder().encode('very quiet.</p></body></html>');
+    const cp1252Html = new Uint8Array(
+      prefix.length + 1 + middle1.length + 1 + middle2.length + 2 + suffix.length
+    );
+    let offset = 0;
+    cp1252Html.set(prefix, offset);
+    offset += prefix.length;
+    cp1252Html[offset++] = 0x92; // ’
+    cp1252Html.set(middle1, offset);
+    offset += middle1.length;
+    cp1252Html[offset++] = 0x93; // “
+    cp1252Html.set(middle2, offset);
+    offset += middle2.length;
+    cp1252Html[offset++] = 0x94; // ”
+    cp1252Html[offset++] = 0x97; // —
+    cp1252Html.set(suffix, offset);
+
+    // Build MOBI declaring UTF-8 (65001) in header even though payload is CP1252
+    const placeholder = buildMinimalMobiBuffer({
+      title: 'Smart Quotes Test',
+      htmlBody: 'X'.repeat(cp1252Html.length),
+    });
+    const rec1Offset = new DataView(placeholder.buffer).getUint32(86, false);
+    placeholder.set(cp1252Html, rec1Offset);
+
+    const res = await parseMobiOrAzw3(placeholder, 'smart-quotes.mobi');
+    expect(res.chapters.length).toBe(1);
+    expect(res.chapters[0].xhtmlBody).not.toContain('\uFFFD');
+    expect(res.chapters[0].xhtmlBody).toContain('It’s “quiet”—very quiet.');
+  });
 });
