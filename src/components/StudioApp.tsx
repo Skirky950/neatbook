@@ -542,7 +542,10 @@ export function StudioApp({
                     className="font-display w-56 bg-transparent text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814] outline-none placeholder:text-[#5a4d43]/50 focus:underline focus:decoration-[#1b4d3e] focus:decoration-2 focus:underline-offset-4 sm:w-72"
                   />
                   <div className="flex items-center gap-3 text-[14px] tabular-nums text-[#5a4d43]">
-                    <span>{preflight.chapterCount} chapters</span>
+                    <span>
+                      {preflight.chapterCount}{' '}
+                      {preflight.chapterCount === 1 ? 'chapter' : 'chapters'}
+                    </span>
                     <span>{preflight.totalWords.toLocaleString()} words</span>
                   </div>
                 </div>

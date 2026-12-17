@@ -108,6 +108,39 @@ export function cleanTextPunctuation(value: string): string {
     .replace(/\b([A-Za-z])\uFFFD([A-Z][a-z]+)/g, '$1’$2');
 }
 
+const DECORATIVE_BANNER_REGEX =
+  /^[\[\(\{<]?\s*[:*=~_\-#•·]{2,}\s*([A-Za-z0-9](?:[^:\n]*?[A-Za-z0-9!?.'"’)])?)\s*[:*=~_\-#•·]{2,}\s*[\]\)\}>]?$/;
+
+function toReadableBannerTitle(raw: string): string {
+  const cleaned = cleanTextPunctuation(raw.replace(/\s+/g, ' ').trim());
+  // Convert pure ALL-CAPS banners ("AUTHOR'S NOTE", "CHAPTER 1") into clean Title Case
+  if (cleaned === cleaned.toUpperCase() && /[A-Z]{2,}/.test(cleaned)) {
+    // Keep pure Roman numerals uppercase (I, II, III, IV...)
+    if (/^[IVXLCDM]+$/.test(cleaned)) return cleaned;
+    return cleaned
+      .toLowerCase()
+      .replace(/(^|[\s\-—–("‘'’])([a-z])/g, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`)
+      .replace(/([’'])([A-Z])\b/g, (_, ap: string, ch: string) => `${ap}${ch.toLowerCase()}`);
+  }
+  return cleaned;
+}
+
+/**
+ * Extracts a clean title from legacy ASCII decorative banners such as:
+ *   `[::: AUTHOR'S NOTE ::::::::::::::::::::::::::::::::::::::::::]` -> `"Author's Note"`
+ *   `[::: CHAPTER 1 ::::::::::::::::::::::::::::::::::::::::::::::]` -> `"Chapter 1"`
+ *   `*** PROLOGUE ***` -> `"Prologue"`
+ */
+export function extractDecorativeBannerTitle(text: string): string | null {
+  const trimmed = text.replace(/\s+/g, ' ').trim();
+  if (!trimmed || trimmed.length > 140) return null;
+  const match = trimmed.match(DECORATIVE_BANNER_REGEX);
+  if (!match) return null;
+  const inner = match[1].trim();
+  if (!inner || inner.length > 80) return null;
+  return toReadableBannerTitle(inner);
+}
+
 /**
  * Escapes XML special characters for safe insertion into XML text nodes and attributes.
  */
@@ -396,6 +429,14 @@ export function sanitizeHtmlToXhtml(rawHtml: string): string {
       const hr = doc.createElement('hr');
       hr.setAttribute('class', 'scene-break');
       p.replaceWith(hr);
+      return;
+    }
+
+    const bannerTitle = text && !hasMedia ? extractDecorativeBannerTitle(text) : null;
+    if (bannerTitle) {
+      const h2 = doc.createElement('h2');
+      h2.textContent = bannerTitle;
+      p.replaceWith(h2);
     }
   });
 

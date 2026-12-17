@@ -168,7 +168,9 @@ export function ReaderPreview({
         {viewMode === 'stack' ? (
           <div className="chapter-stack-stage flex w-full max-w-[460px] flex-col items-center">
             <div className="mb-4 flex w-full items-center justify-between text-[14px] tabular-nums text-[#5a4d43]">
-              <span>{chapterCount} chapters</span>
+              <span>
+                {chapterCount} {chapterCount === 1 ? 'chapter' : 'chapters'}
+              </span>
               <span>Click any sheet to read</span>
             </div>
 

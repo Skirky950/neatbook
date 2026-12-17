@@ -1,6 +1,11 @@
 import { marked } from 'marked';
 import { extractMobiContent, inspectPdbMobiHeader } from './mobiParser';
-import { cleanTextPunctuation, countWords, sanitizeHtmlToXhtml } from './sanitizer';
+import {
+  cleanTextPunctuation,
+  countWords,
+  extractDecorativeBannerTitle,
+  sanitizeHtmlToXhtml,
+} from './sanitizer';
 import type { BookMetadata, Chapter, ImportResult } from './types';
 
 export const ACCEPTED_FILE_EXTENSIONS =
@@ -574,7 +579,7 @@ function findSequentialBareNumeralSplits(blocks: Element[]): number[] {
 const EXPLICIT_CHAPTER_ONE_REGEX = /^(?:chapter|chap\.?|ch\.?)\s+(?:1|01|i|one)\b/i;
 
 const SELF_LABELED_SECTION_REGEX =
-  /^(?:(?:chapter|chap\.?|ch\.?|part|book|section|act|scene|appendix)\b|(?:prologue|epilogue|introduction|preface|foreword|afterword|postscript|acknowledgm?ents|title page|copyright|dedication|front matter|back matter|about the author|also by|table of contents|contents|colophon)(?:\b|$)|(?:[0-9]{1,3}|[IVXLCDM]{1,6})$)/i;
+  /^(?:(?:chapter|chap\.?|ch\.?|part|book|section|act|scene|appendix)\b|(?:prologue|epilogue|introduction|preface|foreword|afterword|postscript|acknowledgm?ents|author['’]?s note|title page|copyright|dedication|front matter|back matter|about the author|also by|table of contents|contents|colophon)(?:\b|$)|(?:[0-9]{1,3}|[IVXLCDM]{1,6})$)/i;
 
 /**
  * Returns true when a chapter title is a pure descriptive title (e.g. "Lanterns on the Pier")
@@ -762,18 +767,36 @@ export function splitLargeHtmlIntoChapters(rawHtml: string, fallbackTitle: strin
 
   const blocks = flattenWrapperBlocks(body);
 
-  // Strategy 1: Structural heading tags (h1, h2, or h3) appearing 2+ times
+  // Strategy 0: Legacy ASCII decorative chapter banners like "[::: CHAPTER 1 ::::::::::]"
+  // or "[::: AUTHOR'S NOTE ::::::::::]"
   let splitIndices: number[] = [];
-  for (const tag of ['h1', 'h2', 'h3']) {
-    const indices: number[] = [];
-    blocks.forEach((el, idx) => {
-      if (el.tagName.toLowerCase() === tag && (el.textContent ?? '').trim().length > 0) {
-        indices.push(idx);
+  const bannerIndices: number[] = [];
+  blocks.forEach((el, idx) => {
+    const tag = el.tagName.toLowerCase();
+    if (['p', 'div', 'h1', 'h2', 'h3', 'h4'].includes(tag)) {
+      const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+      if (extractDecorativeBannerTitle(text)) {
+        bannerIndices.push(idx);
       }
-    });
-    if (indices.length >= 2) {
-      splitIndices = indices;
-      break;
+    }
+  });
+  if (bannerIndices.length >= 2) {
+    splitIndices = bannerIndices;
+  }
+
+  // Strategy 1: Structural heading tags (h1, h2, or h3) appearing 2+ times
+  if (splitIndices.length < 2) {
+    for (const tag of ['h1', 'h2', 'h3']) {
+      const indices: number[] = [];
+      blocks.forEach((el, idx) => {
+        if (el.tagName.toLowerCase() === tag && (el.textContent ?? '').trim().length > 0) {
+          indices.push(idx);
+        }
+      });
+      if (indices.length >= 2) {
+        splitIndices = indices;
+        break;
+      }
     }
   }
 
@@ -858,10 +881,13 @@ export function splitLargeHtmlIntoChapters(rawHtml: string, fallbackTitle: strin
     const endIdx = s + 1 < splitIndices.length ? splitIndices[s + 1] : blocks.length;
     const headingEl = blocks[startIdx];
     const rawHeadingText = (headingEl.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const bannerTitle = extractDecorativeBannerTitle(rawHeadingText);
+    const baseHeadingText = bannerTitle ?? rawHeadingText;
     const headingText =
-      usedBareNumeralSplits && /^[0-9]{1,3}$/.test(rawHeadingText.replace(/[.:]+$/, ''))
-        ? `Chapter ${rawHeadingText.replace(/[.:]+$/, '')}`
-        : rawHeadingText;
+      (usedBareNumeralSplits || bannerTitle !== null) &&
+      /^[0-9]{1,3}$/.test(baseHeadingText.replace(/[.:]+$/, ''))
+        ? `Chapter ${baseHeadingText.replace(/[.:]+$/, '')}`
+        : baseHeadingText;
     const contentNodes = blocks.slice(startIdx + 1, endIdx).map((el) => el.outerHTML);
 
     // If two chapter headings sit back-to-back (e.g., "CHAPTER 1" followed by "The Lantern"),

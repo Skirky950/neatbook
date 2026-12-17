@@ -414,4 +414,22 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
     const chapters = splitLargeHtmlIntoChapters(html, "Dirk Gently's Holistic Detective Agency");
     expect(chapters.map((c) => c.title)).toEqual(['Chapter 1', 'Chapter 2', 'Chapter 3']);
   });
+
+  it('splits legacy ASCII decorative banners ([::: AUTHOR\'S NOTE ::::::::::] / [::: CHAPTER 1 ::::::::::]) cleanly', () => {
+    const html = `
+      <div>
+        <p>to my mother, who liked the bit about the horse</p>
+        <p>[::: AUTHOR'S NOTE ::::::::::::::::::::::::::::::::::::::::::]</p>
+        <p>The physical descriptions of St Cedd's College in this book are fictional.</p>
+        <p>[::: 1 ::::::::::::::::::::::::::::::::::::::::::::::::::::::]</p>
+        <p>This time there would be no witnesses on the pale alien plain.</p>
+        <p>[::: 2 ::::::::::::::::::::::::::::::::::::::::::::::::::::::]</p>
+        <p>Richard MacDuff sat staring at his Macintosh Plus screen.</p>
+      </div>
+    `;
+    const chapters = splitLargeHtmlIntoChapters(html, "Dirk Gently's Holistic Detective Agency");
+    expect(chapters.map((c) => c.title)).toEqual(["Author's Note", 'Chapter 1', 'Chapter 2']);
+    expect(chapters[0].xhtmlBody).not.toContain('[:::');
+    expect(chapters[0].xhtmlBody).toContain("St Cedd's College");
+  });
 });
