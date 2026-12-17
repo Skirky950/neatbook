@@ -396,4 +396,22 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
     expect(res.chapters[0].xhtmlBody).not.toContain('â€');
     expect(res.chapters[0].xhtmlBody).toContain('At the café — don’t forget it’s O’Connor’s map.');
   });
+
+  it('auto-detects bare numbered chapters (<p class="calibre8">1</p>, 2, 3) like Dirk Gently even after a TOC', () => {
+    const proseChunk =
+      'This time there would be no witnesses, no strange sofa wedged permanently on the stairwell, and no inexplicable electric monk riding a horse across the pale alien ridge toward the valley below while Dirk searched for his missing hat in the rain.';
+    const html = `
+      <div class="calibre1">
+        <p class="toc">1</p><p class="toc">2</p><p class="toc">3</p>
+        <p class="calibre8">1</p>
+        <p>${proseChunk} ${proseChunk}</p>
+        <p class="calibre8">2</p>
+        <p>${proseChunk} ${proseChunk}</p>
+        <p class="calibre8">3</p>
+        <p>${proseChunk} ${proseChunk}</p>
+      </div>
+    `;
+    const chapters = splitLargeHtmlIntoChapters(html, "Dirk Gently's Holistic Detective Agency");
+    expect(chapters.map((c) => c.title)).toEqual(['Chapter 1', 'Chapter 2', 'Chapter 3']);
+  });
 });

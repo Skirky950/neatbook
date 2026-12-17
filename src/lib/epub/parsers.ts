@@ -472,6 +472,105 @@ const CHAPTER_HEADING_TEXT_REGEX =
 
 const STANDALONE_NUMERAL_REGEX = /^(?:[0-9]{1,3}|[IVXLCDM]{1,6})$/;
 
+const SPELLED_NUMBERS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
+  eighteen: 18, nineteen: 19, twenty: 20, 'twenty-one': 21, 'twenty-two': 22, 'twenty-three': 23,
+  'twenty-four': 24, 'twenty-five': 25, 'twenty-six': 26, 'twenty-seven': 27, 'twenty-eight': 28,
+  'twenty-nine': 29, thirty: 30, 'thirty-one': 31, 'thirty-two': 32, 'thirty-three': 33,
+  'thirty-four': 34, 'thirty-five': 35, 'thirty-six': 36, 'thirty-seven': 37, 'thirty-eight': 38,
+  'thirty-nine': 39, forty: 40, fifty: 50,
+};
+
+function parseRomanNumeral(str: string): number | null {
+  const s = str.trim().toUpperCase();
+  if (!/^[IVXLCDM]{1,7}$/.test(s)) return null;
+  const map: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+  let total = 0;
+  let prev = 0;
+  for (let i = s.length - 1; i >= 0; i -= 1) {
+    const val = map[s[i]];
+    if (!val) return null;
+    total += val < prev ? -val : val;
+    prev = val;
+  }
+  return total > 0 && total <= 200 ? total : null;
+}
+
+function parseBareChapterSequenceNumber(text: string): { kind: 'arabic' | 'roman' | 'word'; num: number } | null {
+  const trimmed = text.trim().replace(/[.:]+$/, '');
+  if (!trimmed || trimmed.length > 20) return null;
+  if (/^[0-9]{1,3}$/.test(trimmed)) {
+    const n = parseInt(trimmed, 10);
+    if (n >= 1 && n <= 200) return { kind: 'arabic', num: n };
+  }
+  const roman = parseRomanNumeral(trimmed);
+  if (roman !== null) return { kind: 'roman', num: roman };
+  const wordVal = SPELLED_NUMBERS[trimmed.toLowerCase()];
+  if (wordVal !== undefined) return { kind: 'word', num: wordVal };
+  return null;
+}
+
+/**
+ * Finds sequential unstyled chapter markers like plain `<p>1</p>`, `<p>2</p>`, `<p>3</p>`
+ * (or `I`, `II`, `III` or `One`, `Two`, `Three`) separated by real book prose.
+ * Common in novels like Douglas Adams's *Dirk Gently* where CSS classes centered the numbers.
+ */
+function findSequentialBareNumeralSplits(blocks: Element[]): number[] {
+  const candidatesByKind: Record<'arabic' | 'roman' | 'word', Array<{ idx: number; num: number }>> = {
+    arabic: [],
+    roman: [],
+    word: [],
+  };
+
+  blocks.forEach((el, idx) => {
+    const tag = el.tagName.toLowerCase();
+    if (!['p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(tag)) return;
+    const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const parsed = parseBareChapterSequenceNumber(text);
+    if (parsed) {
+      candidatesByKind[parsed.kind].push({ idx, num: parsed.num });
+    }
+  });
+
+  // Pick the best sequential run starting at 1 (or 2 if Chapter 1 is implicit) with increasing numbers
+  // and substantial prose between chapter markers (so we never false-trigger on short numbered lists).
+  let bestRun: number[] = [];
+
+  for (const kind of ['arabic', 'roman', 'word'] as const) {
+    const list = candidatesByKind[kind];
+    if (list.length < 2) continue;
+
+    // Try starting from every candidate with num <= 2 (so an inline TOC at the top
+    // doesn't hijack the start of the real Chapter 1..N sequence in the body).
+    for (let s = 0; s < list.length; s += 1) {
+      if (list[s].num > 2) continue;
+      const run: Array<{ idx: number; num: number }> = [list[s]];
+
+      for (let k = s + 1; k < list.length; k += 1) {
+        const item = list[k];
+        const prev = run[run.length - 1];
+        if (item.num > prev.num && item.num <= prev.num + 3) {
+          const betweenText = blocks
+            .slice(prev.idx + 1, item.idx)
+            .map((el) => el.textContent ?? '')
+            .join(' ');
+          if (countWords(betweenText) >= 40) {
+            run.push(item);
+          }
+        }
+      }
+
+      // Prefer the longest run; break ties in favor of the later start (skips front-matter TOC)
+      if (run.length >= 2 && run.length >= bestRun.length) {
+        bestRun = run.map((r) => r.idx);
+      }
+    }
+  }
+
+  return bestRun;
+}
+
 const EXPLICIT_CHAPTER_ONE_REGEX = /^(?:chapter|chap\.?|ch\.?)\s+(?:1|01|i|one)\b/i;
 
 const SELF_LABELED_SECTION_REGEX =
@@ -691,6 +790,17 @@ export function splitLargeHtmlIntoChapters(rawHtml: string, fallbackTitle: strin
     }
   }
 
+  // Strategy 3: Sequential bare numerals / Roman / spelled-out numbers (<p>1</p>, <p>2</p>, <p>3</p>...)
+  // separated by real prose (catches novels where numbering was styled purely by stripped CSS classes).
+  let usedBareNumeralSplits = false;
+  if (splitIndices.length < 2) {
+    const seqIndices = findSequentialBareNumeralSplits(blocks);
+    if (seqIndices.length >= 2) {
+      splitIndices = seqIndices;
+      usedBareNumeralSplits = true;
+    }
+  }
+
   if (splitIndices.length < 2) {
     const firstHeading = body.querySelector('h1, h2, h3');
     const title = firstHeading?.textContent?.replace(/\s+/g, ' ').trim() || fallbackTitle;
@@ -700,6 +810,20 @@ export function splitLargeHtmlIntoChapters(rawHtml: string, fallbackTitle: strin
     const xhtmlBody = sanitizeHtmlToXhtml(body.innerHTML);
     const wordCount = countWords(xhtmlBody);
     if (wordCount === 0) return [];
+
+    // Second-chance pass: if the raw HTML had <br><br>1<br><br> inside a single giant block,
+    // sanitizeHtmlToXhtml() has now split it into clean <p> elements—re-scan once!
+    if (wordCount > 1500 && rawHtml !== xhtmlBody) {
+      const normalizedDoc = parser.parseFromString(xhtmlBody, 'text/html');
+      const normalizedBlocks = flattenWrapperBlocks(normalizedDoc.body);
+      if (normalizedBlocks.length > blocks.length) {
+        const retryChapters = splitLargeHtmlIntoChapters(xhtmlBody, fallbackTitle);
+        if (retryChapters.length > 1) {
+          return retryChapters;
+        }
+      }
+    }
+
     return [
       {
         id: makeId(),
@@ -733,7 +857,11 @@ export function splitLargeHtmlIntoChapters(rawHtml: string, fallbackTitle: strin
     const startIdx = splitIndices[s];
     const endIdx = s + 1 < splitIndices.length ? splitIndices[s + 1] : blocks.length;
     const headingEl = blocks[startIdx];
-    const headingText = (headingEl.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const rawHeadingText = (headingEl.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const headingText =
+      usedBareNumeralSplits && /^[0-9]{1,3}$/.test(rawHeadingText.replace(/[.:]+$/, ''))
+        ? `Chapter ${rawHeadingText.replace(/[.:]+$/, '')}`
+        : rawHeadingText;
     const contentNodes = blocks.slice(startIdx + 1, endIdx).map((el) => el.outerHTML);
 
     // If two chapter headings sit back-to-back (e.g., "CHAPTER 1" followed by "The Lantern"),
