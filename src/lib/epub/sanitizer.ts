@@ -261,6 +261,10 @@ export function sanitizeHtmlToXhtml(rawHtml: string): string {
     .replace(/&#(?:148|x94);|\u0094/gi, '”')
     .replace(/&#(?:150|x96);|\u0096/gi, '–')
     .replace(/&#(?:151|x97);|\u0097/gi, '—')
+    // Repair pre-corrupted source files where a literal U+FFFD replacement diamond sits
+    // inside contractions/possessives/names (e.g. dont, its, Im, Sarahs, OConnor)
+    .replace(/([A-Za-z])\uFFFD([A-Za-z]{1,2}\b)/g, '$1’$2')
+    .replace(/\b([A-Za-z])\uFFFD([A-Z][a-z]+)/g, '$1’$2')
     .replace(/<\/?mbp:[^>]*>/gi, '')
     .replace(/<a\b[^>]*>\s*<\/a>/gi, '');
 

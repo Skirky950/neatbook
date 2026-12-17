@@ -78,27 +78,97 @@ function decodeWindows1252(bytes: Uint8Array): string {
   return chunks.join('');
 }
 
+/**
+ * Byte-level hybrid UTF-8 + Windows-1252 decoder:
+ *  - Decodes every valid 1/2/3/4-byte UTF-8 sequence as UTF-8 (zero mojibake).
+ *  - Decodes any lone/invalid non-UTF-8 byte via Windows-1252 (0x80..0x9F -> smart quotes/dashes,
+ *    0xA0..0xFF -> Latin-1), eliminating U+FFFD replacement diamonds even in mixed-encoding files.
+ */
+function decodeUtf8WithCp1252Fallback(bytes: Uint8Array): string {
+  const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
+  try {
+    return utf8Decoder.decode(bytes);
+  } catch {
+    // Walk byte-by-byte, emitting valid UTF-8 runs and falling back to CP1252 only for invalid bytes
+    const parts: string[] = [];
+    const len = bytes.length;
+    let i = 0;
+
+    while (i < len) {
+      const b0 = bytes[i];
+      if (b0 < 0x80) {
+        // Fast-path ASCII chunk
+        const start = i;
+        i += 1;
+        while (i < len && bytes[i] < 0x80) i += 1;
+        parts.push(new TextDecoder('ascii').decode(bytes.subarray(start, i)));
+        continue;
+      }
+
+      // Check valid 2-byte UTF-8 (C2..DF, 80..BF)
+      if (b0 >= 0xc2 && b0 <= 0xdf && i + 1 < len && (bytes[i + 1] & 0xc0) === 0x80) {
+        parts.push(utf8Decoder.decode(bytes.subarray(i, i + 2)));
+        i += 2;
+        continue;
+      }
+
+      // Check valid 3-byte UTF-8 (E0..EF, 80..BF, 80..BF)
+      if (
+        b0 >= 0xe0 &&
+        b0 <= 0xef &&
+        i + 2 < len &&
+        (bytes[i + 1] & 0xc0) === 0x80 &&
+        (bytes[i + 2] & 0xc0) === 0x80
+      ) {
+        const b1 = bytes[i + 1];
+        const valid3 =
+          !(b0 === 0xe0 && b1 < 0xa0) &&
+          !(b0 === 0xed && b1 >= 0xa0);
+        if (valid3) {
+          parts.push(utf8Decoder.decode(bytes.subarray(i, i + 3)));
+          i += 3;
+          continue;
+        }
+      }
+
+      // Check valid 4-byte UTF-8 (F0..F4, 80..BF, 80..BF, 80..BF)
+      if (
+        b0 >= 0xf0 &&
+        b0 <= 0xf4 &&
+        i + 3 < len &&
+        (bytes[i + 1] & 0xc0) === 0x80 &&
+        (bytes[i + 2] & 0xc0) === 0x80 &&
+        (bytes[i + 3] & 0xc0) === 0x80
+      ) {
+        const b1 = bytes[i + 1];
+        const valid4 =
+          !(b0 === 0xf0 && b1 < 0x90) &&
+          !(b0 === 0xf4 && b1 >= 0x90);
+        if (valid4) {
+          parts.push(utf8Decoder.decode(bytes.subarray(i, i + 4)));
+          i += 4;
+          continue;
+        }
+      }
+
+      // Invalid UTF-8 byte: decode cleanly via Windows-1252 / Latin-1
+      if (b0 >= 0x80 && b0 <= 0x9f) {
+        parts.push(CP1252_HIGH[b0] ?? '');
+      } else {
+        parts.push(String.fromCharCode(b0));
+      }
+      i += 1;
+    }
+
+    return parts.join('');
+  }
+}
+
 function decodeText(bytes: Uint8Array, encoding: number): string {
   if (encoding === 1252) {
     return decodeWindows1252(bytes);
   }
-
-  // First attempt strict UTF-8 decoding. Many legacy MOBI files declare UTF-8 (65001)
-  // in their header even though their bytes are actually Windows-1252 (0x92 curly apostrophe,
-  // 0x93/0x94 smart quotes, 0x97 em-dash). Strict UTF-8 catches that cleanly and falls back
-  // to Windows-1252 instead of emitting U+FFFD replacement diamonds.
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
-    const cp1252 = decodeWindows1252(bytes);
-    const utf8Bad = (utf8.match(/\uFFFD/g) || []).length;
-    const cp1252Mojibake = (cp1252.match(/â€[™œ“”–—]|Ã[¡-¿]/g) || []).length;
-    if (utf8Bad > 0 && cp1252Mojibake < utf8Bad) {
-      return cp1252;
-    }
-    return utf8;
-  }
+  return decodeUtf8WithCp1252Fallback(bytes);
 }
 
 /**
@@ -139,6 +209,19 @@ function decompressPalmDoc(input: Uint8Array): Uint8Array {
   return new Uint8Array(out);
 }
 
+function getVarLenFromEnd(record: Uint8Array, end: number): number {
+  let value = 0;
+  const start = Math.max(0, end - 4);
+  for (let i = start; i < end; i += 1) {
+    const byte = record[i];
+    if (byte & 0x80) {
+      value = 0;
+    }
+    value = (value << 7) | (byte & 0x7f);
+  }
+  return value;
+}
+
 /**
  * Strips MOBI extra trailing data entries from a text record before decompression.
  */
@@ -146,19 +229,10 @@ function stripMobiTrailingEntries(record: Uint8Array, extraFlags: number): Uint8
   if (!extraFlags || record.length === 0) return record;
   let end = record.length;
 
-  // Higher bits (1..15): variable-length backward-encoded entry sizes
+  // Higher bits (1..15): big-endian backward-encoded variable-length trailing entry sizes
   for (let bit = 1; bit < 16; bit += 1) {
     if ((extraFlags & (1 << bit)) === 0) continue;
-    let size = 0;
-    let shift = 0;
-    let pos = end - 1;
-    while (pos >= 0 && shift < 28) {
-      const b = record[pos];
-      size |= (b & 0x7f) << shift;
-      shift += 7;
-      pos -= 1;
-      if (b & 0x80) break;
-    }
+    const size = getVarLenFromEnd(record, end);
     if (size > 0 && size <= end) {
       end -= size;
     }
@@ -472,6 +546,32 @@ async function extractViaLingoKf8OrMobi(
 ): Promise<RawMobiExtract> {
   const { initKf8File, initMobiFile } = await import('@lingo-reader/mobi-parser');
   const book = mode === 'kf8' ? await initKf8File(bytes) : await initMobiFile(bytes);
+
+  // Inject our hybrid UTF-8 + Windows-1252 decoder so KF8 and HUFF/CDIC chapters
+  // never emit U+FFFD replacement diamonds on CP1252 punctuation bytes.
+  try {
+    const mobiFileInternal = (book as unknown as {
+      mobiFile?: {
+        mobiHeader?: { encoding?: number };
+        decoder?: { decode: (input?: BufferSource) => string };
+      };
+    }).mobiFile;
+    if (mobiFileInternal) {
+      const enc = mobiFileInternal.mobiHeader?.encoding ?? pdbInfo?.encoding ?? 65001;
+      mobiFileInternal.decoder = {
+        decode: (input?: BufferSource) => {
+          if (!input) return '';
+          const view =
+            input instanceof ArrayBuffer
+              ? new Uint8Array(input)
+              : new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+          return decodeText(view, enc);
+        },
+      };
+    }
+  } catch {
+    // Non-fatal if internal structure differs
+  }
 
   try {
     const rawMeta = book.getMetadata?.();

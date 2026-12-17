@@ -372,4 +372,27 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
     expect(res.chapters[0].xhtmlBody).not.toContain('\uFFFD');
     expect(res.chapters[0].xhtmlBody).toContain('It’s “quiet”—very quiet.');
   });
+
+  it('decodes mixed UTF-8 + Windows-1252 bytes cleanly and repairs pre-corrupted intra-word U+FFFD apostrophes', async () => {
+    const enc = new TextEncoder();
+    // Valid UTF-8 ("café — ") mixed with a raw CP1252 0x92 apostrophe ("don<0x92>t")
+    const partA = enc.encode('<html><body><h1>Chapter 1</h1><p>At the café — don');
+    const partB = enc.encode('t forget it\uFFFDs O\uFFFDConnor\uFFFDs map.</p></body></html>');
+    const mixed = new Uint8Array(partA.length + 1 + partB.length);
+    mixed.set(partA, 0);
+    mixed[partA.length] = 0x92;
+    mixed.set(partB, partA.length + 1);
+
+    const placeholder = buildMinimalMobiBuffer({
+      title: 'Mixed Encoding Test',
+      htmlBody: 'X'.repeat(mixed.length),
+    });
+    const rec1Offset = new DataView(placeholder.buffer).getUint32(86, false);
+    placeholder.set(mixed, rec1Offset);
+
+    const res = await parseMobiOrAzw3(placeholder, 'mixed.mobi');
+    expect(res.chapters[0].xhtmlBody).not.toContain('\uFFFD');
+    expect(res.chapters[0].xhtmlBody).not.toContain('â€');
+    expect(res.chapters[0].xhtmlBody).toContain('At the café — don’t forget it’s O’Connor’s map.');
+  });
 });
