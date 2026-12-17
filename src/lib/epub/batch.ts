@@ -319,8 +319,8 @@ export interface ZipChunkDescriptor {
   totalBytes: number;
 }
 
-const DEFAULT_MAX_FILES_PER_ZIP = 100;
-const DEFAULT_MAX_BYTES_PER_ZIP = 150 * 1024 * 1024; // 150 MB safe browser chunk
+const DEFAULT_MAX_FILES_PER_ZIP = 1000;
+const DEFAULT_MAX_BYTES_PER_ZIP = 400 * 1024 * 1024; // 400 MB safe uncompressed STORE chunk
 
 /**
  * Splits in-memory converted EPUBs into browser-safe ZIP chunks (max 100 books or 150 MB per part).

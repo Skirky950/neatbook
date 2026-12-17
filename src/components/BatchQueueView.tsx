@@ -38,6 +38,7 @@ interface BatchQueueViewProps {
   isConverting: boolean;
   isStopping: boolean;
   isZippingPart: number | null;
+  isDownloadingAllZips: boolean;
   previewBusyId: string | null;
   activeOutputFolderName: string | null;
   currentFileName: string | null;
@@ -48,6 +49,7 @@ interface BatchQueueViewProps {
   onConvertInMemory: (reconvertDone?: boolean) => void;
   onStopConverting: () => void;
   onDownloadZipChunk: (chunk: ZipChunkDescriptor) => void;
+  onDownloadAllZipChunks: (chunks: ZipChunkDescriptor[]) => void;
   onPreviewItem: (item: BatchQueueItem) => void;
   onRemoveItem: (id: string) => void;
   onClearAll: () => void;
@@ -77,6 +79,7 @@ export function BatchQueueView({
   isConverting,
   isStopping,
   isZippingPart,
+  isDownloadingAllZips,
   previewBusyId,
   activeOutputFolderName,
   currentFileName,
@@ -87,6 +90,7 @@ export function BatchQueueView({
   onConvertInMemory,
   onStopConverting,
   onDownloadZipChunk,
+  onDownloadAllZipChunks,
   onPreviewItem,
   onRemoveItem,
   onClearAll,
@@ -373,27 +377,46 @@ export function BatchQueueView({
           </div>
         )}
 
-        {/* Fast STORE ZIP Downloads (single ZIP or safe 100-book parts for in-memory conversions) */}
+        {/* Fast STORE ZIP Downloads (single ZIP up to 400 MB / 1,000 books, or multi-part with Download All) */}
         {zipChunks.length > 0 && !isConverting && (
           <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#e5ddd2] pt-4">
             <span className="mr-1 text-[13px] font-medium text-[#5a4d43]">
               {zipChunks.length === 1
                 ? 'Download converted EPUBs:'
-                : `Download ZIP archive in ${zipChunks.length} safe parts:`}
+                : `Download ZIP archive (${zipChunks.length} parts):`}
             </span>
+
+            {zipChunks.length > 1 && (
+              <button
+                type="button"
+                disabled={isZippingPart !== null || isDownloadingAllZips}
+                onClick={() => onDownloadAllZipChunks(zipChunks)}
+                className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#1b4d3e] px-4 py-2 text-[14px] font-medium text-[#fdfbf7] transition hover:bg-[#133a2e] disabled:opacity-45"
+              >
+                <Download width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                {isDownloadingAllZips
+                  ? `Downloading part ${isZippingPart ?? 1} of ${zipChunks.length}...`
+                  : `Download all ${zipChunks.length} ZIPs`}
+              </button>
+            )}
+
             {zipChunks.map((chunk) => (
               <button
                 key={chunk.partNumber}
                 type="button"
-                disabled={isZippingPart !== null}
+                disabled={isZippingPart !== null || isDownloadingAllZips}
                 onClick={() => onDownloadZipChunk(chunk)}
-                className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#1b4d3e] px-3.5 py-2 text-[14px] font-medium text-[#fdfbf7] transition hover:bg-[#133a2e] disabled:opacity-45"
+                className={`inline-flex items-center gap-1.5 rounded-[6px] px-3.5 py-2 text-[14px] font-medium transition disabled:opacity-45 ${
+                  zipChunks.length === 1
+                    ? 'bg-[#1b4d3e] text-[#fdfbf7] hover:bg-[#133a2e]'
+                    : 'bg-[#f3eee7] text-[#1f1814] hover:bg-[#e8e0d4]'
+                }`}
               >
                 <Archive width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                 {isZippingPart === chunk.partNumber
                   ? 'Creating ZIP...'
                   : chunk.totalParts === 1
-                    ? `Download ZIP (${chunk.items.length} EPUBs, ${formatKb(chunk.totalBytes)})`
+                    ? `Download ZIP (${chunk.items.length.toLocaleString()} EPUBs, ${formatKb(chunk.totalBytes)})`
                     : `Part ${chunk.partNumber} (${chunk.startIndex}–${chunk.endIndex}, ${formatKb(chunk.totalBytes)})`}
               </button>
             ))}

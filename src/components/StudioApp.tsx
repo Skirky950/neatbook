@@ -104,6 +104,7 @@ export function StudioApp({
   const [isBatchConverting, setIsBatchConverting] = useState(false);
   const [isBatchStopping, setIsBatchStopping] = useState(false);
   const [zippingPart, setZippingPart] = useState<number | null>(null);
+  const [isDownloadingAllZips, setIsDownloadingAllZips] = useState(false);
   const [previewBusyId, setPreviewBusyId] = useState<string | null>(null);
   const [batchSettingsDirty, setBatchSettingsDirty] = useState(false);
   const [previewingBatchTitle, setPreviewingBatchTitle] = useState<string | null>(null);
@@ -369,6 +370,31 @@ export function StudioApp({
       showNotice(err instanceof Error ? err.message : 'Could not create ZIP archive.');
     } finally {
       setZippingPart(null);
+    }
+  };
+
+  const handleBatchDownloadAllZipChunks = async (chunks: ZipChunkDescriptor[]) => {
+    if (chunks.length === 0 || isDownloadingAllZips) return;
+    setIsDownloadingAllZips(true);
+    let totalBooks = 0;
+    try {
+      for (let i = 0; i < chunks.length; i += 1) {
+        const chunk = chunks[i];
+        setZippingPart(chunk.partNumber);
+        const { count } = await downloadBatchZipChunk(chunk);
+        totalBooks += count;
+        if (i + 1 < chunks.length) {
+          // Brief pause so browsers queue sequential downloads cleanly
+          await new Promise((resolve) => setTimeout(resolve, 900));
+        }
+      }
+      trackEvent('batch_zip_downloaded', { count: totalBooks, parts: chunks.length });
+      showNotice(`Started ${chunks.length} ZIP downloads (${totalBooks.toLocaleString()} EPUBs)`);
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : 'Could not create ZIP archive.');
+    } finally {
+      setZippingPart(null);
+      setIsDownloadingAllZips(false);
     }
   };
 
@@ -882,6 +908,7 @@ export function StudioApp({
               isConverting={isBatchConverting}
               isStopping={isBatchStopping}
               isZippingPart={zippingPart}
+              isDownloadingAllZips={isDownloadingAllZips}
               previewBusyId={previewBusyId}
               activeOutputFolderName={activeOutputFolderName}
               currentFileName={currentBatchFileName}
@@ -895,6 +922,7 @@ export function StudioApp({
                 setIsBatchStopping(true);
               }}
               onDownloadZipChunk={(chunk) => void handleBatchDownloadZipChunk(chunk)}
+              onDownloadAllZipChunks={(chunks) => void handleBatchDownloadAllZipChunks(chunks)}
               onPreviewItem={(item) => void handlePreviewBatchItem(item)}
               onRemoveItem={(id) => {
                 setBatchItems((prev) => {
