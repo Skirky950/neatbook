@@ -1,0 +1,75 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { StudioApp } from '@/components/StudioApp';
+import { SITE } from '@/config/site';
+
+const faqs = [
+  {
+    q: 'Can I convert multiple MOBI or AZW3 files to EPUB at once?',
+    a: 'Yes. Select or drag an entire folder of .mobi, .azw3, .prc, .fb2, .docx, or .epub files into the upload area. Neatbook opens Batch Mode, converts every book locally in your browser with your chosen theme, and bundles them into a single ZIP download.',
+  },
+  {
+    q: 'Why does Send to Kindle reject MOBI files now?',
+    a: 'Amazon discontinued .mobi uploads on Send to Kindle in favor of EPUB. Neatbook unpacks your legacy MOBI or KF8/AZW3 archive, strips broken inline styles, and outputs a clean EPUB 3 with both toc.xhtml and legacy toc.ncx.',
+  },
+  {
+    q: 'Does this work with DRM-protected Kindle books?',
+    a: 'No. Neatbook only converts DRM-free .mobi, .azw3, and .prc files. If an encrypted file is included in a batch, Neatbook flags it automatically and continues converting the rest of your books.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `${SITE.name} Batch MOBI & AZW3 to EPUB Converter`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    url: `${SITE.url}/mobi-to-epub`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Batch MOBI & AZW3 to EPUB Converter — Clean EPUB 3 Locally"
+  description="Convert DRM-free .mobi, .azw3, .kf8, .prc, .fb2, and .docx files to clean EPUB 3 ebooks one by one or in bulk, 100% locally in your browser with zero file limits."
+  canonicalPath="/mobi-to-epub"
+  jsonLd={jsonLd}
+>
+  <StudioApp
+    client:load
+    initialMode="mobi"
+    headlineBefore="Convert MOBI and AZW3 to "
+    headlineHighlight="clean"
+    headlineAfter=" EPUB in bulk."
+    subtitle="Drop a single .mobi or an entire batch of DRM-free books. Neatbook unpacks, sanitizes legacy styles, applies your chosen theme, and downloads a ready-to-read ZIP locally."
+  />
+
+  <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">
+    <h2 class="font-display border-b border-[#e5ddd2] pb-4 text-[32px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+      MOBI and batch conversion details
+    </h2>
+    <div class="mt-8 grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-3">
+      {
+        faqs.map((faq) => (
+          <div>
+            <h3 class="font-display text-[21px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+              {faq.q}
+            </h3>
+            <p class="mt-2 text-[15px] leading-[1.6] text-[#5a4d43]">{faq.a}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

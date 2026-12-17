@@ -55,7 +55,7 @@ export function HeroTransformShowcase() {
             {/* Resting canvas before drop */}
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#faf7f0] px-8 text-center">
               <div className="text-[14px] font-medium text-[#5a4d43]">
-                Ready for .epub, .md, .html, or .txt
+                Ready for .mobi, .azw3, .epub, .docx, .fb2, .md, or .html
               </div>
             </div>
 

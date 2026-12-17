@@ -1,10 +1,12 @@
 import { useState, useRef } from 'react';
 import { Upload, Xmark } from 'iconoir-react';
 import {
-  parseExistingEpub,
+  ACCEPTED_FILE_EXTENSIONS,
+  SUPPORTED_FORMATS_LABEL,
   parseHtmlToChapters,
   parseMarkdownToChapters,
   parsePlainTextToChapters,
+  parseUploadedFile,
 } from '@/lib/epub/parsers';
 import type { ImportResult } from '@/lib/epub/types';
 
@@ -13,6 +15,7 @@ interface ImportModalProps {
   defaultTab?: 'file' | 'markdown' | 'html' | 'text';
   onClose: () => void;
   onImport: (result: ImportResult, mode: 'replace' | 'append') => void;
+  onBatchFiles?: (files: FileList) => void;
 }
 
 export function ImportModal({
@@ -20,6 +23,7 @@ export function ImportModal({
   defaultTab = 'file',
   onClose,
   onImport,
+  onBatchFiles,
 }: ImportModalProps) {
   const [activeTab, setActiveTab] = useState<'file' | 'markdown' | 'html' | 'text'>(defaultTab);
   const [pasteText, setPasteText] = useState('');
@@ -33,34 +37,18 @@ export function ImportModal({
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
+
+    if (files.length > 1 && onBatchFiles) {
+      onBatchFiles(files);
+      onClose();
+      return;
+    }
+
     setError(null);
     setBusy(true);
 
     try {
-      const file = files[0];
-      const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-      let result: ImportResult;
-
-      if (ext === 'epub') {
-        const buffer = await file.arrayBuffer();
-        result = await parseExistingEpub(buffer, file.name);
-      } else if (ext === 'md' || ext === 'markdown') {
-        const text = await file.text();
-        result = parseMarkdownToChapters(text, file.name);
-      } else if (ext === 'html' || ext === 'htm' || ext === 'xhtml') {
-        const text = await file.text();
-        result = parseHtmlToChapters(text, file.name);
-      } else if (ext === 'txt' || ext === 'text') {
-        const text = await file.text();
-        result = parsePlainTextToChapters(text, file.name);
-      } else {
-        throw new Error(`Unsupported file ".${ext}". Use .epub, .md, .html, or .txt.`);
-      }
-
-      if (result.chapters.length === 0) {
-        throw new Error(result.warnings[0] || 'No readable text was found in this file.');
-      }
-
+      const result = await parseUploadedFile(files[0]);
       onImport(result, importMode);
       onClose();
     } catch (err) {
@@ -126,7 +114,7 @@ export function ImportModal({
         {/* Underline Tabs */}
         <div className="flex gap-5 border-b border-[#e5ddd2] px-6">
           {[
-            { id: 'file', label: 'Drop File' },
+            { id: 'file', label: 'Drop Files' },
             { id: 'markdown', label: 'Markdown' },
             { id: 'html', label: 'HTML' },
             { id: 'text', label: 'Plain Text' },
@@ -200,15 +188,18 @@ export function ImportModal({
                 aria-hidden="true"
               />
               <p className="text-[16px] font-semibold text-[#1f1814]">
-                {busy ? 'Sanitizing file...' : 'Drop your file here, or click to select'}
+                {busy
+                  ? 'Sanitizing file...'
+                  : 'Drop one file to edit, or multiple files to batch convert'}
               </p>
               <p className="mt-1.5 text-[14px] text-[#5a4d43]">
-                Accepts .epub, .md, .html, or .txt
+                Accepts {SUPPORTED_FORMATS_LABEL}
               </p>
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".epub,.md,.markdown,.html,.htm,.xhtml,.txt"
+                multiple
+                accept={ACCEPTED_FILE_EXTENSIONS}
                 className="hidden"
                 onChange={(e) => void handleFiles(e.target.files)}
               />

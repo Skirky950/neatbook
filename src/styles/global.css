@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bodoni Moda", serif;
+  --font-display: "Playfair Display", serif;
   --font-sans: "Host Grotesk", sans-serif;
 
   /* Classic editorial library palette */

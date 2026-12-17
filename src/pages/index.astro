@@ -59,7 +59,7 @@ const jsonLd = [
     headlineBefore="Turn messy files into "
     headlineHighlight="clean"
     headlineAfter=" editions."
-    subtitle="Drop an EPUB, Markdown draft, or raw HTML export. Neatbook strips broken inline styles and typesets a validated EPUB 3 locally in your browser."
+    subtitle="Drop an EPUB, MOBI, AZW3, DOCX, FB2, Markdown, or HTML file—or a batch of books at once. Neatbook cleans formatting and typesets validated EPUB 3 locally in your browser."
   />
 
   <!-- Feature Highlights (Bare Iconoir Duotone icons, zero rounded-square icon boxes) -->
@@ -184,8 +184,9 @@ const jsonLd = [
               Flexible inputs
             </h3>
             <p class="mt-2 text-[15px] leading-[1.6] text-[#5a4d43]">
-              Markdown with automatic chapter splitting, saved HTML articles, plain text drafts, and
-              existing DRM-free <code>.epub</code> files.
+              Drop single books or batch-convert folders of DRM-free <code>.mobi</code>,{' '}
+              <code>.azw3</code>, <code>.fb2</code>, <code>.docx</code>, <code>.epub</code>,
+              Markdown, HTML, and plain text files.
             </p>
           </div>
 
@@ -230,6 +231,15 @@ const jsonLd = [
           Direct workflows
         </h2>
         <ul class="mt-8 divide-y divide-[#e5ddd2] border-y border-[#e5ddd2] text-[15px]">
+          <li>
+            <a
+              href="/mobi-to-epub"
+              class="flex items-baseline justify-between py-4 transition hover:text-[#1b4d3e]"
+            >
+              <span class="font-medium text-[#1f1814]">MOBI &amp; AZW3 to EPUB</span>
+              <span class="text-[14px] text-[#5a4d43]">Single or batch ZIP</span>
+            </a>
+          </li>
           <li>
             <a
               href="/markdown-to-epub"

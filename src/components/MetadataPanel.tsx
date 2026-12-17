@@ -57,7 +57,7 @@ export function MetadataPanel({ metadata, themeId, onUpdate }: MetadataPanelProp
 
     ctx.fillStyle = theme.swatch.fg;
     ctx.textAlign = 'left';
-    ctx.font = '600 84px "Bodoni Moda", Georgia, serif';
+    ctx.font = '600 84px "Playfair Display", Georgia, serif';
 
     const title = metadata.title.trim() || 'Untitled Book';
     const words = title.split(/\s+/);
