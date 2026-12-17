@@ -323,7 +323,7 @@ const DEFAULT_MAX_FILES_PER_ZIP = 1000;
 const DEFAULT_MAX_BYTES_PER_ZIP = 400 * 1024 * 1024; // 400 MB safe uncompressed STORE chunk
 
 /**
- * Splits in-memory converted EPUBs into browser-safe ZIP chunks (max 100 books or 150 MB per part).
+ * Splits in-memory converted EPUBs into browser-safe ZIP chunks (max 1,000 books or 400 MB per part).
  */
 export function planBatchZipChunks(
   items: BatchQueueItem[],
@@ -370,6 +370,57 @@ export function planBatchZipChunks(
 }
 
 /**
+ * Builds an uncompressed STORE ZIP archive for a batch chunk.
+ *
+ * Wraps all EPUBs inside a top-level folder (`neatbook-epubs-.../`) and uses `platform: 'UNIX'`.
+ * Putting the folder entry first serves two purposes:
+ * 1. Extracting keeps converted books tidy inside one folder instead of cluttering Downloads.
+ * 2. It pushes the first nested EPUB's uncompressed `application/epub+zip` mimetype signature
+ *    past byte 130 — working around macOS Archive Utility / libmagic's `search/100/b !application/epub+zip`
+ *    rule that otherwise misclassifies flat STORE EPUB zips as "unsupported format".
+ */
+export async function buildBatchZip(
+  chunk: ZipChunkDescriptor,
+  dateStamp = new Date().toISOString().slice(0, 10)
+): Promise<{
+  bytes: Uint8Array;
+  blob: Blob;
+  count: number;
+  filename: string;
+  folderName: string;
+}> {
+  if (chunk.items.length === 0) {
+    throw new Error('No converted EPUB files in this ZIP part.');
+  }
+
+  const folderName =
+    chunk.totalParts > 1
+      ? `neatbook-epubs-${dateStamp}-part-${chunk.partNumber}-of-${chunk.totalParts}`
+      : `neatbook-epubs-${dateStamp}`;
+  const filename = `${folderName}.zip`;
+
+  const { default: JSZip } = await import('jszip');
+  const zip = new JSZip();
+  const folder = zip.folder(folderName)!;
+  const usedNames = new Set<string>();
+
+  for (const item of chunk.items) {
+    if (!item.blob) continue;
+    const finalName = deduplicateFilename(item.outputFilename || `${item.filename}.epub`, usedNames);
+    folder.file(finalName, item.blob, { compression: 'STORE' });
+  }
+
+  const bytes = await zip.generateAsync({
+    type: 'uint8array',
+    compression: 'STORE',
+    platform: 'UNIX',
+  });
+  const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/zip' });
+
+  return { bytes, blob, count: chunk.items.length, filename, folderName };
+}
+
+/**
  * Compiles and downloads one ZIP chunk using fast uncompressed STORE mode
  * (since `.epub` archives are already ZIP-compressed, STORE is ~10x faster and uses far less RAM).
  */
@@ -377,32 +428,9 @@ export async function downloadBatchZipChunk(chunk: ZipChunkDescriptor): Promise<
   count: number;
   filename: string;
 }> {
-  if (chunk.items.length === 0) {
-    throw new Error('No converted EPUB files in this ZIP part.');
-  }
+  const { blob, count, filename } = await buildBatchZip(chunk);
 
-  const { default: JSZip } = await import('jszip');
-  const zip = new JSZip();
-  const usedNames = new Set<string>();
-
-  for (const item of chunk.items) {
-    if (!item.blob) continue;
-    const finalName = deduplicateFilename(item.outputFilename || `${item.filename}.epub`, usedNames);
-    zip.file(finalName, item.blob, { compression: 'STORE' });
-  }
-
-  const zipBlob = await zip.generateAsync({
-    type: 'blob',
-    compression: 'STORE',
-  });
-
-  const dateStamp = new Date().toISOString().slice(0, 10);
-  const filename =
-    chunk.totalParts > 1
-      ? `neatbook-epubs-${dateStamp}-part-${chunk.partNumber}-of-${chunk.totalParts}.zip`
-      : `neatbook-epubs-${dateStamp}.zip`;
-
-  const url = URL.createObjectURL(zipBlob);
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
@@ -411,5 +439,5 @@ export async function downloadBatchZipChunk(chunk: ZipChunkDescriptor): Promise<
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 
-  return { count: chunk.items.length, filename };
+  return { count, filename };
 }

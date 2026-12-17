@@ -2,6 +2,7 @@
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import {
+  buildBatchZip,
   convertBatchItem,
   createBatchQueueItem,
   filterSupportedBookFiles,
@@ -513,5 +514,28 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
     expect(chunks[0]).toMatchObject({ partNumber: 1, totalParts: 3, startIndex: 1, endIndex: 100 });
     expect(chunks[1]).toMatchObject({ partNumber: 2, totalParts: 3, startIndex: 101, endIndex: 200 });
     expect(chunks[2]).toMatchObject({ partNumber: 3, totalParts: 3, startIndex: 201, endIndex: 245 });
+  });
+
+  it('builds macOS Archive Utility-safe STORE ZIPs with folder wrapper so nested EPUB mimetype sits past byte 130', async () => {
+    const f = new File(['# Chapter 1\n\nOpening paragraph of a short book.'], 'a.md', {
+      type: 'text/markdown',
+    });
+    const converted = await convertBatchItem(createBatchQueueItem(f), 'classic-serif', DEFAULT_TYPOGRAPHY);
+    expect(converted.status).toBe('done');
+    expect(converted.blob).toBeDefined();
+
+    // Force worst-case 1-letter filename ("a.epub")
+    const item: BatchQueueItem = { ...converted, outputFilename: 'a.epub' };
+    const chunks = planBatchZipChunks([item]);
+    const built = await buildBatchZip(chunks[0], '2026-12-17');
+
+    // Verify nested `application/epub+zip` signature never appears in bytes 0..130
+    // (macOS libmagic excludes ZIPs containing `application/epub+zip` in bytes 30..130)
+    const headAscii = new TextDecoder('latin1').decode(built.bytes.slice(0, 140));
+    expect(headAscii).not.toContain('application/epub+zip');
+
+    // Verify archive unpacks cleanly with folder entry + book
+    const unpacked = await JSZip.loadAsync(built.bytes);
+    expect(unpacked.file('neatbook-epubs-2026-12-17/a.epub')).not.toBeNull();
   });
 });
