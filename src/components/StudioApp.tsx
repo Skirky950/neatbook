@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Download,
+  Folder,
   NavArrowDown,
   NavArrowUp,
   OpenBook,
@@ -16,8 +17,14 @@ import { trackEvent } from '@/lib/analytics';
 import {
   convertBatchItem,
   createBatchQueueItem,
-  downloadBatchZip,
+  downloadBatchZipChunk,
+  extractDroppedFiles,
+  filterSupportedBookFiles,
+  parseFileIntoProject,
+  pickOutputDirectory,
   type BatchQueueItem,
+  type DirectoryHandleLike,
+  type ZipChunkDescriptor,
 } from '@/lib/epub/batch';
 import { compileEpub, downloadCompiledEpub } from '@/lib/epub/compiler';
 import {
@@ -95,12 +102,21 @@ export function StudioApp({
   // Batch conversion state
   const [batchItems, setBatchItems] = useState<BatchQueueItem[]>([]);
   const [isBatchConverting, setIsBatchConverting] = useState(false);
-  const [isBatchZipping, setIsBatchZipping] = useState(false);
+  const [isBatchStopping, setIsBatchStopping] = useState(false);
+  const [zippingPart, setZippingPart] = useState<number | null>(null);
+  const [previewBusyId, setPreviewBusyId] = useState<string | null>(null);
   const [batchSettingsDirty, setBatchSettingsDirty] = useState(false);
   const [previewingBatchTitle, setPreviewingBatchTitle] = useState<string | null>(null);
+  const [activeOutputFolderName, setActiveOutputFolderName] = useState<string | null>(null);
+  const [currentBatchFileName, setCurrentBatchFileName] = useState<string | null>(null);
+  const [batchEtaSeconds, setBatchEtaSeconds] = useState<number | null>(null);
 
   const heroFileInputRef = useRef<HTMLInputElement>(null);
+  const heroFolderInputRef = useRef<HTMLInputElement>(null);
   const dropdownContainerRef = useRef<HTMLDivElement>(null);
+  const stopBatchRef = useRef(false);
+  const outputDirRef = useRef<DirectoryHandleLike | null>(null);
+  const usedDirNamesRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const syncLicense = () => setLicense(getStoredLicense());
@@ -168,33 +184,58 @@ export function StudioApp({
     );
   };
 
-  const enqueueBatchFiles = (files: FileList | File[]) => {
-    const fileArray = Array.from(files);
-    if (fileArray.length === 0) return;
-    const newItems = fileArray.map((f) => createBatchQueueItem(f));
+  const enqueueBatchFiles = (files: FileList | File[], precomputedSkipped?: number) => {
+    const { supported, skippedCount } =
+      precomputedSkipped !== undefined
+        ? { supported: Array.from(files), skippedCount: precomputedSkipped }
+        : filterSupportedBookFiles(files);
+
+    if (supported.length === 0) {
+      showNotice('No supported ebook files were found in that selection.');
+      return;
+    }
+
+    const newItems = supported.map((f) => createBatchQueueItem(f));
     setBatchItems((prev) => [...prev, ...newItems]);
     setPreviewingBatchTitle(null);
     setWorkspaceView('batch');
-    showNotice(`Added ${newItems.length} ${newItems.length === 1 ? 'file' : 'files'} to batch queue`);
+    showNotice(
+      skippedCount > 0
+        ? `Added ${newItems.length.toLocaleString()} books (skipped ${skippedCount.toLocaleString()} non-ebook files)`
+        : `Added ${newItems.length.toLocaleString()} ${newItems.length === 1 ? 'book' : 'books'} to batch queue`
+    );
   };
 
-  const handleHeroFiles = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
+  const handleHeroFileArray = async (supported: File[], skippedCount: number, forceBatch = false) => {
     setHeroError(null);
+    if (supported.length === 0) {
+      setHeroError(
+        `No supported files found. Supported formats: ${SUPPORTED_FORMATS_LABEL}.`
+      );
+      return;
+    }
 
-    if (files.length > 1) {
-      const initialItems = Array.from(files).map((f) => createBatchQueueItem(f));
+    if (supported.length > 1 || forceBatch) {
+      const initialItems = supported.map((f) => createBatchQueueItem(f));
       setBatchItems(initialItems);
       setBatchSettingsDirty(false);
       setPreviewingBatchTitle(null);
+      setActiveOutputFolderName(null);
+      outputDirRef.current = null;
+      usedDirNamesRef.current = new Set();
       setWorkspaceView('batch');
       trackEvent('batch_queued', { count: initialItems.length });
+      if (skippedCount > 0) {
+        showNotice(
+          `Loaded ${initialItems.length.toLocaleString()} books (skipped ${skippedCount.toLocaleString()} cover/metadata files)`
+        );
+      }
       return;
     }
 
     setHeroBusy(true);
     try {
-      const result = await parseUploadedFile(files[0]);
+      const result = await parseUploadedFile(supported[0]);
       handleImport(result, 'replace');
     } catch (err) {
       setHeroError(err instanceof Error ? err.message : 'Could not read that file.');
@@ -203,52 +244,150 @@ export function StudioApp({
     }
   };
 
-  const handleBatchConvertAll = async (reconvertDone = false) => {
+  const handleHeroFiles = async (files: FileList | null, forceBatch = false) => {
+    if (!files || files.length === 0) return;
+    const { supported, skippedCount } = filterSupportedBookFiles(files);
+    await handleHeroFileArray(supported, skippedCount, forceBatch);
+  };
+
+  const runBatchConversion = async (mode: 'folder' | 'memory', reconvertDone = false) => {
     if (isBatchConverting || batchItems.length === 0) return;
+
+    let targetDir: DirectoryHandleLike | null = null;
+    if (mode === 'folder') {
+      try {
+        // Reuse existing folder handle on Resume unless starting fresh or re-converting
+        targetDir =
+          !reconvertDone && outputDirRef.current
+            ? outputDirRef.current
+            : await pickOutputDirectory();
+      } catch (err) {
+        showNotice(err instanceof Error ? err.message : 'Could not open output folder.');
+        return;
+      }
+      if (!targetDir) return; // User canceled folder dialog
+      outputDirRef.current = targetDir;
+      setActiveOutputFolderName(targetDir.name);
+      if (reconvertDone) {
+        usedDirNamesRef.current = new Set();
+      }
+    }
+
+    stopBatchRef.current = false;
+    setIsBatchStopping(false);
     setIsBatchConverting(true);
     setBatchSettingsDirty(false);
+    setBatchEtaSeconds(null);
 
     const snapshot = [...batchItems];
-    let convertedNow = 0;
-
-    for (let i = 0; i < snapshot.length; i++) {
+    const toProcessIndices: number[] = [];
+    for (let i = 0; i < snapshot.length; i += 1) {
       const item = snapshot[i];
-      if (!reconvertDone && item.status === 'done') continue;
       if (item.status === 'drm') continue;
+      if (!reconvertDone && item.status === 'done') continue;
+      toProcessIndices.push(i);
+    }
+
+    let convertedNow = 0;
+    let processedNow = 0;
+    const startedAt = Date.now();
+
+    for (const idx of toProcessIndices) {
+      if (stopBatchRef.current) break;
+
+      const item = snapshot[idx];
+      setCurrentBatchFileName(item.bookTitle || item.filename);
 
       setBatchItems((prev) =>
         prev.map((row) => (row.id === item.id ? { ...row, status: 'converting' } : row))
       );
 
-      const updated = await convertBatchItem(item, project.themeId, project.typography);
+      // Yield a tick so the browser paints progress and handles Stop clicks immediately
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      if (stopBatchRef.current) {
+        setBatchItems((prev) =>
+          prev.map((row) => (row.id === item.id ? { ...row, status: 'queued' } : row))
+        );
+        break;
+      }
+
+      const updated = await convertBatchItem(item, project.themeId, project.typography, {
+        outputDir: targetDir,
+        usedNames: usedDirNamesRef.current,
+      });
+
       if (updated.status === 'done') convertedNow += 1;
+      processedNow += 1;
+
+      const remaining = toProcessIndices.length - processedNow;
+      if (processedNow >= 2 && remaining > 0) {
+        const elapsedSec = (Date.now() - startedAt) / 1000;
+        setBatchEtaSeconds((elapsedSec / processedNow) * remaining);
+      } else if (remaining === 0) {
+        setBatchEtaSeconds(0);
+      }
 
       setBatchItems((prev) => prev.map((row) => (row.id === item.id ? updated : row)));
     }
 
+    const wasStopped = stopBatchRef.current;
     setIsBatchConverting(false);
+    setIsBatchStopping(false);
+    setCurrentBatchFileName(null);
+    setBatchEtaSeconds(null);
+
     trackEvent('batch_converted', {
       total: snapshot.length,
       converted: convertedNow,
+      mode,
+      stopped: wasStopped,
       theme: project.themeId,
     });
-    showNotice(
-      convertedNow > 0
-        ? `Converted ${convertedNow} ${convertedNow === 1 ? 'book' : 'books'} to EPUB 3`
-        : 'Batch conversion complete'
-    );
+
+    if (wasStopped) {
+      showNotice(
+        `Paused after converting ${convertedNow.toLocaleString()} ${convertedNow === 1 ? 'book' : 'books'}`
+      );
+    } else if (targetDir && convertedNow > 0) {
+      showNotice(
+        `Saved ${convertedNow.toLocaleString()} EPUBs directly to "${targetDir.name}"`
+      );
+    } else if (convertedNow > 0) {
+      showNotice(
+        `Converted ${convertedNow.toLocaleString()} ${convertedNow === 1 ? 'book' : 'books'} to EPUB 3`
+      );
+    }
   };
 
-  const handleBatchDownloadZip = async () => {
-    setIsBatchZipping(true);
+  const handleBatchDownloadZipChunk = async (chunk: ZipChunkDescriptor) => {
+    setZippingPart(chunk.partNumber);
     try {
-      const { count, filename } = await downloadBatchZip(batchItems);
-      trackEvent('batch_zip_downloaded', { count });
+      const { count, filename } = await downloadBatchZipChunk(chunk);
+      trackEvent('batch_zip_downloaded', { count, part: chunk.partNumber });
       showNotice(`Downloaded ${filename} (${count} EPUBs)`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Could not create ZIP archive.');
     } finally {
-      setIsBatchZipping(false);
+      setZippingPart(null);
+    }
+  };
+
+  const handlePreviewBatchItem = async (item: BatchQueueItem) => {
+    setPreviewBusyId(item.id);
+    try {
+      const parsedProject = await parseFileIntoProject(
+        item.file,
+        project.themeId,
+        project.typography
+      );
+      setProject(parsedProject);
+      setActiveChapterIdx(0);
+      setPreviewingBatchTitle(parsedProject.metadata.title || item.filename);
+      setWorkspaceView('studio');
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : 'Could not open preview.');
+    } finally {
+      setPreviewBusyId(null);
     }
   };
 
@@ -391,7 +530,10 @@ export function StudioApp({
               onDrop={(e) => {
                 e.preventDefault();
                 setHeroDragging(false);
-                void handleHeroFiles(e.dataTransfer.files);
+                void extractDroppedFiles(e.dataTransfer).then(
+                  ({ supported, skippedCount, sawFolder }) =>
+                    handleHeroFileArray(supported, skippedCount, sawFolder)
+                );
               }}
               onClick={() => heroFileInputRef.current?.click()}
               className={`soft-float group relative cursor-pointer overflow-hidden rounded-[10px] border p-6 transition-all ${
@@ -447,11 +589,19 @@ export function StudioApp({
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[14px] text-[#5a4d43]">
               <button
                 type="button"
+                onClick={() => heroFolderInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 font-medium text-[#1b4d3e] underline decoration-[#1b4d3e]/45 underline-offset-4 transition hover:text-[#133a2e] hover:decoration-[#133a2e]"
+              >
+                <Folder width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                Select folder
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   setImportTabOverride(initialMode === 'html' ? 'html' : 'markdown');
                   setImportOpen(true);
                 }}
-                className="font-medium text-[#1b4d3e] underline decoration-[#1b4d3e]/45 underline-offset-4 transition hover:text-[#133a2e] hover:decoration-[#133a2e]"
+                className="underline decoration-[#e5ddd2] underline-offset-4 transition hover:text-[#1f1814] hover:decoration-[#5a4d43]"
               >
                 Paste text or Markdown
               </button>
@@ -467,6 +617,17 @@ export function StudioApp({
               >
                 Try sample manuscript
               </button>
+              <input
+                ref={heroFolderInputRef}
+                type="file"
+                multiple
+                webkitdirectory=""
+                className="hidden"
+                onChange={(e) => {
+                  void handleHeroFiles(e.target.files, true);
+                  e.target.value = '';
+                }}
+              />
             </div>
           </div>
 
@@ -719,22 +880,22 @@ export function StudioApp({
               items={batchItems}
               activeThemeId={project.themeId}
               isConverting={isBatchConverting}
-              isZipping={isBatchZipping}
+              isStopping={isBatchStopping}
+              isZippingPart={zippingPart}
+              previewBusyId={previewBusyId}
+              activeOutputFolderName={activeOutputFolderName}
+              currentFileName={currentBatchFileName}
+              estimatedSecondsLeft={batchEtaSeconds}
               settingsChangedSinceConvert={batchSettingsDirty}
-              onAddFiles={enqueueBatchFiles}
-              onConvertAll={(reconvert) => void handleBatchConvertAll(reconvert)}
-              onDownloadZip={() => void handleBatchDownloadZip()}
-              onPreviewItem={(item) => {
-                if (!item.project) return;
-                setProject({
-                  ...item.project,
-                  themeId: project.themeId,
-                  typography: { ...project.typography },
-                });
-                setActiveChapterIdx(0);
-                setPreviewingBatchTitle(item.project.metadata.title || item.filename);
-                setWorkspaceView('studio');
+              onAddFiles={(files, skipped) => enqueueBatchFiles(files, skipped)}
+              onConvertToFolder={(reconvert) => void runBatchConversion('folder', reconvert)}
+              onConvertInMemory={(reconvert) => void runBatchConversion('memory', reconvert)}
+              onStopConverting={() => {
+                stopBatchRef.current = true;
+                setIsBatchStopping(true);
               }}
+              onDownloadZipChunk={(chunk) => void handleBatchDownloadZipChunk(chunk)}
+              onPreviewItem={(item) => void handlePreviewBatchItem(item)}
               onRemoveItem={(id) => {
                 setBatchItems((prev) => {
                   const next = prev.filter((item) => item.id !== id);
@@ -745,6 +906,9 @@ export function StudioApp({
               onClearAll={() => {
                 setBatchItems([]);
                 setBatchSettingsDirty(false);
+                setActiveOutputFolderName(null);
+                outputDirRef.current = null;
+                usedDirNamesRef.current = new Set();
                 setWorkspaceView('hero');
               }}
             />
@@ -897,7 +1061,7 @@ export function StudioApp({
         defaultTab={importTabOverride}
         onClose={() => setImportOpen(false)}
         onImport={handleImport}
-        onBatchFiles={(files) => enqueueBatchFiles(files)}
+        onBatchFiles={(files, skipped) => enqueueBatchFiles(files, skipped)}
       />
 
       <PreflightModal

@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { Upload, Xmark } from 'iconoir-react';
+import { extractDroppedFiles, filterSupportedBookFiles } from '@/lib/epub/batch';
 import {
   ACCEPTED_FILE_EXTENSIONS,
   SUPPORTED_FORMATS_LABEL,
@@ -15,7 +16,7 @@ interface ImportModalProps {
   defaultTab?: 'file' | 'markdown' | 'html' | 'text';
   onClose: () => void;
   onImport: (result: ImportResult, mode: 'replace' | 'append') => void;
-  onBatchFiles?: (files: FileList) => void;
+  onBatchFiles?: (files: File[], skippedCount?: number) => void;
 }
 
 export function ImportModal({
@@ -35,11 +36,14 @@ export function ImportModal({
 
   if (!isOpen) return null;
 
-  const handleFiles = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
+  const handleFileList = async (supported: File[], skippedCount: number, forceBatch = false) => {
+    if (supported.length === 0) {
+      setError(`No supported files found. Supported formats: ${SUPPORTED_FORMATS_LABEL}.`);
+      return;
+    }
 
-    if (files.length > 1 && onBatchFiles) {
-      onBatchFiles(files);
+    if ((supported.length > 1 || forceBatch) && onBatchFiles) {
+      onBatchFiles(supported, skippedCount);
       onClose();
       return;
     }
@@ -48,7 +52,7 @@ export function ImportModal({
     setBusy(true);
 
     try {
-      const result = await parseUploadedFile(files[0]);
+      const result = await parseUploadedFile(supported[0]);
       onImport(result, importMode);
       onClose();
     } catch (err) {
@@ -56,6 +60,12 @@ export function ImportModal({
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const { supported, skippedCount } = filterSupportedBookFiles(files);
+    await handleFileList(supported, skippedCount);
   };
 
   const handlePasteImport = () => {
@@ -171,7 +181,10 @@ export function ImportModal({
               onDrop={(e) => {
                 e.preventDefault();
                 setIsDragging(false);
-                void handleFiles(e.dataTransfer.files);
+                void extractDroppedFiles(e.dataTransfer).then(
+                  ({ supported, skippedCount, sawFolder }) =>
+                    handleFileList(supported, skippedCount, sawFolder)
+                );
               }}
               onClick={() => fileInputRef.current?.click()}
               className={`flex cursor-pointer flex-col items-center justify-center rounded-[8px] border-2 border-dashed px-6 py-12 text-center transition ${

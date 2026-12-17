@@ -1,23 +1,34 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Archive,
   CheckCircle,
   Copy,
   Download,
   Eye,
+  Folder,
   Lock,
+  NavArrowLeft,
+  NavArrowRight,
+  Pause,
   Plus,
   Refresh,
+  Search,
   Trash,
   WarningTriangle,
   XmarkCircle,
 } from 'iconoir-react';
-import { downloadCompiledEpub } from '@/lib/epub/compiler';
+import {
+  downloadSingleBatchBlob,
+  extractDroppedFiles,
+  planBatchZipChunks,
+  supportsDirectoryPicker,
+  type BatchQueueItem,
+  type ZipChunkDescriptor,
+} from '@/lib/epub/batch';
 import {
   ACCEPTED_FILE_EXTENSIONS,
   SUPPORTED_FORMATS_LABEL,
 } from '@/lib/epub/parsers';
-import type { BatchQueueItem } from '@/lib/epub/batch';
 import { THEMES } from '@/lib/epub/themes';
 import type { ThemeId } from '@/lib/epub/types';
 
@@ -25,45 +36,126 @@ interface BatchQueueViewProps {
   items: BatchQueueItem[];
   activeThemeId: ThemeId;
   isConverting: boolean;
-  isZipping: boolean;
+  isStopping: boolean;
+  isZippingPart: number | null;
+  previewBusyId: string | null;
+  activeOutputFolderName: string | null;
+  currentFileName: string | null;
+  estimatedSecondsLeft: number | null;
   settingsChangedSinceConvert: boolean;
-  onAddFiles: (files: FileList | File[]) => void;
-  onConvertAll: (reconvertDone?: boolean) => void;
-  onDownloadZip: () => void;
+  onAddFiles: (files: FileList | File[], skippedCount?: number) => void;
+  onConvertToFolder: (reconvertDone?: boolean) => void;
+  onConvertInMemory: (reconvertDone?: boolean) => void;
+  onStopConverting: () => void;
+  onDownloadZipChunk: (chunk: ZipChunkDescriptor) => void;
   onPreviewItem: (item: BatchQueueItem) => void;
   onRemoveItem: (id: string) => void;
   onClearAll: () => void;
 }
 
+type QueueFilter = 'all' | 'done' | 'queued' | 'issues';
+
+const PAGE_SIZE = 50;
+
 function formatKb(bytes: number): string {
+  if (bytes >= 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
   return `${Math.max(1, Math.round(bytes / 1024)).toLocaleString()} KB`;
+}
+
+function formatDuration(seconds: number): string {
+  if (seconds < 60) return `${Math.max(1, Math.round(seconds))}s`;
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.round(seconds % 60);
+  return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
 }
 
 export function BatchQueueView({
   items,
   activeThemeId,
   isConverting,
-  isZipping,
+  isStopping,
+  isZippingPart,
+  previewBusyId,
+  activeOutputFolderName,
+  currentFileName,
+  estimatedSecondsLeft,
   settingsChangedSinceConvert,
   onAddFiles,
-  onConvertAll,
-  onDownloadZip,
+  onConvertToFolder,
+  onConvertInMemory,
+  onStopConverting,
+  onDownloadZipChunk,
   onPreviewItem,
   onRemoveItem,
   onClearAll,
 }: BatchQueueViewProps) {
   const [dragging, setDragging] = useState(false);
   const [copiedErrors, setCopiedErrors] = useState(false);
-  const addInputRef = useRef<HTMLInputElement>(null);
+  const [filter, setFilter] = useState<QueueFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(0);
 
+  const addFilesInputRef = useRef<HTMLInputElement>(null);
+  const addFolderInputRef = useRef<HTMLInputElement>(null);
+
+  const canPickFolder = supportsDirectoryPicker();
   const activeTheme = THEMES[activeThemeId];
-  const totalCount = items.length;
-  const doneCount = items.filter((i) => i.status === 'done').length;
-  const drmCount = items.filter((i) => i.status === 'drm').length;
-  const errorCount = items.filter((i) => i.status === 'error').length;
-  const queuedCount = items.filter((i) => i.status === 'queued').length;
-  const completedOrFailed = doneCount + drmCount + errorCount;
-  const progressPercent = totalCount > 0 ? Math.round((completedOrFailed / totalCount) * 100) : 0;
+
+  const counts = useMemo(() => {
+    let done = 0;
+    let savedToDisk = 0;
+    let drm = 0;
+    let error = 0;
+    let queued = 0;
+    for (const item of items) {
+      if (item.status === 'done') {
+        done += 1;
+        if (item.savedToDisk) savedToDisk += 1;
+      } else if (item.status === 'drm') drm += 1;
+      else if (item.status === 'error') error += 1;
+      else if (item.status === 'queued') queued += 1;
+    }
+    return {
+      total: items.length,
+      done,
+      savedToDisk,
+      drm,
+      error,
+      issues: drm + error,
+      queued,
+      completedOrFailed: done + drm + error,
+    };
+  }, [items]);
+
+  const zipChunks = useMemo(() => planBatchZipChunks(items), [items]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      if (filter === 'done' && item.status !== 'done') return false;
+      if (filter === 'queued' && item.status !== 'queued' && item.status !== 'converting') {
+        return false;
+      }
+      if (filter === 'issues' && item.status !== 'error' && item.status !== 'drm') return false;
+      if (q) {
+        const hay = `${item.filename} ${item.bookTitle ?? ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [items, filter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages - 1);
+  const pageStart = safePage * PAGE_SIZE;
+  const visibleItems = filteredItems.slice(pageStart, pageStart + PAGE_SIZE);
+
+  const progressPercent =
+    counts.total > 0 ? Math.round((counts.completedOrFailed / counts.total) * 100) : 0;
+
+  const isLargeBatch = counts.total >= 100;
 
   const handleCopyErrorSummary = () => {
     const failed = items.filter((i) => i.status === 'error' || i.status === 'drm');
@@ -81,50 +173,73 @@ export function BatchQueueView({
     <div className="space-y-6">
       {/* Batch Summary & Actions Bar */}
       <div className="soft-float rounded-[10px] border border-[#e5ddd2] bg-white p-6">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
           <div>
             <h2 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#1f1814]">
               Batch EPUB conversion
             </h2>
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] tabular-nums text-[#5a4d43]">
-              <span>{totalCount} files in queue</span>
+              <span>
+                {counts.total.toLocaleString()} {counts.total === 1 ? 'book' : 'books'} in queue
+              </span>
               <span>Theme: {activeTheme.name}</span>
-              {errorCount + drmCount > 0 && !isConverting && (
-              <button
-                type="button"
-                onClick={handleCopyErrorSummary}
-                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-3.5 py-2 text-[14px] font-medium text-[#5a4d43] transition hover:border-[#5a4d43] hover:text-[#1f1814]"
-              >
-                <Copy width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
-                {copiedErrors ? 'Copied error log' : 'Copy error log'}
-              </button>
-            )}
-
-            {doneCount > 0 && (
-                <span className="font-medium text-[#1b4d3e]">{doneCount} converted</span>
+              {counts.done > 0 && (
+                <span className="font-medium text-[#1b4d3e]">
+                  {counts.done.toLocaleString()} converted
+                </span>
               )}
-              {drmCount > 0 && (
-                <span className="font-medium text-[#7d5618]">{drmCount} DRM-protected</span>
+              {counts.drm > 0 && (
+                <span className="font-medium text-[#7d5618]">
+                  {counts.drm.toLocaleString()} DRM-protected
+                </span>
               )}
-              {errorCount > 0 && (
-                <span className="font-medium text-[#8c3427]">{errorCount} failed</span>
+              {counts.error > 0 && (
+                <span className="font-medium text-[#8c3427]">
+                  {counts.error.toLocaleString()} failed
+                </span>
               )}
             </div>
+
+            {activeOutputFolderName && (
+              <p className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-[#1b4d3e]">
+                <Folder width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                Streaming EPUBs directly to folder: <strong>{activeOutputFolderName}</strong>
+              </p>
+            )}
+
+            {isLargeBatch && canPickFolder && !activeOutputFolderName && !isConverting && (
+              <p className="mt-2 text-[13px] text-[#5a4d43]">
+                Large library detected: choose <strong>Convert to folder</strong> to write each
+                EPUB directly to disk and keep browser memory low.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => addInputRef.current?.click()}
-              disabled={isConverting}
-              className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-3.5 py-2 text-[14px] font-medium text-[#1f1814] transition hover:border-[#5a4d43] disabled:opacity-45"
-            >
-              <Plus width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
-              Add files
-            </button>
+            {!isConverting && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => addFilesInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-3.5 py-2 text-[14px] font-medium text-[#1f1814] transition hover:border-[#5a4d43]"
+                >
+                  <Plus width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                  Add files
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => addFolderInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-3.5 py-2 text-[14px] font-medium text-[#1f1814] transition hover:border-[#5a4d43]"
+                >
+                  <Folder width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                  Add folder
+                </button>
+              </>
+            )}
 
             <input
-              ref={addInputRef}
+              ref={addFilesInputRef}
               type="file"
               multiple
               accept={ACCEPTED_FILE_EXTENSIONS}
@@ -137,33 +252,83 @@ export function BatchQueueView({
               }}
             />
 
-            {settingsChangedSinceConvert && doneCount > 0 ? (
+            <input
+              ref={addFolderInputRef}
+              type="file"
+              multiple
+              webkitdirectory=""
+              className="hidden"
+              onChange={(e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                  onAddFiles(e.target.files);
+                  e.target.value = '';
+                }
+              }}
+            />
+
+            {isConverting ? (
               <button
                 type="button"
-                disabled={isConverting}
-                onClick={() => onConvertAll(true)}
-                className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#1f1814] px-4 py-2 text-[14px] font-medium text-[#fdfbf7] transition hover:bg-[#322821] disabled:opacity-45"
+                disabled={isStopping}
+                onClick={onStopConverting}
+                className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#8c3427] px-4 py-2 text-[14px] font-medium text-[#fdfbf7] transition hover:bg-[#70281d] disabled:opacity-50"
               >
-                <Refresh width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
-                {isConverting ? 'Re-converting...' : 'Re-convert with new theme'}
+                <Pause width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                {isStopping ? 'Stopping after current book...' : 'Stop batch'}
               </button>
             ) : (
-              <button
-                type="button"
-                disabled={isConverting || (queuedCount === 0 && doneCount === totalCount)}
-                onClick={() => onConvertAll(false)}
-                className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#1b4d3e] px-4 py-2 text-[14px] font-medium text-[#fdfbf7] transition hover:bg-[#133a2e] disabled:opacity-45"
-              >
-                <Refresh width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
-                {isConverting
-                  ? 'Converting...'
-                  : queuedCount > 0
-                    ? `Convert ${queuedCount} ${queuedCount === 1 ? 'book' : 'books'}`
-                    : 'All converted'}
-              </button>
+              <>
+                {canPickFolder && (
+                  <button
+                    type="button"
+                    disabled={
+                      !settingsChangedSinceConvert &&
+                      counts.queued === 0 &&
+                      counts.done === counts.total
+                    }
+                    onClick={() =>
+                      onConvertToFolder(settingsChangedSinceConvert && counts.done > 0)
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#1b4d3e] px-4 py-2 text-[14px] font-medium text-[#fdfbf7] transition hover:bg-[#133a2e] disabled:opacity-45"
+                  >
+                    <Folder width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                    {settingsChangedSinceConvert && counts.done > 0
+                      ? 'Re-convert to folder'
+                      : counts.queued > 0 && counts.done > 0
+                        ? `Resume to folder (${counts.queued.toLocaleString()} left)`
+                        : 'Convert to folder'}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  disabled={
+                    !settingsChangedSinceConvert &&
+                    counts.queued === 0 &&
+                    counts.done === counts.total
+                  }
+                  onClick={() =>
+                    onConvertInMemory(settingsChangedSinceConvert && counts.done > 0)
+                  }
+                  className={`inline-flex items-center gap-1.5 rounded-[6px] px-4 py-2 text-[14px] font-medium transition disabled:opacity-45 ${
+                    canPickFolder
+                      ? 'bg-[#f3eee7] text-[#1f1814] hover:bg-[#e8e0d4]'
+                      : 'bg-[#1b4d3e] text-[#fdfbf7] hover:bg-[#133a2e]'
+                  }`}
+                >
+                  <Refresh width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                  {settingsChangedSinceConvert && counts.done > 0
+                    ? 'Re-convert for ZIP'
+                    : counts.queued > 0 && counts.done > 0
+                      ? `Resume (${counts.queued.toLocaleString()} left)`
+                      : canPickFolder
+                        ? 'Convert for ZIP'
+                        : `Convert ${counts.queued.toLocaleString()} ${counts.queued === 1 ? 'book' : 'books'}`}
+                </button>
+              </>
             )}
 
-            {errorCount + drmCount > 0 && !isConverting && (
+            {counts.issues > 0 && !isConverting && (
               <button
                 type="button"
                 onClick={handleCopyErrorSummary}
@@ -173,43 +338,70 @@ export function BatchQueueView({
                 {copiedErrors ? 'Copied error log' : 'Copy error log'}
               </button>
             )}
-
-            {doneCount > 0 && (
-              <button
-                type="button"
-                disabled={isConverting || isZipping}
-                onClick={onDownloadZip}
-                className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#1b4d3e] px-4 py-2 text-[14px] font-medium text-[#fdfbf7] transition hover:bg-[#133a2e] disabled:opacity-45"
-              >
-                <Archive width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
-                {isZipping ? 'Zipping...' : `Download all (${doneCount} EPUBs)`}
-              </button>
-            )}
           </div>
         </div>
 
-        {/* Progress Bar */}
-        {(isConverting || completedOrFailed > 0) && (
+        {/* Live Progress Bar + Current Book + ETA */}
+        {(isConverting || counts.completedOrFailed > 0) && (
           <div className="mt-5">
-            <div className="mb-1.5 flex items-center justify-between text-[13px] tabular-nums text-[#5a4d43]">
-              <span>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[13px] tabular-nums text-[#5a4d43]">
+              <span className="truncate">
                 {isConverting
-                  ? 'Sanitizing and compiling books locally in browser memory...'
-                  : 'Batch run finished'}
+                  ? currentFileName
+                    ? `Converting: ${currentFileName}`
+                    : 'Converting books locally...'
+                  : counts.queued > 0
+                    ? `Paused (${counts.queued.toLocaleString()} remaining)`
+                    : counts.savedToDisk > 0
+                      ? `Saved ${counts.savedToDisk.toLocaleString()} EPUBs directly to ${activeOutputFolderName || 'selected folder'}`
+                      : 'Batch run finished'}
               </span>
-              <span>{progressPercent}%</span>
+              <span className="shrink-0">
+                {counts.completedOrFailed.toLocaleString()} / {counts.total.toLocaleString()} (
+                {progressPercent}%)
+                {isConverting && estimatedSecondsLeft !== null && estimatedSecondsLeft > 1
+                  ? ` — about ${formatDuration(estimatedSecondsLeft)} left`
+                  : ''}
+              </span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-[#f3eee7]">
               <div
-                className="h-full rounded-full bg-[#1b4d3e] transition-all duration-300"
+                className="h-full rounded-full bg-[#1b4d3e] transition-all duration-200"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
           </div>
         )}
+
+        {/* Fast STORE ZIP Downloads (single ZIP or safe 100-book parts for in-memory conversions) */}
+        {zipChunks.length > 0 && !isConverting && (
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#e5ddd2] pt-4">
+            <span className="mr-1 text-[13px] font-medium text-[#5a4d43]">
+              {zipChunks.length === 1
+                ? 'Download converted EPUBs:'
+                : `Download ZIP archive in ${zipChunks.length} safe parts:`}
+            </span>
+            {zipChunks.map((chunk) => (
+              <button
+                key={chunk.partNumber}
+                type="button"
+                disabled={isZippingPart !== null}
+                onClick={() => onDownloadZipChunk(chunk)}
+                className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#1b4d3e] px-3.5 py-2 text-[14px] font-medium text-[#fdfbf7] transition hover:bg-[#133a2e] disabled:opacity-45"
+              >
+                <Archive width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                {isZippingPart === chunk.partNumber
+                  ? 'Creating ZIP...'
+                  : chunk.totalParts === 1
+                    ? `Download ZIP (${chunk.items.length} EPUBs, ${formatKb(chunk.totalBytes)})`
+                    : `Part ${chunk.partNumber} (${chunk.startIndex}–${chunk.endIndex}, ${formatKb(chunk.totalBytes)})`}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Drop More Area + File Queue */}
+      {/* Filter, Search & Paginated Queue */}
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -219,126 +411,230 @@ export function BatchQueueView({
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
-          if (e.dataTransfer.files.length > 0) {
-            onAddFiles(e.dataTransfer.files);
-          }
+          void extractDroppedFiles(e.dataTransfer).then(({ supported, skippedCount }) => {
+            if (supported.length > 0) {
+              onAddFiles(supported, skippedCount);
+            }
+          });
         }}
         className={`rounded-[10px] border transition ${
           dragging ? 'border-[#1b4d3e] bg-[#1b4d3e]/[0.04]' : 'border-[#e5ddd2] bg-white'
         }`}
       >
-        <div className="flex items-center justify-between border-b border-[#e5ddd2] px-5 py-3 text-[13px] text-[#5a4d43]">
-          <span>Drop additional files anywhere on this list ({SUPPORTED_FORMATS_LABEL})</span>
-          <button
-            type="button"
-            disabled={isConverting}
-            onClick={onClearAll}
-            className="text-[#5a4d43] underline underline-offset-4 hover:text-[#8c3427] disabled:opacity-40"
-          >
-            Clear queue
-          </button>
+        {/* Filter Tabs + Search + Clear */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5ddd2] px-5 py-3">
+          <div className="flex flex-wrap items-center gap-1.5 text-[13px] tabular-nums">
+            {(
+              [
+                { id: 'all', label: `All (${counts.total.toLocaleString()})` },
+                { id: 'done', label: `Converted (${counts.done.toLocaleString()})` },
+                { id: 'queued', label: `Waiting (${counts.queued.toLocaleString()})` },
+                { id: 'issues', label: `Issues (${counts.issues.toLocaleString()})` },
+              ] as Array<{ id: QueueFilter; label: string }>
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setFilter(tab.id);
+                  setPage(0);
+                }}
+                className={`rounded-[6px] px-2.5 py-1 font-medium transition ${
+                  filter === tab.id
+                    ? 'bg-[#1f1814] text-[#fdfbf7]'
+                    : 'text-[#5a4d43] hover:bg-[#f3eee7] hover:text-[#1f1814]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-3">
+            {counts.total > 12 && (
+              <div className="relative">
+                <Search
+                  width={16}
+                  height={16}
+                  strokeWidth={1.5}
+                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#5a4d43]"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setPage(0);
+                  }}
+                  placeholder="Filter books..."
+                  aria-label="Filter queued books"
+                  className="w-44 rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] py-1 pl-8 pr-2.5 text-[13px] text-[#1f1814] outline-none focus:border-[#1b4d3e] sm:w-56"
+                />
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={isConverting}
+              onClick={onClearAll}
+              className="text-[13px] text-[#5a4d43] underline underline-offset-4 hover:text-[#8c3427] disabled:opacity-40"
+            >
+              Clear queue
+            </button>
+          </div>
         </div>
 
-        <ul className="divide-y divide-[#e5ddd2]">
-          {items.map((item) => {
-            const isDone = item.status === 'done';
-            const isDrm = item.status === 'drm';
-            const isError = item.status === 'error';
-            const isRunning = item.status === 'converting';
+        {/* Quiet Drop Hint */}
+        <div className="border-b border-[#e5ddd2]/60 bg-[#fcfaf9] px-5 py-2 text-[12px] text-[#5a4d43]">
+          Drop additional files or whole folders anywhere on this list ({SUPPORTED_FORMATS_LABEL})
+        </div>
 
-            const rowTint = isError
-              ? 'bg-[#8c3427]/[0.05]'
-              : isDrm
-                ? 'bg-[#a87b32]/[0.08]'
-                : '';
+        {visibleItems.length === 0 ? (
+          <div className="px-5 py-10 text-center text-[14px] text-[#5a4d43]">
+            No books match this filter.
+          </div>
+        ) : (
+          <ul className="divide-y divide-[#e5ddd2]">
+            {visibleItems.map((item) => {
+              const isDone = item.status === 'done';
+              const isDrm = item.status === 'drm';
+              const isError = item.status === 'error';
+              const isRunning = item.status === 'converting';
 
-            return (
-              <li
-                key={item.id}
-                className={`flex flex-col justify-between gap-3 px-5 py-3.5 sm:flex-row sm:items-center ${rowTint}`}
-              >
-                <div className="flex min-w-0 items-start gap-3">
-                  <span className="mt-0.5 shrink-0" aria-hidden="true">
-                    {isDone ? (
-                      <CheckCircle width={16} height={16} strokeWidth={1.5} className="text-[#1b4d3e]" />
-                    ) : isDrm ? (
-                      <Lock width={16} height={16} strokeWidth={1.5} className="text-[#7d5618]" />
-                    ) : isError ? (
-                      <XmarkCircle width={16} height={16} strokeWidth={1.5} className="text-[#8c3427]" />
-                    ) : isRunning ? (
-                      <Refresh width={16} height={16} strokeWidth={1.5} className="animate-spin text-[#1b4d3e]" />
-                    ) : (
-                      <WarningTriangle width={16} height={16} strokeWidth={1.5} className="text-[#5a4d43]/40" />
-                    )}
-                  </span>
+              const rowTint = isError
+                ? 'bg-[#8c3427]/[0.05]'
+                : isDrm
+                  ? 'bg-[#a87b32]/[0.08]'
+                  : '';
 
-                  <div className="min-w-0">
-                    <div className="truncate text-[14px] font-semibold text-[#1f1814]">
-                      {item.project?.metadata.title || item.filename}
-                    </div>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] tabular-nums text-[#5a4d43]">
-                      <span>.{item.extension || 'file'}</span>
-                      <span>{formatKb(item.sourceBytes)}</span>
-                      {item.compiled && (
-                        <>
-                          <span>{item.compiled.chapterCount} chapters</span>
-                          <span className="text-[#1b4d3e]">
-                            EPUB {formatKb(item.compiled.sizeBytes)}
-                          </span>
-                        </>
+              return (
+                <li
+                  key={item.id}
+                  className={`flex flex-col justify-between gap-3 px-5 py-3 sm:flex-row sm:items-center ${rowTint}`}
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="mt-0.5 shrink-0" aria-hidden="true">
+                      {isDone ? (
+                        <CheckCircle width={16} height={16} strokeWidth={1.5} className="text-[#1b4d3e]" />
+                      ) : isDrm ? (
+                        <Lock width={16} height={16} strokeWidth={1.5} className="text-[#7d5618]" />
+                      ) : isError ? (
+                        <XmarkCircle width={16} height={16} strokeWidth={1.5} className="text-[#8c3427]" />
+                      ) : isRunning ? (
+                        <Refresh width={16} height={16} strokeWidth={1.5} className="animate-spin text-[#1b4d3e]" />
+                      ) : (
+                        <WarningTriangle width={16} height={16} strokeWidth={1.5} className="text-[#5a4d43]/35" />
                       )}
-                      {isRunning && <span className="text-[#1b4d3e]">Converting...</span>}
-                      {item.status === 'queued' && <span>Waiting to convert</span>}
+                    </span>
+
+                    <div className="min-w-0">
+                      <div className="truncate text-[14px] font-semibold text-[#1f1814]">
+                        {item.bookTitle || item.filename}
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] tabular-nums text-[#5a4d43]">
+                        <span>.{item.extension || 'file'}</span>
+                        <span>{formatKb(item.sourceBytes)}</span>
+                        {isDone && item.chapterCount !== undefined && (
+                          <span>
+                            {item.chapterCount}{' '}
+                            {item.chapterCount === 1 ? 'chapter' : 'chapters'}
+                          </span>
+                        )}
+                        {isDone && item.outputBytes !== undefined && (
+                          <span className="text-[#1b4d3e]">
+                            {item.savedToDisk ? 'Saved to folder' : 'EPUB'}{' '}
+                            {formatKb(item.outputBytes)}
+                          </span>
+                        )}
+                        {isRunning && <span className="text-[#1b4d3e]">Converting...</span>}
+                        {item.status === 'queued' && <span>Waiting</span>}
+                      </div>
+                      {item.errorMessage && (
+                        <p
+                          className={`mt-1 text-[13px] ${
+                            isDrm ? 'text-[#7d5618]' : 'text-[#8c3427]'
+                          }`}
+                        >
+                          {item.errorMessage}
+                        </p>
+                      )}
                     </div>
-                    {item.errorMessage && (
-                      <p
-                        className={`mt-1 text-[13px] ${
-                          isDrm ? 'text-[#7d5618]' : 'text-[#8c3427]'
-                        }`}
-                      >
-                        {item.errorMessage}
-                      </p>
-                    )}
                   </div>
-                </div>
 
-                <div className="flex shrink-0 items-center gap-2">
-                  {isDone && item.project && (
+                  <div className="flex shrink-0 items-center gap-2">
+                    {!isDrm && !isRunning && (
+                      <button
+                        type="button"
+                        disabled={previewBusyId !== null}
+                        onClick={() => onPreviewItem(item)}
+                        className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-3 py-1.5 text-[14px] font-medium text-[#1f1814] transition hover:border-[#5a4d43] disabled:opacity-45"
+                      >
+                        <Eye width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                        {previewBusyId === item.id ? 'Opening...' : 'Preview'}
+                      </button>
+                    )}
+
+                    {isDone && item.blob && (
+                      <button
+                        type="button"
+                        onClick={() => downloadSingleBatchBlob(item)}
+                        className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#f3eee7] px-3 py-1.5 text-[14px] font-medium text-[#1f1814] transition hover:bg-[#e8e0d4]"
+                      >
+                        <Download width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                        Download
+                      </button>
+                    )}
+
                     <button
                       type="button"
-                      onClick={() => onPreviewItem(item)}
-                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-3 py-1.5 text-[14px] font-medium text-[#1f1814] transition hover:border-[#5a4d43]"
+                      disabled={isConverting}
+                      onClick={() => onRemoveItem(item.id)}
+                      aria-label={`Remove ${item.filename} from batch queue`}
+                      className="rounded-[6px] p-1.5 text-[#5a4d43] transition hover:bg-[#f3eee7] hover:text-[#8c3427] disabled:opacity-35"
                     >
-                      <Eye width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
-                      Preview
+                      <Trash width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
                     </button>
-                  )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
-                  {isDone && item.compiled && (
-                    <button
-                      type="button"
-                      onClick={() => downloadCompiledEpub(item.compiled!)}
-                      className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#f3eee7] px-3 py-1.5 text-[14px] font-medium text-[#1f1814] transition hover:bg-[#e8e0d4]"
-                    >
-                      <Download width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
-                      Download
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    disabled={isConverting}
-                    onClick={() => onRemoveItem(item.id)}
-                    aria-label={`Remove ${item.filename} from batch queue`}
-                    className="rounded-[6px] p-1.5 text-[#5a4d43] transition hover:bg-[#f3eee7] hover:text-[#8c3427] disabled:opacity-35"
-                  >
-                    <Trash width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        {/* Pagination Footer (keeps 900+ book queues 60fps smooth) */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between border-t border-[#e5ddd2] px-5 py-3 text-[13px] tabular-nums text-[#5a4d43]">
+            <span>
+              Showing {(pageStart + 1).toLocaleString()}–
+              {Math.min(pageStart + PAGE_SIZE, filteredItems.length).toLocaleString()} of{' '}
+              {filteredItems.length.toLocaleString()}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safePage === 0}
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                className="inline-flex items-center gap-1 rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-3 py-1.5 text-[14px] font-medium text-[#1f1814] transition hover:border-[#5a4d43] disabled:opacity-35"
+              >
+                <NavArrowLeft width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+                Previous
+              </button>
+              <span className="px-1">
+                Page {safePage + 1} of {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages - 1}
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                className="inline-flex items-center gap-1 rounded-[6px] border border-[#e5ddd2] bg-[#fcfaf9] px-3 py-1.5 text-[14px] font-medium text-[#1f1814] transition hover:border-[#5a4d43] disabled:opacity-35"
+              >
+                Next
+                <NavArrowRight width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

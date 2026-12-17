@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
-import { convertBatchItem, createBatchQueueItem } from '@/lib/epub/batch';
+import {
+  convertBatchItem,
+  createBatchQueueItem,
+  filterSupportedBookFiles,
+  planBatchZipChunks,
+  type BatchQueueItem,
+  type DirectoryHandleLike,
+} from '@/lib/epub/batch';
 import { compileEpub } from '@/lib/epub/compiler';
 import {
   DrmProtectedError,
@@ -225,7 +232,8 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
     );
 
     expect(doneItem.status).toBe('done');
-    expect(doneItem.compiled?.filename).toBe('essay.epub');
+    expect(doneItem.outputFilename).toBe('essay.epub');
+    expect(doneItem.blob).toBeDefined();
     expect(drmItem.status).toBe('drm');
     expect(drmItem.errorMessage).toContain('DRM-protected');
   });
@@ -431,5 +439,79 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
     expect(chapters.map((c) => c.title)).toEqual(["Author's Note", 'Chapter 1', 'Chapter 2']);
     expect(chapters[0].xhtmlBody).not.toContain('[:::');
     expect(chapters[0].xhtmlBody).toContain("St Cedd's College");
+  });
+
+  it('filters Calibre library folders to supported ebook files and skips cover/metadata junk', () => {
+    const files = [
+      new File(['a'], 'Dirk Gently.mobi'),
+      new File(['b'], 'Dune.azw3'),
+      new File(['c'], 'cover.jpg'),
+      new File(['d'], 'metadata.opf'),
+      new File(['e'], '.DS_Store'),
+      new File(['f'], '._ghost.mobi'),
+    ];
+    const { supported, skippedCount } = filterSupportedBookFiles(files);
+    expect(supported.map((f) => f.name)).toEqual(['Dirk Gently.mobi', 'Dune.azw3']);
+    expect(skippedCount).toBe(4);
+  });
+
+  it('streams converted EPUBs directly to an output folder, deduplicates names, and drops RAM blobs', async () => {
+    const written = new Map<string, Blob>();
+    const mockDir: DirectoryHandleLike = {
+      name: 'Converted EPUBs',
+      async getFileHandle(name) {
+        return {
+          async createWritable() {
+            return {
+              async write(data) {
+                written.set(name, data);
+              },
+              async close() {},
+            };
+          },
+        };
+      },
+    };
+
+    const usedNames = new Set<string>();
+    const f1 = new File(['# One\n\nFirst copy prose.'], 'essay.md', { type: 'text/markdown' });
+    const f2 = new File(['# One\n\nSecond copy prose.'], 'essay.md', { type: 'text/markdown' });
+
+    const r1 = await convertBatchItem(createBatchQueueItem(f1), 'classic-serif', DEFAULT_TYPOGRAPHY, {
+      outputDir: mockDir,
+      usedNames,
+    });
+    const r2 = await convertBatchItem(createBatchQueueItem(f2), 'classic-serif', DEFAULT_TYPOGRAPHY, {
+      outputDir: mockDir,
+      usedNames,
+    });
+
+    expect(r1.status).toBe('done');
+    expect(r1.savedToDisk).toBe(true);
+    expect(r1.blob).toBeUndefined();
+    expect(r1.outputFilename).toBe('essay.epub');
+    expect(r2.outputFilename).toBe('essay-2.epub');
+    expect(Array.from(written.keys())).toEqual(['essay.epub', 'essay-2.epub']);
+  });
+
+  it('plans safe chunked ZIP archives for large 200+ book queues', () => {
+    const dummyBlob = new Blob(['x'.repeat(1024)], { type: 'application/epub+zip' });
+    const fakeItems: BatchQueueItem[] = Array.from({ length: 245 }, (_, i) => ({
+      id: `b_${i}`,
+      file: new File(['x'], `book-${i + 1}.mobi`),
+      filename: `book-${i + 1}.mobi`,
+      extension: 'mobi',
+      sourceBytes: 1024,
+      status: 'done',
+      outputFilename: `book-${i + 1}.epub`,
+      outputBytes: 1024,
+      blob: dummyBlob,
+    }));
+
+    const chunks = planBatchZipChunks(fakeItems, 100);
+    expect(chunks.length).toBe(3);
+    expect(chunks[0]).toMatchObject({ partNumber: 1, totalParts: 3, startIndex: 1, endIndex: 100 });
+    expect(chunks[1]).toMatchObject({ partNumber: 2, totalParts: 3, startIndex: 101, endIndex: 200 });
+    expect(chunks[2]).toMatchObject({ partNumber: 3, totalParts: 3, startIndex: 201, endIndex: 245 });
   });
 });

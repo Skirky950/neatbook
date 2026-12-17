@@ -1,9 +1,31 @@
-import { compileEpub, type CompiledEpub } from './compiler';
+import { compileEpub } from './compiler';
 import { DrmProtectedError, parseUploadedFile } from './parsers';
 import type { BookProject, ThemeId, TypographySettings } from './types';
 
 export type BatchItemStatus = 'queued' | 'converting' | 'done' | 'drm' | 'error';
 
+export const SUPPORTED_EXTENSION_SET = new Set([
+  'epub',
+  'mobi',
+  'azw3',
+  'azw',
+  'kf8',
+  'prc',
+  'fb2',
+  'docx',
+  'md',
+  'markdown',
+  'html',
+  'htm',
+  'xhtml',
+  'txt',
+  'text',
+]);
+
+/**
+ * Low-memory queue entry: never retains full parsed chapter HTML strings or base64 covers
+ * in React state so 1,000+ books stay under a few megabytes of JS heap.
+ */
 export interface BatchQueueItem {
   id: string;
   file: File;
@@ -11,15 +33,142 @@ export interface BatchQueueItem {
   extension: string;
   sourceBytes: number;
   status: BatchItemStatus;
-  project?: BookProject;
-  compiled?: CompiledEpub;
+  bookTitle?: string;
+  chapterCount?: number;
+  outputFilename?: string;
+  outputBytes?: number;
+  /** Stored only for in-memory ZIP mode; omitted when streaming directly to disk folder */
+  blob?: Blob;
+  savedToDisk?: boolean;
   errorMessage?: string;
+}
+
+export interface DirectoryHandleLike {
+  name: string;
+  getFileHandle(
+    name: string,
+    options?: { create?: boolean }
+  ): Promise<{
+    createWritable(): Promise<{
+      write(data: Blob): Promise<void>;
+      close(): Promise<void>;
+    }>;
+  }>;
+}
+
+export function supportsDirectoryPicker(): boolean {
+  return typeof window !== 'undefined' && typeof (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function';
+}
+
+export async function pickOutputDirectory(): Promise<DirectoryHandleLike | null> {
+  if (!supportsDirectoryPicker()) return null;
+  try {
+    const picker = (
+      window as unknown as {
+        showDirectoryPicker: (opts?: { mode?: 'read' | 'readwrite'; id?: string }) => Promise<DirectoryHandleLike>;
+      }
+    ).showDirectoryPicker;
+    return await picker({ mode: 'readwrite', id: 'neatbook-batch-output' });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      return null;
+    }
+    throw err;
+  }
+}
+
+export function isSupportedBookFile(file: File): boolean {
+  if (!file.name || file.name.startsWith('.') || file.name.startsWith('._')) return false;
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  return SUPPORTED_EXTENSION_SET.has(ext);
+}
+
+export function filterSupportedBookFiles(files: FileList | File[]): {
+  supported: File[];
+  skippedCount: number;
+} {
+  const all = Array.from(files);
+  const supported = all.filter(isSupportedBookFile);
+  return {
+    supported,
+    skippedCount: all.length - supported.length,
+  };
+}
+
+interface WebkitEntryLike {
+  isFile: boolean;
+  isDirectory: boolean;
+  name: string;
+  file?: (success: (file: File) => void, error?: (err: unknown) => void) => void;
+  createReader?: () => {
+    readEntries: (success: (entries: WebkitEntryLike[]) => void, error?: (err: unknown) => void) => void;
+  };
+}
+
+async function readEntryRecursively(entry: WebkitEntryLike, out: File[]): Promise<void> {
+  if (entry.name.startsWith('.')) return;
+
+  if (entry.isFile && entry.file) {
+    const file = await new Promise<File | null>((resolve) => {
+      entry.file!(
+        (f) => resolve(f),
+        () => resolve(null)
+      );
+    });
+    if (file) out.push(file);
+    return;
+  }
+
+  if (entry.isDirectory && entry.createReader) {
+    const reader = entry.createReader();
+    // readEntries returns at most ~100 entries per call in Chromium; loop until empty!
+    while (true) {
+      const batch = await new Promise<WebkitEntryLike[]>((resolve) => {
+        reader.readEntries(
+          (entries) => resolve(entries),
+          () => resolve([])
+        );
+      });
+      if (batch.length === 0) break;
+      for (const child of batch) {
+        await readEntryRecursively(child, out);
+      }
+    }
+  }
+}
+
+/**
+ * Extracts all dropped files—including recursively walking dropped folders (such as a Calibre library).
+ */
+export async function extractDroppedFiles(dataTransfer: DataTransfer): Promise<{
+  supported: File[];
+  skippedCount: number;
+  sawFolder: boolean;
+}> {
+  const items = dataTransfer.items ? Array.from(dataTransfer.items) : [];
+  const entries = items
+    .map((item) => (item as unknown as { webkitGetAsEntry?: () => WebkitEntryLike | null }).webkitGetAsEntry?.() ?? null)
+    .filter((e): e is WebkitEntryLike => e !== null);
+
+  const sawFolder = entries.some((e) => e.isDirectory);
+
+  if (entries.length > 0 && sawFolder) {
+    const collected: File[] = [];
+    for (const entry of entries) {
+      await readEntryRecursively(entry, collected);
+    }
+    const { supported, skippedCount } = filterSupportedBookFiles(collected);
+    return { supported, skippedCount, sawFolder: true };
+  }
+
+  const { supported, skippedCount } = filterSupportedBookFiles(dataTransfer.files);
+  return { supported, skippedCount, sawFolder: false };
 }
 
 export function createBatchQueueItem(file: File): BatchQueueItem {
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
   return {
-    id: `batch_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    id: `batch_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
     file,
     filename: file.name,
     extension: ext,
@@ -50,22 +199,85 @@ export async function parseFileIntoProject(
   };
 }
 
+export function deduplicateFilename(filename: string, usedNames: Set<string>): string {
+  const safeBase = filename.replace(/[<>:"/\\|?*\x00-\x1f]/g, '-').trim() || 'book.epub';
+  let candidate = safeBase;
+  let suffix = 2;
+  while (usedNames.has(candidate.toLowerCase())) {
+    candidate = safeBase.replace(/\.epub$/i, `-${suffix}.epub`);
+    suffix += 1;
+  }
+  usedNames.add(candidate.toLowerCase());
+  return candidate;
+}
+
+export async function writeBlobToDirectory(
+  dirHandle: DirectoryHandleLike,
+  filename: string,
+  blob: Blob,
+  usedNames: Set<string>
+): Promise<string> {
+  const finalName = deduplicateFilename(filename, usedNames);
+  const fileHandle = await dirHandle.getFileHandle(finalName, { create: true });
+  const writable = await fileHandle.createWritable();
+  try {
+    await writable.write(blob);
+  } finally {
+    await writable.close();
+  }
+  return finalName;
+}
+
+export interface ConvertBatchOptions {
+  outputDir?: DirectoryHandleLike | null;
+  usedNames?: Set<string>;
+}
+
+/**
+ * Converts a single queued file into an EPUB 3.
+ * When `outputDir` is provided, streams the EPUB directly to disk and drops the Blob immediately
+ * so memory stays flat across 1,000+ books.
+ */
 export async function convertBatchItem(
   item: BatchQueueItem,
   themeId: ThemeId,
-  typography: TypographySettings
+  typography: TypographySettings,
+  options: ConvertBatchOptions = {}
 ): Promise<BatchQueueItem> {
   try {
-    const project =
-      item.project
-        ? { ...item.project, themeId, typography: { ...typography } }
-        : await parseFileIntoProject(item.file, themeId, typography);
+    const project = await parseFileIntoProject(item.file, themeId, typography);
     const compiled = await compileEpub(project);
+
+    if (options.outputDir) {
+      const used = options.usedNames ?? new Set<string>();
+      const savedName = await writeBlobToDirectory(
+        options.outputDir,
+        compiled.filename,
+        compiled.blob,
+        used
+      );
+      return {
+        ...item,
+        status: 'done',
+        bookTitle: project.metadata.title,
+        chapterCount: compiled.chapterCount,
+        outputFilename: savedName,
+        outputBytes: compiled.sizeBytes,
+        blob: undefined,
+        savedToDisk: true,
+        errorMessage: undefined,
+      };
+    }
+
     return {
       ...item,
       status: 'done',
-      project,
-      compiled,
+      bookTitle: project.metadata.title,
+      chapterCount: compiled.chapterCount,
+      outputFilename: compiled.filename,
+      outputBytes: compiled.sizeBytes,
+      blob: compiled.blob,
+      savedToDisk: false,
       errorMessage: undefined,
     };
   } catch (err) {
@@ -73,59 +285,131 @@ export async function convertBatchItem(
       return {
         ...item,
         status: 'drm',
+        blob: undefined,
         errorMessage: err.message,
       };
     }
     return {
       ...item,
       status: 'error',
+      blob: undefined,
       errorMessage: err instanceof Error ? err.message : 'Conversion failed.',
     };
   }
 }
 
-export async function downloadBatchZip(items: BatchQueueItem[]): Promise<{
+export function downloadSingleBatchBlob(item: BatchQueueItem): void {
+  if (!item.blob || !item.outputFilename) return;
+  const url = URL.createObjectURL(item.blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = item.outputFilename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+export interface ZipChunkDescriptor {
+  partNumber: number;
+  totalParts: number;
+  startIndex: number;
+  endIndex: number;
+  items: BatchQueueItem[];
+  totalBytes: number;
+}
+
+const DEFAULT_MAX_FILES_PER_ZIP = 100;
+const DEFAULT_MAX_BYTES_PER_ZIP = 150 * 1024 * 1024; // 150 MB safe browser chunk
+
+/**
+ * Splits in-memory converted EPUBs into browser-safe ZIP chunks (max 100 books or 150 MB per part).
+ */
+export function planBatchZipChunks(
+  items: BatchQueueItem[],
+  maxFiles = DEFAULT_MAX_FILES_PER_ZIP,
+  maxBytes = DEFAULT_MAX_BYTES_PER_ZIP
+): ZipChunkDescriptor[] {
+  const ready = items.filter((item) => item.status === 'done' && item.blob);
+  if (ready.length === 0) return [];
+
+  const groups: BatchQueueItem[][] = [];
+  let current: BatchQueueItem[] = [];
+  let currentBytes = 0;
+
+  for (const item of ready) {
+    const size = item.outputBytes ?? item.blob!.size;
+    if (
+      current.length > 0 &&
+      (current.length >= maxFiles || currentBytes + size > maxBytes)
+    ) {
+      groups.push(current);
+      current = [];
+      currentBytes = 0;
+    }
+    current.push(item);
+    currentBytes += size;
+  }
+  if (current.length > 0) groups.push(current);
+
+  let offset = 0;
+  return groups.map((group, idx) => {
+    const startIndex = offset + 1;
+    const endIndex = offset + group.length;
+    offset = endIndex;
+    const totalBytes = group.reduce((acc, i) => acc + (i.outputBytes ?? i.blob?.size ?? 0), 0);
+    return {
+      partNumber: idx + 1,
+      totalParts: groups.length,
+      startIndex,
+      endIndex,
+      items: group,
+      totalBytes,
+    };
+  });
+}
+
+/**
+ * Compiles and downloads one ZIP chunk using fast uncompressed STORE mode
+ * (since `.epub` archives are already ZIP-compressed, STORE is ~10x faster and uses far less RAM).
+ */
+export async function downloadBatchZipChunk(chunk: ZipChunkDescriptor): Promise<{
   count: number;
   filename: string;
 }> {
-  const converted = items.filter((item) => item.status === 'done' && item.compiled);
-  if (converted.length === 0) {
-    throw new Error('No converted EPUB files to archive.');
+  if (chunk.items.length === 0) {
+    throw new Error('No converted EPUB files in this ZIP part.');
   }
 
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const usedNames = new Set<string>();
 
-  for (const item of converted) {
-    const baseName = item.compiled!.filename;
-    let finalName = baseName;
-    let suffix = 2;
-    while (usedNames.has(finalName.toLowerCase())) {
-      finalName = baseName.replace(/\.epub$/i, `-${suffix}.epub`);
-      suffix += 1;
-    }
-    usedNames.add(finalName.toLowerCase());
-    zip.file(finalName, item.compiled!.uint8Array);
+  for (const item of chunk.items) {
+    if (!item.blob) continue;
+    const finalName = deduplicateFilename(item.outputFilename || `${item.filename}.epub`, usedNames);
+    zip.file(finalName, item.blob, { compression: 'STORE' });
   }
 
-  const zipBytes = await zip.generateAsync({
-    type: 'uint8array',
-    compression: 'DEFLATE',
-    compressionOptions: { level: 6 },
+  const zipBlob = await zip.generateAsync({
+    type: 'blob',
+    compression: 'STORE',
   });
 
   const dateStamp = new Date().toISOString().slice(0, 10);
-  const filename = `neatbook-epubs-${dateStamp}.zip`;
-  const blob = new Blob([new Uint8Array(zipBytes)], { type: 'application/zip' });
-  const url = URL.createObjectURL(blob);
+  const filename =
+    chunk.totalParts > 1
+      ? `neatbook-epubs-${dateStamp}-part-${chunk.partNumber}-of-${chunk.totalParts}.zip`
+      : `neatbook-epubs-${dateStamp}.zip`;
+
+  const url = URL.createObjectURL(zipBlob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 
-  return { count: converted.length, filename };
+  return { count: chunk.items.length, filename };
 }
