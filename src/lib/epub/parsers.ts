@@ -378,7 +378,7 @@ export async function parseExistingEpub(
     (ref) => ref.getAttribute('idref') ?? ''
   );
 
-  const chapters: Chapter[] = [];
+  const chapters: TaggedChapter[] = [];
   let chapterCounter = 1;
 
   for (const idref of spineRefs) {
@@ -403,10 +403,15 @@ export async function parseExistingEpub(
     }
 
     const headingEl = htmlDoc.querySelector('h1, h2');
-    const chapterTitle =
-      headingEl?.textContent?.trim() ||
-      htmlDoc.querySelector('title')?.textContent?.trim() ||
-      `Chapter ${chapterCounter}`;
+    const docTitleText = htmlDoc.querySelector('title')?.textContent?.trim() || '';
+    const isGenericDocTitle =
+      !docTitleText ||
+      docTitleText.toLowerCase() === (metadata.title || '').toLowerCase() ||
+      /^unknown$/i.test(docTitleText);
+    const extractedTitle =
+      headingEl?.textContent?.trim() || (!isGenericDocTitle ? docTitleText : '');
+    const isSynthetic = !extractedTitle;
+    const chapterTitle = extractedTitle || `Chapter ${chapterCounter}`;
 
     if (headingEl && headingEl.tagName.toLowerCase() === 'h1') {
       headingEl.remove();
@@ -427,14 +432,15 @@ export async function parseExistingEpub(
       contentFormat: 'html',
       xhtmlBody,
       wordCount,
+      _syntheticTitle: isSynthetic,
     });
     chapterCounter += 1;
   }
 
   // If an imported EPUB stored the whole book in 1 long chapter, auto-detect chapter splits
-  let finalChapters = chapters;
-  if (chapters.length === 1 && chapters[0].wordCount > 1000) {
-    const autoSplit = splitLargeHtmlIntoChapters(chapters[0].xhtmlBody, chapters[0].title);
+  let finalChapters: Chapter[] = reconcileChapterTitles(chapters, metadata.title);
+  if (finalChapters.length === 1 && finalChapters[0].wordCount > 1000) {
+    const autoSplit = splitLargeHtmlIntoChapters(finalChapters[0].xhtmlBody, finalChapters[0].title);
     if (autoSplit.length > 1) {
       finalChapters = autoSplit;
     }
@@ -465,6 +471,131 @@ const CHAPTER_HEADING_TEXT_REGEX =
   /^(?:(?:chapter|chap\.?|ch\.?|part|book|section|act|scene)\s+(?:[0-9]{1,3}|[ivxlcdm]{1,7}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty)(?:\s*[:.\-–—]\s*.*)?|prologue|epilogue|introduction|preface|foreword|afterword|postscript|acknowledgm?ents|appendix(?:\s+[a-z0-9]+)?)$/i;
 
 const STANDALONE_NUMERAL_REGEX = /^(?:[0-9]{1,3}|[IVXLCDM]{1,6})$/;
+
+const EXPLICIT_CHAPTER_ONE_REGEX = /^(?:chapter|chap\.?|ch\.?)\s+(?:1|01|i|one)\b/i;
+
+const SELF_LABELED_SECTION_REGEX =
+  /^(?:(?:chapter|chap\.?|ch\.?|part|book|section|act|scene|appendix)\b|(?:prologue|epilogue|introduction|preface|foreword|afterword|postscript|acknowledgm?ents|title page|copyright|dedication|front matter|back matter|about the author|also by|table of contents|contents|colophon)(?:\b|$)|(?:[0-9]{1,3}|[IVXLCDM]{1,6})$)/i;
+
+/**
+ * Returns true when a chapter title is a pure descriptive title (e.g. "Lanterns on the Pier")
+ * that benefits from a separate "Chapter N" label, and false when the title already labels itself
+ * (e.g. "Chapter 1", "Prologue", "Copyright", "Title Page").
+ */
+export function needsChapterNumberLabel(title: string): boolean {
+  const trimmed = title.trim();
+  if (!trimmed) return true;
+  return !SELF_LABELED_SECTION_REGEX.test(trimmed);
+}
+
+function classifyMatterTitle(
+  plainText: string,
+  wordCount: number,
+  index: number,
+  bookTitle?: string,
+  position: 'front' | 'back' | 'any' = 'any'
+): string | null {
+  const lower = plainText.toLowerCase();
+  const sample = lower.slice(0, 800);
+
+  if (
+    wordCount < 500 &&
+    (/\bcopyright\b/.test(sample) ||
+      sample.includes('©') ||
+      /\ball rights reserved\b/.test(sample) ||
+      /\bisbn\b/.test(sample))
+  ) {
+    return 'Copyright';
+  }
+  if (wordCount < 350 && /\babout the author\b/.test(sample)) {
+    return 'About the Author';
+  }
+  if (wordCount < 350 && /\balso by\b/.test(sample)) {
+    return 'Also By';
+  }
+  if (wordCount < 450 && /\backnowledgm?ents?\b/.test(sample)) {
+    return 'Acknowledgments';
+  }
+  if (wordCount < 140 && (/\bdedication\b/.test(sample) || /^(for|to)\s+(my|the|[a-z]+\s+[a-z]+)/i.test(plainText.trim()))) {
+    return 'Dedication';
+  }
+  if (
+    index === 0 &&
+    wordCount < 150 &&
+    bookTitle &&
+    lower.includes(bookTitle.toLowerCase().slice(0, Math.min(20, bookTitle.length)))
+  ) {
+    return 'Title Page';
+  }
+  if (position === 'front') {
+    return index === 0 && wordCount < 150 ? 'Title Page' : 'Front Matter';
+  }
+  if (position === 'back') {
+    return 'Back Matter';
+  }
+  return null;
+}
+
+interface TaggedChapter extends Chapter {
+  _syntheticTitle?: boolean;
+}
+
+/**
+ * Reconciles untitled front/back matter sections so they never show up as
+ * "Chapter 1, Chapter 2, Chapter 3" right before the book's actual "Chapter 1".
+ */
+function reconcileChapterTitles(items: TaggedChapter[], bookTitle?: string): Chapter[] {
+  const firstRealChapterIdx = items.findIndex(
+    (ch) => !ch._syntheticTitle && EXPLICIT_CHAPTER_ONE_REGEX.test(ch.title.trim())
+  );
+  const lastRealChapterIdx = (() => {
+    for (let i = items.length - 1; i >= 0; i -= 1) {
+      if (!items[i]._syntheticTitle && CHAPTER_HEADING_TEXT_REGEX.test(items[i].title.trim())) {
+        return i;
+      }
+    }
+    return -1;
+  })();
+
+  const usedMatterCounts = new Map<string, number>();
+  const uniqueLabel = (base: string): string => {
+    const count = (usedMatterCounts.get(base) ?? 0) + 1;
+    usedMatterCounts.set(base, count);
+    return count === 1 ? base : `${base} ${count}`;
+  };
+
+  let fallbackCounter = 1;
+  return items.map((item, idx) => {
+    const { _syntheticTitle, ...clean } = item;
+    if (!_syntheticTitle) return clean;
+
+    const plain = clean.xhtmlBody.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+    // Anything before the real "Chapter 1" is front matter, never "Chapter 1/2/3"!
+    if (firstRealChapterIdx > 0 && idx < firstRealChapterIdx) {
+      const label =
+        classifyMatterTitle(plain, clean.wordCount, idx, bookTitle, 'front') || 'Front Matter';
+      return { ...clean, title: uniqueLabel(label) };
+    }
+
+    // Untitled trailing sections after the last numbered chapter are back matter
+    if (lastRealChapterIdx >= 0 && idx > lastRealChapterIdx && clean.wordCount < 600) {
+      const label =
+        classifyMatterTitle(plain, clean.wordCount, idx, bookTitle, 'back') || 'Back Matter';
+      return { ...clean, title: uniqueLabel(label) };
+    }
+
+    // Even without an explicit "Chapter 1", still recognize obvious Copyright / Dedication / Title pages
+    const detected = classifyMatterTitle(plain, clean.wordCount, idx, bookTitle, 'any');
+    if (detected) {
+      return { ...clean, title: uniqueLabel(detected) };
+    }
+
+    const num = fallbackCounter;
+    fallbackCounter += 1;
+    return { ...clean, title: `Chapter ${num}` };
+  });
+}
 
 function flattenWrapperBlocks(root: Element): Element[] {
   let current: Element = root;
@@ -653,12 +784,12 @@ export async function parseMobiOrAzw3(
   }
 
   const extracted = await extractMobiContent(bytes, filename);
-  const chapters: Chapter[] = [];
+  const rawChapters: TaggedChapter[] = [];
   const domParser = new DOMParser();
 
   if (extracted.htmlSections.length === 1) {
     const only = extracted.htmlSections[0];
-    chapters.push(
+    rawChapters.push(
       ...splitLargeHtmlIntoChapters(
         only.html,
         only.title || extracted.metadata.title || 'Chapter 1'
@@ -670,15 +801,13 @@ export async function parseMobiOrAzw3(
       const rawWordCount = countWords(doc.body?.textContent ?? '');
       if (rawWordCount === 0) continue;
 
-      // If an individual pagebreak section is still huge (> 2,500 words) and contains
-      // multiple chapter headings inside, auto-split it too!
       if (rawWordCount > 2500) {
         const subChapters = splitLargeHtmlIntoChapters(
           sec.html,
-          sec.title || `Chapter ${chapters.length + 1}`
+          sec.title || `Chapter ${rawChapters.length + 1}`
         );
         if (subChapters.length > 1) {
-          chapters.push(...subChapters);
+          rawChapters.push(...subChapters);
           continue;
         }
       }
@@ -686,6 +815,7 @@ export async function parseMobiOrAzw3(
       const blocks = flattenWrapperBlocks(doc.body);
       const firstBlock = blocks[0];
       let chapterTitle = sec.title?.trim() || '';
+      let isSynthetic = false;
 
       if (!chapterTitle && firstBlock) {
         const firstText = (firstBlock.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -700,32 +830,36 @@ export async function parseMobiOrAzw3(
       }
 
       if (!chapterTitle) {
-        chapterTitle = `Chapter ${chapters.length + 1}`;
+        chapterTitle = `Section ${rawChapters.length + 1}`;
+        isSynthetic = true;
       }
 
       const xhtmlBody = sanitizeHtmlToXhtml(doc.body?.innerHTML || sec.html);
       const wordCount = countWords(xhtmlBody);
       if (wordCount === 0) continue;
 
-      chapters.push({
+      rawChapters.push({
         id: makeId(),
         title: chapterTitle,
         rawContent: xhtmlBody,
         contentFormat: 'html',
         xhtmlBody,
         wordCount,
+        _syntheticTitle: isSynthetic,
       });
     }
   }
 
+  const reconciled = reconcileChapterTitles(rawChapters, extracted.metadata.title);
+
   // Filter out pure table-of-contents link lists if real chapters exist
   const cleanedChapters =
-    chapters.length > 2
-      ? chapters.filter((ch) => {
+    reconciled.length > 2
+      ? reconciled.filter((ch) => {
           const isTocTitle = /^(table of contents|contents)$/i.test(ch.title.trim());
           return !(isTocTitle && ch.wordCount < 180);
         })
-      : chapters;
+      : reconciled;
 
   const warnings = [...extracted.warnings];
   if (cleanedChapters.length === 0) {

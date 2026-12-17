@@ -288,4 +288,51 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
     expect(clean).toContain('<p>Third paragraph.</p>');
     expect(clean).toContain('<p>Fourth paragraph.</p>');
   });
+
+  it('labels front matter cleanly instead of Chapter 1, 2, 3 before the real Chapter 1', async () => {
+    const mobiBytes = buildMinimalMobiBuffer({
+      title: 'The Northern Reach',
+      htmlBody: `<html><body>
+        <p>The Northern Reach by Clara Vestergaard, an edition of coastal maritime tales.</p>
+        <mbp:pagebreak/>
+        <p>Copyright © 2024 Clara Vestergaard. All rights reserved. ISBN 978-0-000000-00-0.</p>
+        <mbp:pagebreak/>
+        <p>For my grandmother, who kept every map.</p>
+        <mbp:pagebreak/>
+        <h1>Chapter 1</h1>
+        <p>The packet boat arrived before sunrise with three sealed letters.</p>
+        <mbp:pagebreak/>
+        <h1>Chapter 2</h1>
+        <p>Across the inlet, the bell buoy tolled in the rising swell.</p>
+      </body></html>`,
+    });
+
+    const res = await parseMobiOrAzw3(mobiBytes, 'northern-reach.mobi');
+    expect(res.chapters.map((c) => c.title)).toEqual([
+      'Title Page',
+      'Copyright',
+      'Dedication',
+      'Chapter 1',
+      'Chapter 2',
+    ]);
+
+    // Ensure compiled EPUB does NOT print a conflicting "Chapter 4" label above "Chapter 1"
+    const compiled = await compileEpub({
+      metadata: {
+        title: 'The Northern Reach',
+        author: 'Clara Vestergaard',
+        language: 'en',
+        description: '',
+        publisher: '',
+        identifier: 'urn:uuid:test-frontmatter',
+      },
+      chapters: res.chapters,
+      themeId: 'classic-serif',
+      typography: DEFAULT_TYPOGRAPHY,
+    });
+    const outZip = await JSZip.loadAsync(compiled.uint8Array);
+    const ch4Xhtml = await outZip.file('OEBPS/Text/chapter_004.xhtml')!.async('string');
+    expect(ch4Xhtml).toContain('<h1 class="chapter-title">Chapter 1</h1>');
+    expect(ch4Xhtml).not.toContain('Chapter 4');
+  });
 });

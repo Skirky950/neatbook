@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavArrowLeft, NavArrowRight, Refresh } from 'iconoir-react';
+import { needsChapterNumberLabel } from '@/lib/epub/parsers';
 import { generateThemeCss, THEMES } from '@/lib/epub/themes';
 import type { BookProject } from '@/lib/epub/types';
 
@@ -205,7 +206,9 @@ export function ReaderPreview({
                   >
                     <div className="flex items-center justify-between text-[13px]">
                       <span className={isSelected ? 'font-medium text-[#a87b32]' : 'text-[#f3eee7]'}>
-                        Chapter {idx + 1}
+                        {needsChapterNumberLabel(ch.title || '')
+                          ? `Chapter ${idx + 1}`
+                          : `Section ${idx + 1}`}
                       </span>
                       <span className="tabular-nums text-[#fcfaf9]/65">
                         {ch.wordCount.toLocaleString()} words
@@ -302,7 +305,9 @@ export function ReaderPreview({
                 ) : chapter ? (
                   <div className="epub-preview-canvas min-h-full">
                     <header className="chapter-header">
-                      <span className="chapter-label">Chapter {safeIndex + 1}</span>
+                      {needsChapterNumberLabel(chapter.title || '') && (
+                        <span className="chapter-label">Chapter {safeIndex + 1}</span>
+                      )}
                       <h1 className="chapter-title">
                         {chapter.title || `Chapter ${safeIndex + 1}`}
                       </h1>

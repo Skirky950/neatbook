@@ -1,3 +1,4 @@
+import { needsChapterNumberLabel } from './parsers';
 import { escapeXml } from './sanitizer';
 import { generateThemeCss } from './themes';
 import type { BookProject } from './types';
@@ -143,6 +144,9 @@ export async function compileEpub(project: BookProject): Promise<CompiledEpub> {
     const fileName = `${id}.xhtml`;
     const chapterTitle = chapter.title.trim() || `Chapter ${num}`;
     const safeTitle = escapeXml(chapterTitle);
+    const labelHtml = needsChapterNumberLabel(chapterTitle)
+      ? `\n      <span class="chapter-label">Chapter ${num}</span>`
+      : '';
 
     const chapterXhtml = `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
@@ -154,8 +158,7 @@ export async function compileEpub(project: BookProject): Promise<CompiledEpub> {
 </head>
 <body>
   <section epub:type="chapter" id="${id}">
-    <header class="chapter-header">
-      <span class="chapter-label">Chapter ${num}</span>
+    <header class="chapter-header">${labelHtml}
       <h1 class="chapter-title">${safeTitle}</h1>
     </header>
     ${chapter.xhtmlBody}
