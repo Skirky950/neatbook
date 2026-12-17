@@ -91,6 +91,24 @@ const FORBID_ATTR = [
 const SCENE_BREAK_PATTERN = /^(\*\s*\*\s*\*|-\s*-\s*-|—\s*—\s*—|~+\s*~*|•\s*•\s*•|###|\*\*\*)$/;
 
 /**
+ * Normalizes legacy Windows-1252 C1 punctuation codes/entities and repairs
+ * pre-corrupted intra-word U+FFFD replacement diamonds (e.g. "Cartographer\uFFFDs" -> "Cartographer’s").
+ */
+export function cleanTextPunctuation(value: string): string {
+  if (!value) return value;
+  return value
+    .replace(/&#(?:133|x85);|\u0085/gi, '…')
+    .replace(/&#(?:145|x91);|\u0091/gi, '‘')
+    .replace(/&#(?:146|x92);|\u0092/gi, '’')
+    .replace(/&#(?:147|x93);|\u0093/gi, '“')
+    .replace(/&#(?:148|x94);|\u0094/gi, '”')
+    .replace(/&#(?:150|x96);|\u0096/gi, '–')
+    .replace(/&#(?:151|x97);|\u0097/gi, '—')
+    .replace(/([A-Za-z])\uFFFD([A-Za-z]{1,3}\b)/g, '$1’$2')
+    .replace(/\b([A-Za-z])\uFFFD([A-Z][a-z]+)/g, '$1’$2');
+}
+
+/**
  * Escapes XML special characters for safe insertion into XML text nodes and attributes.
  */
 export function escapeXml(value: string): string {
@@ -247,24 +265,14 @@ export function sanitizeHtmlToXhtml(rawHtml: string): string {
     return '<p></p>';
   }
 
-  // Strip non-content blocks, normalize Windows-1252 numeric entities (e.g. &#146; -> ’),
+  // Strip non-content blocks, normalize Windows-1252/U+FFFD punctuation,
   // and strip Mobipocket-specific XML tags before DOMPurify
-  const preCleaned = rawHtml
-    .replace(
+  const preCleaned = cleanTextPunctuation(
+    rawHtml.replace(
       /<(script|style|noscript|nav|header|footer|aside|iframe|form|button)\b[^>]*>[\s\S]*?<\/\1>/gi,
       ''
     )
-    .replace(/&#(?:133|x85);|\u0085/gi, '…')
-    .replace(/&#(?:145|x91);|\u0091/gi, '‘')
-    .replace(/&#(?:146|x92);|\u0092/gi, '’')
-    .replace(/&#(?:147|x93);|\u0093/gi, '“')
-    .replace(/&#(?:148|x94);|\u0094/gi, '”')
-    .replace(/&#(?:150|x96);|\u0096/gi, '–')
-    .replace(/&#(?:151|x97);|\u0097/gi, '—')
-    // Repair pre-corrupted source files where a literal U+FFFD replacement diamond sits
-    // inside contractions/possessives/names (e.g. dont, its, Im, Sarahs, OConnor)
-    .replace(/([A-Za-z])\uFFFD([A-Za-z]{1,2}\b)/g, '$1’$2')
-    .replace(/\b([A-Za-z])\uFFFD([A-Z][a-z]+)/g, '$1’$2')
+  )
     .replace(/<\/?mbp:[^>]*>/gi, '')
     .replace(/<a\b[^>]*>\s*<\/a>/gi, '');
 

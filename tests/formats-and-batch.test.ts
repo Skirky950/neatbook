@@ -376,7 +376,7 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
   it('decodes mixed UTF-8 + Windows-1252 bytes cleanly and repairs pre-corrupted intra-word U+FFFD apostrophes', async () => {
     const enc = new TextEncoder();
     // Valid UTF-8 ("café — ") mixed with a raw CP1252 0x92 apostrophe ("don<0x92>t")
-    const partA = enc.encode('<html><body><h1>Chapter 1</h1><p>At the café — don');
+    const partA = enc.encode('<html><body><h1>The Cartographer\uFFFDs Parcel</h1><p>At the café — don');
     const partB = enc.encode('t forget it\uFFFDs O\uFFFDConnor\uFFFDs map.</p></body></html>');
     const mixed = new Uint8Array(partA.length + 1 + partB.length);
     mixed.set(partA, 0);
@@ -391,6 +391,7 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
     placeholder.set(mixed, rec1Offset);
 
     const res = await parseMobiOrAzw3(placeholder, 'mixed.mobi');
+    expect(res.chapters[0].title).toBe('The Cartographer’s Parcel');
     expect(res.chapters[0].xhtmlBody).not.toContain('\uFFFD');
     expect(res.chapters[0].xhtmlBody).not.toContain('â€');
     expect(res.chapters[0].xhtmlBody).toContain('At the café — don’t forget it’s O’Connor’s map.');

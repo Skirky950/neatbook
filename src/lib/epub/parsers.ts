@@ -1,6 +1,6 @@
 import { marked } from 'marked';
 import { extractMobiContent, inspectPdbMobiHeader } from './mobiParser';
-import { countWords, sanitizeHtmlToXhtml } from './sanitizer';
+import { cleanTextPunctuation, countWords, sanitizeHtmlToXhtml } from './sanitizer';
 import type { BookMetadata, Chapter, ImportResult } from './types';
 
 export const ACCEPTED_FILE_EXTENSIONS =
@@ -566,7 +566,8 @@ function reconcileChapterTitles(items: TaggedChapter[], bookTitle?: string): Cha
 
   let fallbackCounter = 1;
   return items.map((item, idx) => {
-    const { _syntheticTitle, ...clean } = item;
+    const { _syntheticTitle, ...rawClean } = item;
+    const clean = { ...rawClean, title: cleanTextPunctuation(rawClean.title) };
     if (!_syntheticTitle) return clean;
 
     const plain = clean.xhtmlBody.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -702,7 +703,7 @@ export function splitLargeHtmlIntoChapters(rawHtml: string, fallbackTitle: strin
     return [
       {
         id: makeId(),
-        title,
+        title: cleanTextPunctuation(title),
         rawContent: xhtmlBody,
         contentFormat: 'html',
         xhtmlBody,
@@ -758,7 +759,7 @@ export function splitLargeHtmlIntoChapters(rawHtml: string, fallbackTitle: strin
       const wordCount = countWords(xhtmlBody);
       return {
         id: makeId(),
-        title: sec.title || `Chapter ${idx + 1}`,
+        title: cleanTextPunctuation(sec.title || `Chapter ${idx + 1}`),
         rawContent: xhtmlBody,
         contentFormat: 'html' as const,
         xhtmlBody,
@@ -866,8 +867,22 @@ export async function parseMobiOrAzw3(
     warnings.push('No readable chapters were extracted from this MOBI/AZW3 file.');
   }
 
+  const cleanedMetadata: Partial<BookMetadata> = {
+    ...extracted.metadata,
+    ...(extracted.metadata.title ? { title: cleanTextPunctuation(extracted.metadata.title) } : {}),
+    ...(extracted.metadata.author
+      ? { author: cleanTextPunctuation(extracted.metadata.author) }
+      : {}),
+    ...(extracted.metadata.description
+      ? { description: cleanTextPunctuation(extracted.metadata.description) }
+      : {}),
+    ...(extracted.metadata.publisher
+      ? { publisher: cleanTextPunctuation(extracted.metadata.publisher) }
+      : {}),
+  };
+
   return {
-    metadata: extracted.metadata,
+    metadata: cleanedMetadata,
     chapters: cleanedChapters,
     sourceLabel: filename,
     warnings,
