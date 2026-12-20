@@ -34,11 +34,15 @@ const SERVICE_KEY_CANDIDATES = [
 const KEY_URLS_TO_INSPECT = [
   'https://neatbook.app/',
   'https://neatbook.app/mobi-to-epub',
+  'https://neatbook.app/azw3-to-epub',
+  'https://neatbook.app/docx-to-epub',
+  'https://neatbook.app/fb2-to-epub',
   'https://neatbook.app/clean-epub',
   'https://neatbook.app/html-to-epub',
   'https://neatbook.app/markdown-to-epub',
   'https://neatbook.app/epub-themes',
   'https://neatbook.app/guides',
+  'https://neatbook.app/guides/fix-send-to-kindle-epub-errors',
   'https://neatbook.app/guides/epub3-typography-guide',
   'https://neatbook.app/guides/fix-kindle-epub-formatting',
 ];

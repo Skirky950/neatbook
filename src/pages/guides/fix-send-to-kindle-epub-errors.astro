@@ -1,0 +1,188 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+
+const faqs = [
+  {
+    q: 'Why does Amazon Send to Kindle fail with Error E999 on a valid-looking EPUB?',
+    a: 'Error E999 is Amazon’s catch-all rejection when its backend KFX converter hits strict XML errors, missing UTF-8 declarations, broken internal links, or an invalid package manifest—even if Apple Books or Calibre opens the file fine.',
+  },
+  {
+    q: 'Why did my book arrive on Kindle with question marks inside diamonds instead of apostrophes?',
+    a: 'That happens when a file declares UTF-8 in its header while the underlying text actually contains Windows-1252 smart quotes and em-dashes. Re-encoding every chapter and heading cleanly into UTF-8 fixes it permanently.',
+  },
+  {
+    q: 'Can I still email MOBI files to my Kindle address?',
+    a: 'No. Amazon retired Send to Kindle support for .mobi and .azw files. Convert DRM-free .mobi or .azw3 books to EPUB 3 first, then send the resulting .epub via email or the Send to Kindle web uploader.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'How to Fix Amazon Send to Kindle EPUB Errors (E999, Rejected Files & Garbled Quotes)',
+    author: { '@type': 'Organization', name: SITE.name },
+    publisher: { '@type': 'Organization', name: SITE.name },
+    datePublished: '2026-12-20',
+    mainEntityOfPage: `${SITE.url}/guides/fix-send-to-kindle-epub-errors`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Fix Amazon Send to Kindle EPUB Errors (E999 & Rejected Files)"
+  description="Step-by-step fixes for Amazon Send to Kindle EPUB delivery failures, Error E999, broken UTF-8 apostrophes, missing chapters, and discontinued MOBI uploads."
+  canonicalPath="/guides/fix-send-to-kindle-epub-errors"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-3xl px-5 py-14 sm:px-8">
+    <a
+      href="/guides"
+      class="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#1b4d3e] underline decoration-[#1b4d3e]/45 underline-offset-4 hover:text-[#133a2e]"
+    >
+      All guides
+    </a>
+
+    <h1 class="font-display mt-5 text-[38px] font-semibold leading-[1.1] tracking-[-0.02em] text-[#1f1814] sm:text-[44px]">
+      How to Fix Amazon Send to Kindle EPUB Errors (E999 &amp; Delivery Failures)
+    </h1>
+    <p class="mt-4 max-w-[75ch] text-[15px] leading-[1.6] text-[#5a4d43]">
+      Receiving the generic &ldquo;We couldn&apos;t deliver your document&rdquo; email or Error
+      E999 from Amazon Send to Kindle is frustrating because Amazon rarely names the broken file
+      inside your EPUB. Here are the five real causes behind almost every rejection and how to fix
+      them in seconds.
+    </p>
+
+    <div class="mt-10 space-y-8 text-[15px] leading-[1.6] text-[#1f1814]">
+      <section>
+        <h2 class="font-display text-[24px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+          Malformed XHTML and unclosed HTML tags
+        </h2>
+        <p class="mt-2 max-w-[75ch] text-[#5a4d43]">
+          Many web-to-EPUB extensions and older converters leave raw HTML4 tags such as unclosed
+          <code>&lt;br&gt;</code>, <code>&lt;img&gt;</code>, or unescaped <code>&amp;</code>
+          characters inside chapter files. Desktop apps forgive those errors; Amazon&apos;s strict
+          XHTML parser rejects the entire book with E999. Re-serializing every chapter through a
+          strict XML sanitizer resolves the issue cleanly.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-[24px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+          Windows-1252 punctuation inside UTF-8 chapters
+        </h2>
+        <p class="mt-2 max-w-[75ch] text-[#5a4d43]">
+          If a book arrives on your Paperwhite with black diamond question marks wherever an
+          apostrophe or em-dash belongs, the source file mixed legacy Windows-1252 bytes into a
+          UTF-8 file (common in older MOBI conversions and scraped articles). Converting all chapter
+          bodies, headings, and package metadata to valid UTF-8 with an explicit XML prolog fixes
+          garbled quotes across every Kindle model.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-[24px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+          Broken OPF manifest, missing language, or missing dcterms:modified
+        </h2>
+        <p class="mt-2 max-w-[75ch] text-[#5a4d43]">
+          Send to Kindle validates <code>content.opf</code> closely. Missing
+          <code>dc:language</code> tags, broken <code>href</code> references to deleted fonts or
+          images, or an EPUB 3 package lacking <code>dcterms:modified</code> and a fallback
+          <code>toc.ncx</code> often trigger silent delivery failures or missing chapter markers.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-[24px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+          Compressed mimetype entry after manual editing
+        </h2>
+        <p class="mt-2 max-w-[75ch] text-[#5a4d43]">
+          If you unzipped an EPUB to tweak CSS and re-zipped it using macOS Finder or Windows
+          Explorer, the <code>mimetype</code> file is no longer the first uncompressed entry in the
+          archive. Amazon immediately rejects archives whose <code>mimetype</code> is compressed or
+          placed out of order.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-[24px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+          Trying to send legacy MOBI or AZW3 files directly
+        </h2>
+        <p class="mt-2 max-w-[75ch] text-[#5a4d43]">
+          Amazon retired Send to Kindle support for <code>.mobi</code> and <code>.azw</code> files.
+          If you have an older library of DRM-free Kindle books, convert them to clean EPUB 3 first
+          using the{' '}
+          <a
+            href="/mobi-to-epub"
+            class="text-[#1b4d3e] underline decoration-[#1b4d3e]/45 underline-offset-4 hover:text-[#133a2e]"
+          >
+            MOBI to EPUB converter
+          </a>{' '}
+          or{' '}
+          <a
+            href="/azw3-to-epub"
+            class="text-[#1b4d3e] underline decoration-[#1b4d3e]/45 underline-offset-4 hover:text-[#133a2e]"
+          >
+            AZW3 to EPUB converter
+          </a>
+          .
+        </p>
+      </section>
+
+      <section class="soft-float rounded-[10px] border border-[#e5ddd2] bg-white p-7">
+        <h3 class="font-display text-[22px] font-semibold text-[#1f1814]">
+          Repair a rejected EPUB in one click
+        </h3>
+        <p class="mt-2 max-w-[75ch] text-[15px] leading-[1.6] text-[#5a4d43]">
+          Drop your rejected <code>.epub</code>, <code>.mobi</code>, or <code>.azw3</code> file into
+          Neatbook. It rebuilds strict UTF-8 XHTML chapters, strips broken inline CSS, writes a
+          compliant uncompressed <code>mimetype</code>, and verifies the package with Preflight
+          locally in your browser.
+        </p>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <a
+            href="/clean-epub"
+            class="inline-block rounded-[6px] bg-[#1b4d3e] px-5 py-2.5 text-[15px] font-medium text-[#fdfbf7] transition hover:bg-[#133a2e]"
+          >
+            Clean an EPUB now
+          </a>
+          <a
+            href="/mobi-to-epub"
+            class="inline-block rounded-[6px] bg-[#f3eee7] px-5 py-2.5 text-[15px] font-medium text-[#1f1814] transition hover:bg-[#e8e0d4]"
+          >
+            Convert MOBI or AZW3
+          </a>
+        </div>
+      </section>
+
+      <section class="border-t border-[#e5ddd2] pt-8">
+        <h2 class="font-display text-[24px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+          Frequently asked questions
+        </h2>
+        <div class="mt-6 space-y-6">
+          {
+            faqs.map((faq) => (
+              <div>
+                <h3 class="font-display text-[19px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+                  {faq.q}
+                </h3>
+                <p class="mt-1.5 max-w-[75ch] text-[15px] leading-[1.6] text-[#5a4d43]">{faq.a}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

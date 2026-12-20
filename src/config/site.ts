@@ -12,7 +12,7 @@ export const SITE = {
   name: 'Neatbook',
   tagline: 'Turn messy files into clean modern ebooks — 100% in your browser.',
   description:
-    'Convert Markdown, HTML, plain text, or messy EPUBs into clean, validated EPUB 3 ebooks with reader-tested typography and CSS themes. Runs locally in your browser with zero uploads.',
+    'Convert MOBI, AZW3, DOCX, FB2, Markdown, HTML, or messy EPUBs into clean, validated EPUB 3 ebooks—one file or hundreds at once. Runs 100% locally in your browser with zero uploads or file limits.',
   url: 'https://neatbook.app',
   email: 'hello@neatbook.app',
   twitterHandle: '@neatbookapp',

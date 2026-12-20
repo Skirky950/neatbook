@@ -18,8 +18,12 @@ const faqs = [
     a: 'Yes. Every export writes an uncompressed root mimetype, strict XHTML chapters, dcterms:modified, EPUB 3 toc.xhtml, and a legacy toc.ncx fallback.',
   },
   {
-    q: 'Why build this instead of using Calibre or Vellum?',
-    a: 'Generic converters preserve broken inline CSS, while desktop layout suites are heavy or expensive. Neatbook focuses on clean, immediate EPUB 3 typesetting right in your browser for free.',
+    q: 'Can I convert a whole folder of MOBI, AZW3, DOCX, or FB2 files at once?',
+    a: 'Yes. Drag an entire library folder or select hundreds of DRM-free books in one go. Neatbook switches into streaming Batch Mode, converts every book locally with your chosen theme, and writes straight to a folder or downloads a clean ZIP archive.',
+  },
+  {
+    q: 'Why build this instead of using Calibre or cloud converters?',
+    a: 'Cloud converters upload private books to remote servers and enforce tight daily file limits, while desktop suites require setup and preserve broken inline CSS. Neatbook converts and typesets unlimited DRM-free books straight in your browser for free.',
   },
 ];
 
@@ -47,7 +51,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Neatbook — EPUB 3 Formatter, Sanitizer & Re-Themer"
+  title="Neatbook — Free EPUB 3 Formatter & Batch MOBI/AZW3 Converter"
   description={SITE.description}
   canonicalPath="/"
   jsonLd={jsonLd}

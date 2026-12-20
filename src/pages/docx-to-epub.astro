@@ -1,0 +1,88 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { StudioApp } from '@/components/StudioApp';
+import { SITE } from '@/config/site';
+
+const faqs = [
+  {
+    q: 'Are unpublished Word manuscripts uploaded to a server?',
+    a: 'Never. Neatbook unpacks your .docx archive and builds the EPUB 3 file directly inside your browser tab. Your draft never touches a remote server, making it safe for unpublished novels, client reports, and private research.',
+  },
+  {
+    q: 'How should I format chapters in Word or Google Docs before converting?',
+    a: 'Use built-in Heading 1 styles for chapter titles (or save your Google Doc via File > Download > Microsoft Word .docx). Neatbook splits each top-level heading into its own XHTML chapter, builds both EPUB 3 and legacy tables of contents, and strips Word’s cluttered inline font styles.',
+  },
+  {
+    q: 'Will bold, italics, blockquotes, and lists carry over cleanly?',
+    a: 'Yes. Neatbook preserves semantic bold, italic, subheadings, lists, and paragraph structure while removing fixed point sizes, stray page margins, and hardcoded black text colors that break Dark Mode on Kindle and Kobo.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `${SITE.name} DOCX to EPUB 3 Converter`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    url: `${SITE.url}/docx-to-epub`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="DOCX to EPUB Converter — Turn Word Docs into Clean EPUB 3"
+  description="Convert Microsoft Word (.docx) and Google Docs manuscripts into clean, validated EPUB 3 ebooks locally in your browser. Zero uploads, automatic chapter splits, and reader-tested CSS."
+  canonicalPath="/docx-to-epub"
+  jsonLd={jsonLd}
+>
+  <StudioApp
+    client:load
+    initialMode="docx"
+    headlineBefore="Turn Word docs into "
+    headlineHighlight="clean"
+    headlineAfter=" EPUB 3 books."
+    subtitle="Drop a .docx draft from Word, Google Docs, or LibreOffice. Neatbook strips messy office styling, splits chapters automatically, lets you preview live, and builds a ready-to-publish EPUB locally."
+  />
+
+  <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">
+    <h2 class="font-display border-b border-[#e5ddd2] pb-4 text-[32px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+      Converting Word manuscripts cleanly
+    </h2>
+    <div class="mt-8 grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-3">
+      {
+        faqs.map((faq) => (
+          <div>
+            <h3 class="font-display text-[21px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+              {faq.q}
+            </h3>
+            <p class="mt-2 text-[15px] leading-[1.6] text-[#5a4d43]">{faq.a}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#e5ddd2] pt-6 text-[14px] text-[#5a4d43]">
+      <span class="font-medium text-[#1f1814]">Related tools</span>
+      <a href="/markdown-to-epub" class="text-[#1b4d3e] underline decoration-[#1b4d3e]/40 underline-offset-4 hover:text-[#133a2e]">
+        Markdown to EPUB
+      </a>
+      <a href="/html-to-epub" class="text-[#1b4d3e] underline decoration-[#1b4d3e]/40 underline-offset-4 hover:text-[#133a2e]">
+        HTML to EPUB
+      </a>
+      <a href="/guides/epub3-typography-guide" class="text-[#1b4d3e] underline decoration-[#1b4d3e]/40 underline-offset-4 hover:text-[#133a2e]">
+        EPUB 3 typography guide
+      </a>
+    </div>
+  </section>
+</BaseLayout>

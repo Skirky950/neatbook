@@ -1,0 +1,88 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { StudioApp } from '@/components/StudioApp';
+import { SITE } from '@/config/site';
+
+const faqs = [
+  {
+    q: 'How is AZW3 different from MOBI, and does Neatbook keep formatting?',
+    a: 'AZW3 (KF8) is Amazon’s newer HTML5-based Kindle container, while legacy MOBI uses older PalmDOC markup. Neatbook parses both KF8 and dual-format AZW3/MOBI archives directly in your browser, keeps headings, emphasis, covers, and chapters intact, and strips brittle inline font locks.',
+  },
+  {
+    q: 'Can I convert an entire folder of AZW3 books to EPUB at once?',
+    a: 'Yes. Drag a folder of DRM-free .azw3, .kf8, .mobi, or .prc books into the upload area. Neatbook opens streaming Batch Mode, converts hundreds of titles locally with your chosen typography, and saves straight to a local folder or a clean ZIP archive.',
+  },
+  {
+    q: 'Why do some converted AZW3 files show broken apostrophes or only one chapter?',
+    a: 'Many older Kindle files mix Windows-1252 smart quotes into UTF-8 headers or omit formal table-of-contents metadata. Neatbook automatically repairs legacy punctuation encoding and runs multi-pass chapter detection so Kobo, Apple Books, and Kindle show a real table of contents.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `${SITE.name} AZW3 to EPUB Converter`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    url: `${SITE.url}/azw3-to-epub`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="AZW3 to EPUB Converter — Free, Local & Unlimited Batch Mode"
+  description="Convert DRM-free Kindle .azw3 and .kf8 files to clean, validated EPUB 3 ebooks one at a time or in bulk folders—100% locally in your browser with zero uploads."
+  canonicalPath="/azw3-to-epub"
+  jsonLd={jsonLd}
+>
+  <StudioApp
+    client:load
+    initialMode="azw3"
+    headlineBefore="Convert AZW3 to "
+    headlineHighlight="clean"
+    headlineAfter=" EPUB locally."
+    subtitle="Drop a single DRM-free .azw3 or .kf8 file—or an entire library folder. Neatbook unpacks KF8 markup, repairs encoding, detects chapters, and exports validated EPUB 3 on your device."
+  />
+
+  <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">
+    <h2 class="font-display border-b border-[#e5ddd2] pb-4 text-[32px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+      AZW3 and KF8 conversion details
+    </h2>
+    <div class="mt-8 grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-3">
+      {
+        faqs.map((faq) => (
+          <div>
+            <h3 class="font-display text-[21px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+              {faq.q}
+            </h3>
+            <p class="mt-2 text-[15px] leading-[1.6] text-[#5a4d43]">{faq.a}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#e5ddd2] pt-6 text-[14px] text-[#5a4d43]">
+      <span class="font-medium text-[#1f1814]">Related tools</span>
+      <a href="/mobi-to-epub" class="text-[#1b4d3e] underline decoration-[#1b4d3e]/40 underline-offset-4 hover:text-[#133a2e]">
+        Batch MOBI to EPUB
+      </a>
+      <a href="/clean-epub" class="text-[#1b4d3e] underline decoration-[#1b4d3e]/40 underline-offset-4 hover:text-[#133a2e]">
+        Clean existing EPUB
+      </a>
+      <a href="/guides/fix-send-to-kindle-epub-errors" class="text-[#1b4d3e] underline decoration-[#1b4d3e]/40 underline-offset-4 hover:text-[#133a2e]">
+        Fix Send to Kindle EPUB errors
+      </a>
+    </div>
+  </section>
+</BaseLayout>

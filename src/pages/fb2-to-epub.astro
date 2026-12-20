@@ -1,0 +1,88 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { StudioApp } from '@/components/StudioApp';
+import { SITE } from '@/config/site';
+
+const faqs = [
+  {
+    q: 'Does Neatbook preserve FB2 covers, metadata, and chapters?',
+    a: 'Yes. Neatbook reads the FictionBook XML description block for title, author, language, and embedded base64 cover artwork, then maps each top-level section into clean EPUB 3 XHTML chapters with a matching table of contents.',
+  },
+  {
+    q: 'What about Cyrillic or Windows-1251 encoded FB2 files?',
+    a: 'Neatbook inspects the XML encoding declaration and decodes UTF-8 and legacy codepages accurately before compiling strict UTF-8 XHTML chapters, so accented and Cyrillic characters display cleanly on Kindle, Kobo, and Apple Books.',
+  },
+  {
+    q: 'Can I batch-convert a folder of FB2 books at once?',
+    a: 'Yes. Drop a folder containing dozens or hundreds of .fb2 files into the upload area. Neatbook converts every book locally in your browser with zero file-size caps and exports either directly to a folder or as a single ZIP.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `${SITE.name} FB2 to EPUB Converter`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    url: `${SITE.url}/fb2-to-epub`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="FB2 to EPUB Converter — Free Browser-Local FictionBook Tool"
+  description="Convert FictionBook (.fb2) files to clean, validated EPUB 3 ebooks with preserved covers, chapters, and UTF-8 encoding. Single files or bulk folders, 100% private in your browser."
+  canonicalPath="/fb2-to-epub"
+  jsonLd={jsonLd}
+>
+  <StudioApp
+    client:load
+    initialMode="fb2"
+    headlineBefore="Convert FB2 books into "
+    headlineHighlight="clean"
+    headlineAfter=" EPUB 3."
+    subtitle="Drop one FictionBook (.fb2) file or an entire library folder. Neatbook extracts covers, authors, and sections cleanly and exports ready-to-read EPUB 3 locally with zero uploads."
+  />
+
+  <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">
+    <h2 class="font-display border-b border-[#e5ddd2] pb-4 text-[32px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+      FictionBook to EPUB details
+    </h2>
+    <div class="mt-8 grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-3">
+      {
+        faqs.map((faq) => (
+          <div>
+            <h3 class="font-display text-[21px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+              {faq.q}
+            </h3>
+            <p class="mt-2 text-[15px] leading-[1.6] text-[#5a4d43]">{faq.a}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#e5ddd2] pt-6 text-[14px] text-[#5a4d43]">
+      <span class="font-medium text-[#1f1814]">Related tools</span>
+      <a href="/mobi-to-epub" class="text-[#1b4d3e] underline decoration-[#1b4d3e]/40 underline-offset-4 hover:text-[#133a2e]">
+        MOBI to EPUB
+      </a>
+      <a href="/azw3-to-epub" class="text-[#1b4d3e] underline decoration-[#1b4d3e]/40 underline-offset-4 hover:text-[#133a2e]">
+        AZW3 to EPUB
+      </a>
+      <a href="/epub-themes" class="text-[#1b4d3e] underline decoration-[#1b4d3e]/40 underline-offset-4 hover:text-[#133a2e]">
+        Browse EPUB themes
+      </a>
+    </div>
+  </section>
+</BaseLayout>

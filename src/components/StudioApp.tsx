@@ -54,7 +54,16 @@ import { PreflightModal } from './PreflightModal';
 import { ReaderPreview } from './ReaderPreview';
 import { ThemePickerGrid, TypographyControls } from './ThemePanel';
 
-export type StudioPresetMode = 'default' | 'markdown' | 'clean-epub' | 'html' | 'themes' | 'mobi';
+export type StudioPresetMode =
+  | 'default'
+  | 'markdown'
+  | 'clean-epub'
+  | 'html'
+  | 'themes'
+  | 'mobi'
+  | 'azw3'
+  | 'docx'
+  | 'fb2';
 
 interface StudioAppProps {
   initialMode?: StudioPresetMode;
