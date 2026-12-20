@@ -9,6 +9,8 @@ dist/
 .env
 .env.*
 !.env.example
+.gsc-key.json
+neatbook-gsc-*.json
 
 # Generated local test reports & OS junk
 test-report.html

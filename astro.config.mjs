@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://neatbook.app',
   output: 'static',
+  trailingSlash: 'never',
   integrations: [
     react(),
     sitemap(),
