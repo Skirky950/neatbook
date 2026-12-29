@@ -5,16 +5,16 @@ import { SITE } from '@/config/site';
 
 const faqs = [
   {
-    q: 'What is stripped when cleaning an existing EPUB?',
-    a: 'Neatbook unpacks the archive locally, extracts chapters in spine order, removes inline style attributes, hardcoded pixel fonts, layout divs, and conflicting CSS, then rebuilds a clean EPUB 3.',
+    q: 'What gets fixed when I clean an existing EPUB?',
+    a: 'Neatbook removes locked font sizes, broken dark-mode colors, stray spacing, and cluttered formatting left behind by older converters—then rebuilds a clean EPUB that lets your e-reader font and margin sliders work again.',
   },
   {
-    q: 'Are existing covers and metadata preserved?',
-    a: 'Yes. Title, author, language, description, and cover artwork are read from content.opf and carried forward.',
+    q: 'Will my cover and book details stay intact?',
+    a: 'Yes. Your book title, author, description, chapters, and cover image are kept automatically, and you can edit any of them before saving.',
   },
   {
-    q: 'Does this support DRM-protected books?',
-    a: 'No. Neatbook only processes DRM-free EPUBs such as your own manuscripts, web serials, and public domain editions.',
+    q: 'Does this work with DRM-protected books?',
+    a: 'No. Neatbook only works with DRM-free EPUBs such as your own drafts, web articles, indie purchases, and public domain books.',
   },
 ];
 
@@ -41,8 +41,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Clean & Re-Theme Messy EPUB Formatting Online"
-  description="Strip broken inline CSS and re-theme existing DRM-free EPUB files for Kindle, Kobo, and KOReader—100% locally in your browser."
+  title="Fix Messy EPUB Formatting Online — Free & Private"
+  description="Fix locked font sizes, broken dark mode, and cluttered spacing in any DRM-free EPUB for Kindle, Kobo, and Apple Books—free and 100% private in your browser."
   canonicalPath="/clean-epub"
   jsonLd={jsonLd}
 >
@@ -52,7 +52,7 @@ const jsonLd = [
     headlineBefore="Fix messy EPUBs in a "
     headlineHighlight="single"
     headlineAfter=" drop."
-    subtitle="Strip locked micro-fonts, broken dark mode, and empty spacer tags from existing DRM-free EPUBs while keeping your chapters and cover."
+    subtitle="Clear out locked tiny text, broken dark mode, and awkward spacing from any DRM-free EPUB while keeping your chapters and cover intact."
   />
 
   <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">

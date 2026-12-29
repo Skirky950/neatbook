@@ -5,16 +5,16 @@ import { SITE } from '@/config/site';
 
 const faqs = [
   {
-    q: 'Can I convert multiple MOBI or AZW3 files to EPUB at once?',
-    a: 'Yes. Select or drag an entire folder of .mobi, .azw3, .prc, .fb2, .docx, or .epub files into the upload area. Neatbook opens Batch Mode, converts every book locally in your browser with your chosen theme, and bundles them into a single ZIP download.',
+    q: 'Can I convert hundreds of MOBI files to EPUB at once?',
+    a: 'Yes. Select or drag an entire folder of DRM-free .mobi, .azw3, .prc, .fb2, or .docx books into the upload box. Neatbook converts every book right in your browser—with no daily caps—and saves straight to a folder or a single ZIP download.',
   },
   {
     q: 'Why does Send to Kindle reject MOBI files now?',
-    a: 'Amazon discontinued .mobi uploads on Send to Kindle in favor of EPUB. Neatbook unpacks your legacy MOBI or KF8/AZW3 archive, strips broken inline styles, and outputs a clean EPUB 3 with both toc.xhtml and legacy toc.ncx.',
+    a: 'Amazon stopped accepting .mobi files through Send to Kindle in favor of EPUB. Neatbook converts your older MOBI files into clean EPUB books with working chapters, readable spacing, and repaired punctuation so they send cleanly.',
   },
   {
     q: 'Does this work with DRM-protected Kindle books?',
-    a: 'No. Neatbook only converts DRM-free .mobi, .azw3, and .prc files. If an encrypted file is included in a batch, Neatbook flags it automatically and continues converting the rest of your books.',
+    a: 'No. Neatbook only converts DRM-free books. If a protected file is mixed into a large folder, Neatbook flags it clearly and keeps converting the rest of your library.',
   },
 ];
 
@@ -41,18 +41,18 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Batch MOBI & AZW3 to EPUB Converter — Clean EPUB 3 Locally"
-  description="Convert DRM-free .mobi, .azw3, .kf8, .prc, .fb2, and .docx files to clean EPUB 3 ebooks one by one or in bulk, 100% locally in your browser with zero file limits."
+  title="MOBI to EPUB Converter — Free, Unlimited & Private"
+  description="Convert DRM-free MOBI and Kindle books to clean EPUB files one at a time or an entire folder at once. Runs free in your browser with zero uploads and no daily limits."
   canonicalPath="/mobi-to-epub"
   jsonLd={jsonLd}
 >
   <StudioApp
     client:load
     initialMode="mobi"
-    headlineBefore="Convert MOBI and AZW3 to "
+    headlineBefore="Convert MOBI to "
     headlineHighlight="clean"
     headlineAfter=" EPUB in bulk."
-    subtitle="Drop a single .mobi or an entire batch of DRM-free books. Neatbook unpacks, sanitizes legacy styles, applies your chosen theme, and downloads a ready-to-read ZIP locally."
+    subtitle="Drop one .mobi file or an entire folder of DRM-free books. Neatbook fixes messy spacing, repairs misplaced punctuation, finds chapters, and saves ready-to-read EPUBs straight to your device."
   />
 
   <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">

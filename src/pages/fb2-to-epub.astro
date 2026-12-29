@@ -5,16 +5,16 @@ import { SITE } from '@/config/site';
 
 const faqs = [
   {
-    q: 'Does Neatbook preserve FB2 covers, metadata, and chapters?',
-    a: 'Yes. Neatbook reads the FictionBook XML description block for title, author, language, and embedded base64 cover artwork, then maps each top-level section into clean EPUB 3 XHTML chapters with a matching table of contents.',
+    q: 'Will my FB2 book cover, author, and chapters stay intact?',
+    a: 'Yes. Neatbook reads the title, author, language, and embedded cover image from your FictionBook file, then turns every chapter section into a clean page with a working table of contents.',
   },
   {
-    q: 'What about Cyrillic or Windows-1251 encoded FB2 files?',
-    a: 'Neatbook inspects the XML encoding declaration and decodes UTF-8 and legacy codepages accurately before compiling strict UTF-8 XHTML chapters, so accented and Cyrillic characters display cleanly on Kindle, Kobo, and Apple Books.',
+    q: 'Does it handle Cyrillic and accented European text properly?',
+    a: 'Yes. Many FictionBook libraries use older Cyrillic or regional text encodings. Neatbook detects the original encoding automatically so accented letters, Cyrillic text, and quotation marks display cleanly on Kindle, Kobo, and Apple Books.',
   },
   {
-    q: 'Can I batch-convert a folder of FB2 books at once?',
-    a: 'Yes. Drop a folder containing dozens or hundreds of .fb2 files into the upload area. Neatbook converts every book locally in your browser with zero file-size caps and exports either directly to a folder or as a single ZIP.',
+    q: 'Can I convert a whole folder of FB2 books at once?',
+    a: 'Yes. Drop a folder with dozens or hundreds of .fb2 books into the upload box. Everything converts free in your browser with no file caps, and saves directly to a folder or a single ZIP archive.',
   },
 ];
 
@@ -41,8 +41,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="FB2 to EPUB Converter — Free Browser-Local FictionBook Tool"
-  description="Convert FictionBook (.fb2) files to clean, validated EPUB 3 ebooks with preserved covers, chapters, and UTF-8 encoding. Single files or bulk folders, 100% private in your browser."
+  title="FB2 to EPUB Converter — Free, Private FictionBook Tool"
+  description="Convert FictionBook (.fb2) ebooks to clean EPUB files for Kindle, Kobo, and Apple Books. Preserves covers, chapters, and Cyrillic or European text—free in your browser."
   canonicalPath="/fb2-to-epub"
   jsonLd={jsonLd}
 >
@@ -51,13 +51,46 @@ const jsonLd = [
     initialMode="fb2"
     headlineBefore="Convert FB2 books into "
     headlineHighlight="clean"
-    headlineAfter=" EPUB 3."
-    subtitle="Drop one FictionBook (.fb2) file or an entire library folder. Neatbook extracts covers, authors, and sections cleanly and exports ready-to-read EPUB 3 locally with zero uploads."
+    headlineAfter=" EPUBs."
+    subtitle="Drop one FictionBook (.fb2) file or an entire library folder. Neatbook keeps your cover, author details, chapters, and accented or Cyrillic text intact—with zero uploads."
   />
 
   <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">
     <h2 class="font-display border-b border-[#e5ddd2] pb-4 text-[32px] font-semibold tracking-[-0.02em] text-[#1f1814]">
-      FictionBook to EPUB details
+      Read FictionBook libraries on Kindle and Apple Books
+    </h2>
+    <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
+      <div class="border-t border-[#e5ddd2] pt-5">
+        <h3 class="font-display text-[21px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+          Covers and book details carried over
+        </h3>
+        <p class="mt-2 text-[15px] leading-[1.6] text-[#5a4d43]">
+          Title, author name, synopsis, and embedded cover images are extracted automatically so
+          your converted books look organized on Kindle and Kobo shelves.
+        </p>
+      </div>
+      <div class="border-t border-[#e5ddd2] pt-5">
+        <h3 class="font-display text-[21px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+          Clean chapters and multilingual text
+        </h3>
+        <p class="mt-2 text-[15px] leading-[1.6] text-[#5a4d43]">
+          Every FictionBook section becomes its own clean chapter, with Cyrillic and European
+          character sets decoded accurately before export.
+        </p>
+      </div>
+      <div class="border-t border-[#e5ddd2] pt-5">
+        <h3 class="font-display text-[21px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+          Convert one book or a full folder
+        </h3>
+        <p class="mt-2 text-[15px] leading-[1.6] text-[#5a4d43]">
+          Preview a single book live with custom typography, or drop a whole FB2 collection to
+          convert every title locally in one go.
+        </p>
+      </div>
+    </div>
+
+    <h2 class="font-display mt-16 border-b border-[#e5ddd2] pb-4 text-[32px] font-semibold tracking-[-0.02em] text-[#1f1814]">
+      Common FB2 questions
     </h2>
     <div class="mt-8 grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-3">
       {

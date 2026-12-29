@@ -588,8 +588,8 @@ export function StudioApp({
 
                 <div className="text-[16px] font-semibold text-[#1f1814]">
                   {heroBusy
-                    ? 'Reading and sanitizing file...'
-                    : 'Drop one book or a batch of files'}
+                    ? 'Opening and cleaning your file...'
+                    : 'Drop one book or a whole folder'}
                 </div>
                 <p className="mt-1.5 text-[14px] text-[#5a4d43]">
                   Supports {SUPPORTED_FORMATS_LABEL}

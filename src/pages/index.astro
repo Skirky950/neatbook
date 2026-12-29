@@ -6,24 +6,24 @@ import { SITE } from '@/config/site';
 
 const faqs = [
   {
-    q: 'Are manuscripts or EPUB files uploaded to a server?',
-    a: 'No. Parsing, HTML sanitization, CSS generation, and ZIP packaging execute locally in your browser. Nothing is transmitted over the network.',
+    q: 'Are my books or drafts uploaded to a server?',
+    a: 'No. Everything runs right inside your browser tab. Your files stay on your computer or phone and are never uploaded anywhere.',
   },
   {
-    q: 'Can I repair and re-theme an existing EPUB file?',
-    a: 'Yes. Drop any DRM-free .epub file into the upload area. Neatbook unpacks the chapters and cover, strips inline styles, and lets you apply a clean stylesheet.',
+    q: 'Can I fix the formatting on an existing EPUB book?',
+    a: 'Yes. Drop any DRM-free EPUB into the upload box. Neatbook clears out locked tiny fonts, uneven spacing, and broken dark mode while keeping your chapters and cover intact.',
   },
   {
-    q: 'Will exported files work on Kindle, Kobo, Apple Books, and Calibre?',
-    a: 'Yes. Every export writes an uncompressed root mimetype, strict XHTML chapters, dcterms:modified, EPUB 3 toc.xhtml, and a legacy toc.ncx fallback.',
+    q: 'Will my converted books work on Kindle, Kobo, Apple Books, and Calibre?',
+    a: 'Yes. Every export creates a standard EPUB with working chapters, a table of contents, and clean spacing so it opens reliably on Send to Kindle, Kobo, Apple Books, and Calibre.',
   },
   {
-    q: 'Can I convert a whole folder of MOBI, AZW3, DOCX, or FB2 files at once?',
-    a: 'Yes. Drag an entire library folder or select hundreds of DRM-free books in one go. Neatbook switches into streaming Batch Mode, converts every book locally with your chosen theme, and writes straight to a folder or downloads a clean ZIP archive.',
+    q: 'Can I convert a whole folder of MOBI, AZW3, Word, or FB2 files at once?',
+    a: 'Yes. Drag an entire folder or select hundreds of DRM-free books in one go. Neatbook converts every book locally with your chosen reading style and saves straight to a folder or a single ZIP file.',
   },
   {
-    q: 'Why build this instead of using Calibre or cloud converters?',
-    a: 'Cloud converters upload private books to remote servers and enforce tight daily file limits, while desktop suites require setup and preserve broken inline CSS. Neatbook converts and typesets unlimited DRM-free books straight in your browser for free.',
+    q: 'How is this different from CloudConvert or Calibre?',
+    a: 'Cloud converters upload your books to remote servers and stop you after a handful of files per day, while desktop apps take time to install and configure. Neatbook runs free in your browser with no file limits and lets you preview and tidy up each book before saving.',
   },
 ];
 
@@ -51,7 +51,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Neatbook — Free EPUB 3 Formatter & Batch MOBI/AZW3 Converter"
+  title="Neatbook — Free Ebook Converter & EPUB Cleaner"
   description={SITE.description}
   canonicalPath="/"
   jsonLd={jsonLd}
@@ -62,8 +62,8 @@ const jsonLd = [
     initialMode="default"
     headlineBefore="Turn messy files into "
     headlineHighlight="clean"
-    headlineAfter=" editions."
-    subtitle="Drop an EPUB, MOBI, AZW3, DOCX, FB2, Markdown, or HTML file—or a batch of books at once. Neatbook cleans formatting and typesets validated EPUB 3 locally in your browser."
+    headlineAfter=" ebooks."
+    subtitle="Convert MOBI, AZW3, Word, FB2, Markdown, HTML, or messy EPUBs into clean, easy-to-read books—one file or a whole folder at once. Free, unlimited, and completely private in your browser."
   />
 
   <!-- Feature Highlights (Bare Iconoir Duotone icons, zero rounded-square icon boxes) -->
@@ -112,11 +112,11 @@ const jsonLd = [
               />
             </svg>
             <h3 class="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814]">
-              Sanitization
+              Fixes messy formatting
             </h3>
             <p class="mt-2 text-[15px] leading-[1.6] text-[#5a4d43]">
-              DOMPurify and native XMLSerializer strip inline <code>style</code> attributes,
-              nested web divs, scripts, and unescaped entities so e-readers reflow text cleanly.
+              Clears out locked font sizes, broken dark mode, misplaced apostrophe symbols, and
+              cluttered line breaks so text resizes naturally on any screen.
             </p>
           </div>
 
@@ -152,12 +152,11 @@ const jsonLd = [
               />
             </svg>
             <h3 class="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814]">
-              Packaging
+              Ready for any e-reader
             </h3>
             <p class="mt-2 text-[15px] leading-[1.6] text-[#5a4d43]">
-              Uncompressed root <code>mimetype</code>, Dublin Core metadata, required
-              <code>dcterms:modified</code>, EPUB 3 <code>toc.xhtml</code>, and legacy
-              <code>toc.ncx</code>.
+              Builds clean chapters, a working table of contents, and book details so every file
+              opens smoothly on Send to Kindle, Kobo, Apple Books, and Calibre.
             </p>
           </div>
 
@@ -185,12 +184,11 @@ const jsonLd = [
               />
             </svg>
             <h3 class="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814]">
-              Flexible inputs
+              Convert 1 book or 1,000
             </h3>
             <p class="mt-2 text-[15px] leading-[1.6] text-[#5a4d43]">
-              Drop single books or batch-convert folders of DRM-free <code>.mobi</code>,{' '}
-              <code>.azw3</code>, <code>.fb2</code>, <code>.docx</code>, <code>.epub</code>,
-              Markdown, HTML, and plain text files.
+              Drop a single file or a whole folder of DRM-free MOBI, AZW3, Word (DOCX), FB2, EPUB,
+              Markdown, or HTML files. No daily caps or file-size paywalls.
             </p>
           </div>
 
@@ -220,11 +218,11 @@ const jsonLd = [
               />
             </svg>
             <h3 class="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814]">
-              Private by design
+              Stays on your device
             </h3>
             <p class="mt-2 text-[15px] leading-[1.6] text-[#5a4d43]">
-              Zero server uploads. Every file is parsed, styled, and packaged inside local browser
-              memory.
+              Zero server uploads and no account required. Your books and unpublished drafts are
+              converted entirely inside your browser.
             </p>
           </div>
         </div>
@@ -232,7 +230,7 @@ const jsonLd = [
 
       <div class="lg:col-span-4">
         <h2 class="font-display text-[32px] font-semibold leading-[1.16] tracking-[-0.02em] text-[#1f1814]">
-          Direct workflows
+          Popular converters
         </h2>
         <ul class="mt-8 divide-y divide-[#e5ddd2] border-y border-[#e5ddd2] text-[15px]">
           <li>
@@ -240,17 +238,26 @@ const jsonLd = [
               href="/mobi-to-epub"
               class="flex items-baseline justify-between py-4 transition hover:text-[#1b4d3e]"
             >
-              <span class="font-medium text-[#1f1814]">MOBI &amp; AZW3 to EPUB</span>
-              <span class="text-[14px] text-[#5a4d43]">Single or batch ZIP</span>
+              <span class="font-medium text-[#1f1814]">MOBI to EPUB</span>
+              <span class="text-[14px] text-[#5a4d43]">Old Kindle books</span>
             </a>
           </li>
           <li>
             <a
-              href="/markdown-to-epub"
+              href="/azw3-to-epub"
               class="flex items-baseline justify-between py-4 transition hover:text-[#1b4d3e]"
             >
-              <span class="font-medium text-[#1f1814]">Markdown to EPUB</span>
-              <span class="text-[14px] text-[#5a4d43]">Markdown drafts</span>
+              <span class="font-medium text-[#1f1814]">AZW3 to EPUB</span>
+              <span class="text-[14px] text-[#5a4d43]">Kindle KF8 files</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="/docx-to-epub"
+              class="flex items-baseline justify-between py-4 transition hover:text-[#1b4d3e]"
+            >
+              <span class="font-medium text-[#1f1814]">Word (DOCX) to EPUB</span>
+              <span class="text-[14px] text-[#5a4d43]">Word &amp; Google Docs</span>
             </a>
           </li>
           <li>
@@ -258,26 +265,17 @@ const jsonLd = [
               href="/clean-epub"
               class="flex items-baseline justify-between py-4 transition hover:text-[#1b4d3e]"
             >
-              <span class="font-medium text-[#1f1814]">Clean &amp; Re-Theme EPUB</span>
-              <span class="text-[14px] text-[#5a4d43]">Strip inline CSS</span>
+              <span class="font-medium text-[#1f1814]">Fix a Messy EPUB</span>
+              <span class="text-[14px] text-[#5a4d43]">Clean &amp; restyle</span>
             </a>
           </li>
           <li>
             <a
-              href="/html-to-epub"
+              href="/markdown-to-epub"
               class="flex items-baseline justify-between py-4 transition hover:text-[#1b4d3e]"
             >
-              <span class="font-medium text-[#1f1814]">HTML &amp; Web Articles</span>
-              <span class="text-[14px] text-[#5a4d43]">Strict XHTML</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href="/epub-themes"
-              class="flex items-baseline justify-between py-4 transition hover:text-[#1b4d3e]"
-            >
-              <span class="font-medium text-[#1f1814]">Theme Gallery</span>
-              <span class="text-[14px] text-[#5a4d43]">Reader styles</span>
+              <span class="font-medium text-[#1f1814]">Markdown &amp; HTML</span>
+              <span class="text-[14px] text-[#5a4d43]">Notes &amp; web articles</span>
             </a>
           </li>
         </ul>

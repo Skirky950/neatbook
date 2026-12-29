@@ -10,9 +10,9 @@ const isStaging = import.meta.env.PUBLIC_IS_STAGING === 'true';
 
 export const SITE = {
   name: 'Neatbook',
-  tagline: 'Turn messy files into clean modern ebooks — 100% in your browser.',
+  tagline: 'Convert, clean up, and preview ebooks right in your browser.',
   description:
-    'Convert MOBI, AZW3, DOCX, FB2, Markdown, HTML, or messy EPUBs into clean, validated EPUB 3 ebooks—one file or hundreds at once. Runs 100% locally in your browser with zero uploads or file limits.',
+    'Free browser-based ebook converter and cleaner. Turn MOBI, AZW3, Word (DOCX), FB2, Markdown, HTML, or messy EPUB files into clean books for Kindle, Kobo, and Apple Books—one file or a whole folder, with zero uploads.',
   url: 'https://neatbook.app',
   email: 'hello@neatbook.app',
   twitterHandle: '@neatbookapp',

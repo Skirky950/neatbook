@@ -14,14 +14,14 @@ export function runPreflight(project: BookProject): PreflightReport {
   if (project.metadata.title.trim() && project.metadata.author.trim()) {
     checks.push({
       id: 'metadata',
-      label: 'Dublin Core metadata',
+      label: 'Book details',
       status: 'pass',
       detail: `"${project.metadata.title.trim()}" by ${project.metadata.author.trim()} (${project.metadata.language || 'en'}).`,
     });
   } else {
     checks.push({
       id: 'metadata',
-      label: 'Dublin Core metadata',
+      label: 'Book details',
       status: 'warn',
       detail: 'Add both a book title and author name so e-readers shelve your book properly.',
     });
@@ -31,7 +31,7 @@ export function runPreflight(project: BookProject): PreflightReport {
   if (project.chapters.length === 0) {
     checks.push({
       id: 'chapters',
-      label: 'Chapter structure',
+      label: 'Chapters and table of contents',
       status: 'fail',
       detail: 'Add at least one chapter before exporting.',
     });
@@ -40,16 +40,16 @@ export function runPreflight(project: BookProject): PreflightReport {
     if (emptyCount > 0) {
       checks.push({
         id: 'chapters',
-        label: 'Chapter structure',
+        label: 'Chapters and table of contents',
         status: 'warn',
-        detail: `${project.chapters.length} chapters detected, but ${emptyCount} ${emptyCount === 1 ? 'appears' : 'appear'} empty.`,
+        detail: `${project.chapters.length} chapters found, but ${emptyCount} ${emptyCount === 1 ? 'appears' : 'appear'} empty.`,
       });
     } else {
       checks.push({
         id: 'chapters',
-        label: 'Chapter structure',
+        label: 'Chapters and table of contents',
         status: 'pass',
-        detail: `${project.chapters.length} clean ${project.chapters.length === 1 ? 'chapter' : 'chapters'} mapped to EPUB 3 Nav & NCX TOC.`,
+        detail: `${project.chapters.length} ${project.chapters.length === 1 ? 'chapter' : 'chapters'} linked to a working table of contents.`,
       });
     }
   }
@@ -59,42 +59,42 @@ export function runPreflight(project: BookProject): PreflightReport {
     hasCover
       ? {
           id: 'cover',
-          label: 'Cover artwork',
+          label: 'Cover image',
           status: 'pass',
-          detail: 'Cover image embedded with EPUB 3 cover-image property & Kindle fallback.',
+          detail: 'Cover image included for Kindle, Kobo, and Apple Books shelves.',
         }
       : {
           id: 'cover',
-          label: 'Cover artwork',
+          label: 'Cover image',
           status: 'warn',
-          detail: 'No cover uploaded yet. Optional, but recommended for Kindle & Kobo libraries.',
+          detail: 'No cover uploaded yet. Optional, though helpful in Kindle and Kobo libraries.',
         }
   );
 
-  // 4. XHTML & inline-style hygiene
+  // 4. Clean formatting check
   const hasInlineStyleLeak = project.chapters.some((ch) => /\sstyle="/i.test(ch.xhtmlBody));
   checks.push(
     hasInlineStyleLeak
       ? {
           id: 'sanitization',
-          label: 'Strict XHTML hygiene',
+          label: 'Clean formatting',
           status: 'warn',
-          detail: 'Inline style attributes detected; re-sanitizing will ensure consistent typography.',
+          detail: 'Some locked inline styles remain; re-cleaning will keep fonts and dark mode working smoothly.',
         }
       : {
           id: 'sanitization',
-          label: 'Strict XHTML hygiene',
+          label: 'Clean formatting',
           status: 'pass',
-          detail: 'Zero inline styles, strict self-closing XML tags, and escaped entities.',
+          detail: 'No locked font sizes, stray styling, or broken tags.',
         }
   );
 
-  // 5. EPUB 3 spec compliance
+  // 5. E-reader compatibility
   checks.push({
     id: 'spec',
-    label: 'EPUB 3.2 + NCX compatibility',
+    label: 'E-reader compatibility',
     status: 'pass',
-    detail: 'Uncompressed root mimetype, dcterms:modified timestamp, toc.xhtml & toc.ncx included.',
+    detail: 'Packaged cleanly for Send to Kindle, Kobo, Apple Books, and Calibre.',
   });
 
   return {

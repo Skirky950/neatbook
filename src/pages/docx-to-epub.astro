@@ -5,16 +5,16 @@ import { SITE } from '@/config/site';
 
 const faqs = [
   {
-    q: 'Are unpublished Word manuscripts uploaded to a server?',
-    a: 'Never. Neatbook unpacks your .docx archive and builds the EPUB 3 file directly inside your browser tab. Your draft never touches a remote server, making it safe for unpublished novels, client reports, and private research.',
+    q: 'Are unpublished Word drafts uploaded to a server?',
+    a: 'Never. Your .docx file is converted right inside your browser tab, so unpublished novels, client reports, and personal notes stay completely private on your device.',
   },
   {
-    q: 'How should I format chapters in Word or Google Docs before converting?',
-    a: 'Use built-in Heading 1 styles for chapter titles (or save your Google Doc via File > Download > Microsoft Word .docx). Neatbook splits each top-level heading into its own XHTML chapter, builds both EPUB 3 and legacy tables of contents, and strips Word’s cluttered inline font styles.',
+    q: 'How should I mark chapters in Word or Google Docs?',
+    a: 'Use the built-in Heading 1 style for each chapter title (in Google Docs, choose File > Download > Microsoft Word .docx). Neatbook turns each Heading 1 into its own chapter and builds the table of contents automatically.',
   },
   {
-    q: 'Will bold, italics, blockquotes, and lists carry over cleanly?',
-    a: 'Yes. Neatbook preserves semantic bold, italic, subheadings, lists, and paragraph structure while removing fixed point sizes, stray page margins, and hardcoded black text colors that break Dark Mode on Kindle and Kobo.',
+    q: 'Will bold, italics, quotes, and lists stay intact?',
+    a: 'Yes. Italics, bold text, subheadings, lists, and paragraphs carry over cleanly, while fixed page margins and tiny office font settings are cleared out so the book reads naturally on Kindle and Kobo.',
   },
 ];
 
@@ -22,7 +22,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: `${SITE.name} DOCX to EPUB 3 Converter`,
+    name: `${SITE.name} Word (DOCX) to EPUB Converter`,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Web',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -41,8 +41,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="DOCX to EPUB Converter — Turn Word Docs into Clean EPUB 3"
-  description="Convert Microsoft Word (.docx) and Google Docs manuscripts into clean, validated EPUB 3 ebooks locally in your browser. Zero uploads, automatic chapter splits, and reader-tested CSS."
+  title="Word (DOCX) to EPUB Converter — Free & Private"
+  description="Turn Microsoft Word (.docx) and Google Docs drafts into clean, readable EPUB ebooks right in your browser. Automatic chapters, live preview, and zero uploads."
   canonicalPath="/docx-to-epub"
   jsonLd={jsonLd}
 >
@@ -51,8 +51,8 @@ const jsonLd = [
     initialMode="docx"
     headlineBefore="Turn Word docs into "
     headlineHighlight="clean"
-    headlineAfter=" EPUB 3 books."
-    subtitle="Drop a .docx draft from Word, Google Docs, or LibreOffice. Neatbook strips messy office styling, splits chapters automatically, lets you preview live, and builds a ready-to-publish EPUB locally."
+    headlineAfter=" EPUB books."
+    subtitle="Drop a .docx file from Microsoft Word, Google Docs, or LibreOffice. Neatbook splits your chapters automatically, clears out clunky office styling, and lets you preview before downloading."
   />
 
   <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">

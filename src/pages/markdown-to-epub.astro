@@ -5,16 +5,16 @@ import { SITE } from '@/config/site';
 
 const faqs = [
   {
-    q: 'How does automatic chapter splitting work for Markdown?',
-    a: 'Any top-level heading (# Chapter Title) outside of fenced code blocks starts a new chapter in both toc.xhtml and legacy toc.ncx.',
+    q: 'How are chapters created from a Markdown file?',
+    a: 'Every main heading (# Chapter Title) automatically starts a new chapter and adds an entry to your book’s table of contents.',
   },
   {
-    q: 'Are code blocks, tables, and blockquotes preserved?',
-    a: 'Yes. GitHub-Flavored Markdown tables, fenced code blocks, inline code, lists, and blockquotes compile into clean semantic XHTML.',
+    q: 'Do tables, quotes, lists, and code blocks stay intact?',
+    a: 'Yes. Headings, bold and italic text, lists, blockquotes, tables, and code blocks carry over cleanly so they read comfortably on e-ink and tablets.',
   },
   {
-    q: 'Can I convert Obsidian or Notion exports for Kindle?',
-    a: 'Yes. Drop your exported .md file into the upload area, pick a theme, and export an EPUB 3 archive ready for Send to Kindle or Kobo.',
+    q: 'Can I convert Obsidian or Notion notes for Kindle?',
+    a: 'Yes. Drop your exported .md file into the upload box, pick a reading theme, preview the pages, and download an EPUB ready for Send to Kindle or Kobo.',
   },
 ];
 
@@ -41,8 +41,8 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Markdown to EPUB Converter — Clean EPUB 3 in Your Browser"
-  description="Convert Markdown (.md) files from Obsidian, Notion, or VS Code into clean EPUB 3 ebooks with automatic chapter splitting, live e-reader preview, and zero server uploads."
+  title="Markdown to EPUB Converter — Free & Private in Your Browser"
+  description="Turn Markdown (.md) notes from Obsidian, Notion, or any text editor into clean ebooks for Kindle and Kobo. Automatic chapters, live preview, and zero uploads."
   canonicalPath="/markdown-to-epub"
   jsonLd={jsonLd}
 >
@@ -51,8 +51,8 @@ const jsonLd = [
     initialMode="markdown"
     headlineBefore="Markdown to "
     headlineHighlight="clean"
-    headlineAfter=" Kindle-ready EPUB."
-    subtitle="Drop any .md draft from Obsidian, Notion, or Git. Top-level headings split automatically into chapters with zero Pandoc setup."
+    headlineAfter=" Kindle-ready ebooks."
+    subtitle="Drop any .md file from Obsidian, Notion, or your text editor. Main headings automatically become chapters—no extra software or command line needed."
   />
 
   <section class="mx-auto mt-20 max-w-[1380px] px-5 sm:px-8">

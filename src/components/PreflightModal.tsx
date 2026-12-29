@@ -45,7 +45,7 @@ export function PreflightModal({
         <div className="flex items-center justify-between border-b border-[#e5ddd2] px-6 py-4">
           <div>
             <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[#1f1814]">
-              EPUB 3 Preflight
+              Ready to export
             </h2>
             <p className="flex flex-wrap gap-x-3 text-[14px] tabular-nums text-[#5a4d43]">
               <span>{report.chapterCount} chapters</span>
