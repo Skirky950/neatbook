@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavArrowLeft, NavArrowRight, Refresh } from 'iconoir-react';
+import { getChapterDesign, svgToDataUrl } from '@/lib/epub/chapterDesigns';
 import { needsChapterNumberLabel } from '@/lib/epub/parsers';
 import { generateThemeCss, THEMES } from '@/lib/epub/themes';
 import type { BookProject } from '@/lib/epub/types';
@@ -306,14 +307,64 @@ export function ReaderPreview({
                   )
                 ) : chapter ? (
                   <div className="epub-preview-canvas min-h-full">
-                    <header className="chapter-header">
-                      {needsChapterNumberLabel(chapter.title || '') && (
-                        <span className="chapter-label">Chapter {safeIndex + 1}</span>
-                      )}
-                      <h1 className="chapter-title">
-                        {chapter.title || `Chapter ${safeIndex + 1}`}
-                      </h1>
-                    </header>
+                    {(() => {
+                      const design = getChapterDesign(project.typography.headingStyle);
+                      const hasDecor = Boolean(design.topSvg || design.bottomSvg || design.hasFrame);
+                      return (
+                        <>
+                          <header className={`chapter-header chapter-style-${design.id}`}>
+                            {design.topSvg && (
+                              <img
+                                className="chapter-ornament chapter-ornament-top"
+                                src={svgToDataUrl(design.topSvg)}
+                                alt=""
+                                aria-hidden="true"
+                              />
+                            )}
+                            {hasDecor ? (
+                              <div className="chapter-header-inner">
+                                {needsChapterNumberLabel(chapter.title || '') && (
+                                  <span className="chapter-label">Chapter {safeIndex + 1}</span>
+                                )}
+                                <h1 className="chapter-title">
+                                  {chapter.title || `Chapter ${safeIndex + 1}`}
+                                </h1>
+                                {design.hasDivider && (
+                                  <span className="chapter-divider" aria-hidden="true" />
+                                )}
+                              </div>
+                            ) : (
+                              <>
+                                {needsChapterNumberLabel(chapter.title || '') && (
+                                  <span className="chapter-label">Chapter {safeIndex + 1}</span>
+                                )}
+                                <h1 className="chapter-title">
+                                  {chapter.title || `Chapter ${safeIndex + 1}`}
+                                </h1>
+                              </>
+                            )}
+                            {design.bottomSvg && (
+                              <img
+                                className="chapter-ornament chapter-ornament-bottom"
+                                src={svgToDataUrl(design.bottomSvg)}
+                                alt=""
+                                aria-hidden="true"
+                              />
+                            )}
+                          </header>
+                          {project.typography.chapterPageBreak && (
+                            <div
+                              className="my-4 flex items-center gap-2 text-[10px] opacity-45"
+                              aria-hidden="true"
+                            >
+                              <span className="h-px flex-1 border-t border-dashed border-current" />
+                              <span>New page on e-reader</span>
+                              <span className="h-px flex-1 border-t border-dashed border-current" />
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
                     <div dangerouslySetInnerHTML={{ __html: chapter.xhtmlBody }} />
                   </div>
                 ) : (

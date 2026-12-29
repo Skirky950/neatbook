@@ -7,7 +7,14 @@ export type ThemeId =
   | 'technical-code';
 
 export type ParagraphStyle = 'book-indent' | 'block-spaced';
-export type HeadingStyle = 'classic-centered' | 'editorial-left' | 'numbered-minimal';
+export type HeadingStyle =
+  | 'classic-centered'
+  | 'editorial-left'
+  | 'numbered-minimal'
+  | 'circuit-frame'
+  | 'bookplate-frame'
+  | 'celestial-line'
+  | 'monograph-rule';
 export type SceneBreakStyle = 'asterisks' | 'rule' | 'fleuron';
 export type DeviceProfile = 'universal' | 'kindle' | 'kobo';
 export type ContentFormat = 'markdown' | 'html' | 'text';
@@ -18,6 +25,7 @@ export interface TypographySettings {
   marginPercent: number;
   paragraphStyle: ParagraphStyle;
   headingStyle: HeadingStyle;
+  chapterPageBreak?: boolean;
   dropCaps: boolean;
   sceneBreak: SceneBreakStyle;
   justifyText: boolean;

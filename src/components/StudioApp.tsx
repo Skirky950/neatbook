@@ -820,7 +820,7 @@ export function StudioApp({
                 </button>
 
                 {openDropdown === 'typography' && (
-                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-[10px] border border-[#e5ddd2] bg-white p-4 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-80">
+                  <div className="soft-float studio-scroll fixed inset-x-4 top-20 z-50 max-h-[78vh] overflow-y-auto rounded-[10px] border border-[#e5ddd2] bg-white p-4 shadow-2xl lg:absolute lg:inset-x-auto lg:right-0 lg:top-full lg:mt-2 lg:w-[348px]">
                     <div className="mb-2 flex justify-end lg:hidden">
                       <button
                         type="button"

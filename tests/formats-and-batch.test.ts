@@ -538,4 +538,49 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
     const unpacked = await JSZip.loadAsync(built.bytes);
     expect(unpacked.file('neatbook-epubs-2026-12-17/a.epub')).not.toBeNull();
   });
+
+  it('embeds Kindle-safe SVG ornaments and page-break CSS for ornamental chapter page designs', async () => {
+    const compiled = await compileEpub({
+      metadata: {
+        title: 'The Shopping Expedition',
+        author: 'A. Writer',
+        language: 'en',
+        description: '',
+        publisher: '',
+        identifier: 'urn:uuid:test-chapter-design',
+      },
+      chapters: [
+        {
+          id: 'ch_1',
+          title: 'Part 2: The Shopping Expedition',
+          rawContent: 'Opening paragraph.',
+          contentFormat: 'text',
+          xhtmlBody: '<p>Opening paragraph.</p>',
+          wordCount: 2,
+        },
+      ],
+      themeId: 'classic-serif',
+      typography: {
+        ...DEFAULT_TYPOGRAPHY,
+        headingStyle: 'circuit-frame',
+        chapterPageBreak: true,
+      },
+    });
+
+    const outZip = await JSZip.loadAsync(compiled.uint8Array);
+    expect(outZip.file('OEBPS/Images/chapter-ornament-top.svg')).not.toBeNull();
+    expect(outZip.file('OEBPS/Images/chapter-ornament-bottom.svg')).not.toBeNull();
+
+    const opf = await outZip.file('OEBPS/content.opf')!.async('string');
+    expect(opf).toContain('href="Images/chapter-ornament-top.svg" media-type="image/svg+xml"');
+    expect(opf).toContain('href="Images/chapter-ornament-bottom.svg" media-type="image/svg+xml"');
+
+    const ch1 = await outZip.file('OEBPS/Text/chapter_001.xhtml')!.async('string');
+    expect(ch1).toContain('chapter-style-circuit-frame');
+    expect(ch1).toContain('src="../Images/chapter-ornament-top.svg"');
+    expect(ch1).toContain('src="../Images/chapter-ornament-bottom.svg"');
+
+    const css = await outZip.file('OEBPS/Styles/theme.css')!.async('string');
+    expect(css).toContain('page-break-after: always;');
+  });
 });

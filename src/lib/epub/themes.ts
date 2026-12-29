@@ -1,4 +1,5 @@
 import { SITE } from '@/config/site';
+import { generateChapterDesignCss } from './chapterDesigns';
 import type { ThemeDefinition, ThemeId, TypographySettings } from './types';
 
 export const DEFAULT_TYPOGRAPHY: TypographySettings = {
@@ -7,6 +8,7 @@ export const DEFAULT_TYPOGRAPHY: TypographySettings = {
   marginPercent: 6,
   paragraphStyle: 'book-indent',
   headingStyle: 'classic-centered',
+  chapterPageBreak: false,
   dropCaps: true,
   sceneBreak: 'asterisks',
   justifyText: true,
@@ -234,64 +236,10 @@ p {
   text-indent: 0;
 }`;
 
-  const headingRules =
-    typography.headingStyle === 'classic-centered'
-      ? `
-.chapter-header {
-  text-align: center;
-  margin: 1.8em 0 1.6em 0;
-}
-.chapter-label {
-  font-size: 0.72em;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  opacity: 0.65;
-  margin-bottom: 0.45em;
-  display: block;
-}
-h1.chapter-title {
-  font-size: 1.8em;
-  line-height: 1.2;
-  margin: 0;
-}`
-      : typography.headingStyle === 'editorial-left'
-        ? `
-.chapter-header {
-  text-align: left;
-  margin: 1.4em 0 1.5em 0;
-  padding-bottom: 0.7em;
-  border-bottom: 1px solid currentColor;
-}
-.chapter-label {
-  font-size: 0.74em;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  opacity: 0.65;
-  margin-bottom: 0.35em;
-  display: block;
-}
-h1.chapter-title {
-  font-size: 1.85em;
-  line-height: 1.15;
-  margin: 0;
-}`
-        : `
-.chapter-header {
-  text-align: left;
-  margin: 1.5em 0 1.4em 0;
-}
-.chapter-label {
-  font-size: 0.9em;
-  font-weight: 700;
-  opacity: 0.55;
-  margin-bottom: 0.25em;
-  display: block;
-}
-h1.chapter-title {
-  font-size: 1.65em;
-  line-height: 1.25;
-  margin: 0;
-}`;
+  const headingRules = generateChapterDesignCss(
+    typography.headingStyle,
+    Boolean(typography.chapterPageBreak)
+  );
 
   const dropCapRules = typography.dropCaps
     ? `

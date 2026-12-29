@@ -1,3 +1,4 @@
+import { getChapterDesign } from './chapterDesigns';
 import { needsChapterNumberLabel } from './parsers';
 import { escapeXml } from './sanitizer';
 import { generateThemeCss } from './themes';
@@ -123,6 +124,24 @@ export async function compileEpub(project: BookProject): Promise<CompiledEpub> {
     spineEntries.push('    <itemref idref="cover-page" linear="yes"/>');
   }
 
+  // 4b. Optional chapter opener SVG ornaments (reused across all chapters, ~3 KB total)
+  const chapterDesign = getChapterDesign(project.typography.headingStyle);
+  const topOrnamentHref = chapterDesign.topSvg ? 'Images/chapter-ornament-top.svg' : null;
+  const bottomOrnamentHref = chapterDesign.bottomSvg ? 'Images/chapter-ornament-bottom.svg' : null;
+
+  if (chapterDesign.topSvg && topOrnamentHref) {
+    oebps.folder('Images')!.file('chapter-ornament-top.svg', chapterDesign.topSvg);
+    manifestEntries.push(
+      `    <item id="chapter-ornament-top" href="${topOrnamentHref}" media-type="image/svg+xml"/>`
+    );
+  }
+  if (chapterDesign.bottomSvg && bottomOrnamentHref) {
+    oebps.folder('Images')!.file('chapter-ornament-bottom.svg', chapterDesign.bottomSvg);
+    manifestEntries.push(
+      `    <item id="chapter-ornament-bottom" href="${bottomOrnamentHref}" media-type="image/svg+xml"/>`
+    );
+  }
+
   // 5. Chapter XHTML documents
   const chapters =
     project.chapters.length > 0
@@ -145,8 +164,25 @@ export async function compileEpub(project: BookProject): Promise<CompiledEpub> {
     const chapterTitle = chapter.title.trim() || `Chapter ${num}`;
     const safeTitle = escapeXml(chapterTitle);
     const labelHtml = needsChapterNumberLabel(chapterTitle)
-      ? `\n      <span class="chapter-label">Chapter ${num}</span>`
+      ? `\n        <span class="chapter-label">Chapter ${num}</span>`
       : '';
+    const dividerHtml = chapterDesign.hasDivider
+      ? '\n        <span class="chapter-divider"></span>'
+      : '';
+    const topImgHtml = topOrnamentHref
+      ? `\n      <img class="chapter-ornament chapter-ornament-top" src="../${topOrnamentHref}" alt=""/>`
+      : '';
+    const bottomImgHtml = bottomOrnamentHref
+      ? `\n      <img class="chapter-ornament chapter-ornament-bottom" src="../${bottomOrnamentHref}" alt=""/>`
+      : '';
+    const headerBody =
+      topOrnamentHref || bottomOrnamentHref || chapterDesign.hasFrame
+        ? `${topImgHtml}
+      <div class="chapter-header-inner">${labelHtml}
+        <h1 class="chapter-title">${safeTitle}</h1>${dividerHtml}
+      </div>${bottomImgHtml}`
+        : `${labelHtml}
+      <h1 class="chapter-title">${safeTitle}</h1>`;
 
     const chapterXhtml = `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
@@ -158,8 +194,7 @@ export async function compileEpub(project: BookProject): Promise<CompiledEpub> {
 </head>
 <body>
   <section epub:type="chapter" id="${id}">
-    <header class="chapter-header">${labelHtml}
-      <h1 class="chapter-title">${safeTitle}</h1>
+    <header class="chapter-header chapter-style-${escapeXml(chapterDesign.id)}">${headerBody}
     </header>
     ${chapter.xhtmlBody}
   </section>
