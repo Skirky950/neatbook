@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neatbook Style Tile</title>
+  <style>
+    /* Self-hosted fonts only — zero external font CDNs */
+    @font-face {
+      font-family: "Bodoni Moda";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("./fonts/bodoni-moda-latin-ext-600-normal.woff2") format("woff2");
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "Bodoni Moda";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("./fonts/bodoni-moda-latin-600-normal.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "Host Grotesk";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("./fonts/host-grotesk-latin-ext-400-normal.woff2") format("woff2");
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "Host Grotesk";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("./fonts/host-grotesk-latin-400-normal.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "Host Grotesk";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("./fonts/host-grotesk-latin-ext-500-normal.woff2") format("woff2");
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "Host Grotesk";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("./fonts/host-grotesk-latin-500-normal.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "Host Grotesk";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("./fonts/host-grotesk-latin-ext-600-normal.woff2") format("woff2");
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "Host Grotesk";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("./fonts/host-grotesk-latin-600-normal.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    :root {
+      --paper: #F6F1E7;
+      --folio: #FDFBF7;
+      --linen: #EBE3D5;
+      --espresso: #1F1814;
+      --walnut: #5A4D43;
+      --rule: #D9CEBE;
+      --emerald: #1B4D3E;
+      --emerald-deep: #133A2E;
+      --oxblood: #8C3427;
+      --brass: #A87B32;
+      --ochre-text: #7D5618;
+      --font-heading: "Bodoni Moda", serif;
+      --font-body: "Host Grotesk", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--espresso);
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Warm subtle paper ambient washes inspired by library lamplight */
+    .ambient {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 520px;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+    .ambient::before,
+    .ambient::after {
+      content: "";
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(120px);
+    }
+    .ambient::before {
+      width: 500px;
+      height: 420px;
+      top: -150px;
+      right: 4%;
+      background: radial-gradient(circle, rgba(27, 77, 62, 0.14), transparent 72%);
+    }
+    .ambient::after {
+      width: 460px;
+      height: 400px;
+      top: -120px;
+      left: 2%;
+      background: radial-gradient(circle, rgba(168, 123, 50, 0.16), transparent 74%);
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 44px 28px 96px;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-style: normal;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--espresso);
+    }
+
+    p {
+      margin: 0;
+      max-width: 75ch;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: var(--emerald);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+      text-decoration-color: rgba(27, 77, 62, 0.4);
+      transition: color 140ms ease, text-decoration-color 140ms ease;
+    }
+    a:hover {
+      color: var(--emerald-deep);
+      text-decoration-color: var(--emerald-deep);
+    }
+
+    /* Top masthead */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-name {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 30px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    .brand-note {
+      font-size: 14px;
+      color: var(--walnut);
+      margin-top: 3px;
+    }
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--walnut);
+    }
+
+    section {
+      margin-top: 64px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 28px;
+    }
+    .section-head h2 {
+      font-size: 32px;
+      line-height: 1.15;
+    }
+    .section-desc {
+      font-size: 15px;
+      color: var(--walnut);
+      max-width: 58ch;
+    }
+
+    /* Swatches */
+    .palette-group-title {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--walnut);
+      margin: 24px 0 12px;
+    }
+    .palette-group-title:first-of-type {
+      margin-top: 0;
+    }
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 16px;
+    }
+    .swatch {
+      background: var(--folio);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(31, 24, 20, 0.08);
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+    .swatch:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -14px rgba(31, 24, 20, 0.18);
+    }
+    .swatch-fill {
+      height: 88px;
+      position: relative;
+    }
+    .swatch-contrast {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.9;
+    }
+    .swatch-meta {
+      padding: 12px 14px 14px;
+    }
+    .swatch-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--espresso);
+    }
+    .swatch-hex {
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--walnut);
+      margin-top: 2px;
+    }
+    .swatch-role {
+      font-size: 13px;
+      color: var(--emerald);
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+
+    /* Semantic states */
+    .states {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .state-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .state-row-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .state-ok {
+      background: var(--folio);
+      border: 1px solid var(--rule);
+    }
+    .state-note {
+      background: rgba(168, 123, 50, 0.10);
+      border: 1px solid rgba(168, 123, 50, 0.30);
+    }
+    .state-err {
+      background: rgba(140, 52, 39, 0.08);
+      border: 1px solid rgba(140, 52, 39, 0.28);
+    }
+    .state-sub {
+      font-size: 13px;
+      color: var(--walnut);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Typography showcase */
+    .type-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) minmax(360px, 1.45fr);
+      gap: 40px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .type-layout { grid-template-columns: 1fr; }
+    }
+    .specimen-box {
+      padding: 28px;
+      background: var(--folio);
+      border-radius: 10px;
+      border: 1px solid rgba(31, 24, 20, 0.08);
+      box-shadow: 0 14px 34px -16px rgba(31, 24, 20, 0.10);
+    }
+    .family-block + .family-block {
+      margin-top: 26px;
+      padding-top: 26px;
+      border-top: 1px solid var(--rule);
+    }
+    .family-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--emerald);
+      margin-bottom: 6px;
+    }
+    .family-sample-heading {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 40px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+    .family-sample-body {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 34px;
+      line-height: 1.15;
+    }
+    .weight-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--walnut);
+      font-variant-numeric: tabular-nums;
+    }
+    .scale-row {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .scale-row:first-child { padding-top: 0; }
+    .scale-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .scale-spec {
+      font-size: 13px;
+      color: var(--walnut);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+    .body-measure-demo {
+      font-size: 17px;
+      line-height: 1.5;
+      max-width: 75ch;
+      color: var(--espresso);
+    }
+    .tabular-demo {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-val {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--espresso);
+    }
+    .stat-lbl {
+      font-size: 14px;
+      color: var(--walnut);
+    }
+
+    /* Iconography rules showcase */
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+    }
+    .icon-panel {
+      padding: 24px 0;
+      border-top: 1px solid var(--rule);
+    }
+    .icon-panel h3 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .icon-panel p {
+      font-size: 15px;
+      color: var(--walnut);
+      margin-bottom: 18px;
+    }
+    .icon-pair-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .icon-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--espresso);
+    }
+    .pair-14 { font-size: 14px; font-weight: 500; }
+    .pair-16 { font-size: 16px; font-weight: 500; }
+    .icon-note {
+      font-size: 13px;
+      color: var(--walnut);
+      margin-left: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Feature highlight row (duotone, NO tinted rounded square!) */
+    .feature-highlights {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 28px;
+      margin-top: 24px;
+    }
+    .feature-item {
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+    .feature-icon {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--emerald);
+    }
+    .feature-item h3 {
+      font-size: 21px;
+      margin-bottom: 6px;
+    }
+    .feature-item p {
+      font-size: 15px;
+      color: var(--walnut);
+      line-height: 1.5;
+    }
+
+    /* Controls & live editorial composition */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font-family: var(--font-body);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .btn-sm {
+      font-size: 14px;
+      padding: 8px 14px;
+    }
+    .btn-md {
+      font-size: 16px;
+      padding: 10px 18px;
+    }
+    .btn-primary {
+      background: var(--emerald);
+      color: var(--folio);
+    }
+    .btn-primary:hover {
+      background: var(--emerald-deep);
+    }
+    .btn-secondary {
+      background: var(--linen);
+      color: var(--espresso);
+    }
+    .btn-secondary:hover {
+      background: #E2D8C7;
+    }
+    .btn-ghost {
+      background: var(--folio);
+      color: var(--espresso);
+      border-color: var(--rule);
+    }
+    .btn-ghost:hover {
+      border-color: var(--walnut);
+    }
+    .btn-oxblood {
+      background: var(--oxblood);
+      color: var(--folio);
+    }
+    .btn-icon-only {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      justify-content: center;
+      background: var(--folio);
+      color: var(--espresso);
+      border: 1px solid var(--rule);
+    }
+
+    /* Editorial preview mock */
+    .editorial-stage {
+      margin-top: 28px;
+      background: var(--folio);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 36px;
+      box-shadow: 0 14px 34px -16px rgba(31, 24, 20, 0.10);
+    }
+    .mini-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 32px;
+    }
+    .mini-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+    }
+    .mini-nav-links a {
+      text-decoration: none;
+      color: var(--walnut);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-nav-links a:hover {
+      color: var(--espresso);
+    }
+    .hero-demo {
+      display: grid;
+      grid-template-columns: minmax(280px, 1.15fr) minmax(260px, 0.85fr);
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .hero-demo { grid-template-columns: 1fr; }
+    }
+    .hero-demo h1 {
+      font-size: 46px;
+      line-height: 1.08;
+      margin-bottom: 16px;
+    }
+    .hero-demo p {
+      font-size: 17px;
+      line-height: 1.5;
+      color: var(--walnut);
+      margin-bottom: 22px;
+    }
+    .reader-card {
+      background: var(--espresso);
+      color: var(--paper);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .reader-screen {
+      background: var(--paper);
+      color: var(--espresso);
+      border-radius: 6px;
+      padding: 24px 22px;
+      border: 1px solid rgba(31, 24, 20, 0.14);
+    }
+    .reader-screen h3 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    .reader-screen p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--espresso);
+    }
+    .reader-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 12px;
+      color: rgba(246, 241, 231, 0.72);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Rules audit table */
+    .rules-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px;
+    }
+    .rule-col {
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+    }
+    .rule-col h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    .rule-col ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--walnut);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .rule-col li + li {
+      margin-top: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--espresso);
+      color: var(--folio);
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0;
+      transition: opacity 150ms ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="masthead">
+      <div class="brand-lockup">
+        <svg width="40" height="40" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="10" fill="#1F1814" />
+          <rect x="15" y="12" width="34" height="40" rx="3" stroke="#F6F1E7" stroke-width="2.4" />
+          <line x1="24" y1="12" x2="24" y2="52" stroke="#1B4D3E" stroke-width="3" />
+          <path d="M29 12V25L32.5 22.5L36 25V12" fill="#8C3427" />
+          <rect x="29" y="31" width="14" height="2.4" rx="1" fill="#F6F1E7" />
+          <rect x="29" y="38" width="10" height="2.4" rx="1" fill="#A87B32" />
+        </svg>
+        <div>
+          <div class="brand-name">Neatbook Style Tile</div>
+          <div class="brand-note">Editorial library palette, self-hosted Bodoni Moda and Host Grotesk, Iconoir iconography</div>
+        </div>
+      </div>
+      <div class="masthead-meta tabular">
+        <span>Click any swatch to copy hex</span>
+        <span>Figma vector: neatbook-style-tile.svg</span>
+        <span>Revision 2026-12-16</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="section-head">
+        <h2>Color Palette</h2>
+        <p class="section-desc">Drawn from classic reading rooms: uncoated rag paper, walnut woodwork, green glass banker's lamps, oxblood cloth bindings, and gilt spine brass.</p>
+      </div>
+
+      <div class="palette-group-title">Paper and Surfaces</div>
+      <div class="swatches">
+        <div class="swatch" onclick="copy('#F6F1E7')">
+          <div class="swatch-fill" style="background:#F6F1E7;border-bottom:1px solid #D9CEBE"><span class="swatch-contrast" style="color:#1F1814">Canvas</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Archival Paper</div>
+            <div class="swatch-hex">#F6F1E7</div>
+            <div class="swatch-role">Primary page canvas</div>
+          </div>
+        </div>
+        <div class="swatch" onclick="copy('#FDFBF7')">
+          <div class="swatch-fill" style="background:#FDFBF7;border-bottom:1px solid #D9CEBE"><span class="swatch-contrast" style="color:#1F1814">Elevated</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Folio White</div>
+            <div class="swatch-hex">#FDFBF7</div>
+            <div class="swatch-role">Popovers, reader stage, inputs</div>
+          </div>
+        </div>
+        <div class="swatch" onclick="copy('#EBE3D5')">
+          <div class="swatch-fill" style="background:#EBE3D5"><span class="swatch-contrast" style="color:#1F1814">Quiet fill</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Linen Wash</div>
+            <div class="swatch-hex">#EBE3D5</div>
+            <div class="swatch-role">Secondary buttons and hover bands</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="palette-group-title">Ink and Binding Structure</div>
+      <div class="swatches">
+        <div class="swatch" onclick="copy('#1F1814')">
+          <div class="swatch-fill" style="background:#1F1814"><span class="swatch-contrast" style="color:#F6F1E7">15.4:1 AAA</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Espresso Ink</div>
+            <div class="swatch-hex">#1F1814</div>
+            <div class="swatch-role">Headings, body copy, reader bezel</div>
+          </div>
+        </div>
+        <div class="swatch" onclick="copy('#5A4D43')">
+          <div class="swatch-fill" style="background:#5A4D43"><span class="swatch-contrast" style="color:#F6F1E7">7.2:1 AAA</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Walnut Umber</div>
+            <div class="swatch-hex">#5A4D43</div>
+            <div class="swatch-role">Secondary prose and captions</div>
+          </div>
+        </div>
+        <div class="swatch" onclick="copy('#D9CEBE')">
+          <div class="swatch-fill" style="background:#D9CEBE"><span class="swatch-contrast" style="color:#1F1814">Divider</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Sepia Rule</div>
+            <div class="swatch-hex">#D9CEBE</div>
+            <div class="swatch-role">Hairlines and subtle outlines</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="palette-group-title">Library Accents</div>
+      <div class="swatches">
+        <div class="swatch" onclick="copy('#1B4D3E')">
+          <div class="swatch-fill" style="background:#1B4D3E"><span class="swatch-contrast" style="color:#FDFBF7">9.4:1 AAA</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Banker's Emerald</div>
+            <div class="swatch-hex">#1B4D3E</div>
+            <div class="swatch-role">Primary CTA, links, active states</div>
+          </div>
+        </div>
+        <div class="swatch" onclick="copy('#133A2E')">
+          <div class="swatch-fill" style="background:#133A2E"><span class="swatch-contrast" style="color:#FDFBF7">12.1:1 AAA</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Deep Forest</div>
+            <div class="swatch-hex">#133A2E</div>
+            <div class="swatch-role">Primary hover and pressed state</div>
+          </div>
+        </div>
+        <div class="swatch" onclick="copy('#8C3427')">
+          <div class="swatch-fill" style="background:#8C3427"><span class="swatch-contrast" style="color:#FDFBF7">6.7:1 AA+</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Oxblood Cloth</div>
+            <div class="swatch-hex">#8C3427</div>
+            <div class="swatch-role">Bookmark ribbon, errors, warm focus</div>
+          </div>
+        </div>
+        <div class="swatch" onclick="copy('#A87B32')">
+          <div class="swatch-fill" style="background:#A87B32"><span class="swatch-contrast" style="color:#FDFBF7">Gilt accent</span></div>
+          <div class="swatch-meta">
+            <div class="swatch-name">Antique Brass</div>
+            <div class="swatch-hex">#A87B32</div>
+            <div class="swatch-role">Duotone tint, notes, brass highlights</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="states">
+        <div class="state-row state-ok">
+          <div class="state-row-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="#1B4D3E" aria-hidden="true">
+              <path d="M7 12.5L10 15.5L17 8.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div>
+              <strong>Valid EPUB package</strong>
+              <div class="state-sub">Quiet Folio White row with Sepia Rule</div>
+            </div>
+          </div>
+          <span style="color:#1B4D3E;font-weight:600">Passed</span>
+        </div>
+
+        <div class="state-row state-note">
+          <div class="state-row-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="#7D5618" aria-hidden="true">
+              <path d="M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z" stroke-linecap="round" />
+              <path d="M12 9V13" stroke-linecap="round" />
+              <path d="M12 17.01L12.01 16.9989" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div>
+              <strong>Missing cover image</strong>
+              <div class="state-sub">Antique Brass 10% fill, 30% border</div>
+            </div>
+          </div>
+          <span style="color:#7D5618;font-weight:600">Note</span>
+        </div>
+
+        <div class="state-row state-err">
+          <div class="state-row-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="#8C3427" aria-hidden="true">
+              <path d="M9.17218 14.8284L12.0006 12M14.829 9.17157L12.0006 12M12.0006 12L9.17218 9.17157M12.0006 12L14.829 14.8284" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div>
+              <strong>Unclosed XHTML tag</strong>
+              <div class="state-sub">Oxblood Cloth 8% fill, 28% border</div>
+            </div>
+          </div>
+          <span style="color:#8C3427;font-weight:600">Error</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Typography</h2>
+        <p class="section-desc">Two self-hosted families only. Bodoni Moda 600 roman for headings and Host Grotesk at 17px (1.5 line-height, 75ch maximum measure) for body prose and tabular figures.</p>
+      </div>
+
+      <div class="type-layout">
+        <div class="specimen-box">
+          <div class="family-block">
+            <div class="family-label">Headings (self-hosted woff2)</div>
+            <div class="family-sample-heading">Bodoni Moda</div>
+            <div class="weight-strip">
+              <span style="font-family:var(--font-heading);font-weight:600;color:var(--espresso)">SemiBold 600</span>
+              <span>Tracking -0.02em</span>
+              <span>Roman only (never italic emphasis)</span>
+            </div>
+          </div>
+
+          <div class="family-block">
+            <div class="family-label">Body and Interface (self-hosted woff2)</div>
+            <div class="family-sample-body">Host Grotesk</div>
+            <div class="weight-strip">
+              <span style="font-weight:400;color:var(--espresso)">Regular 400</span>
+              <span style="font-weight:500;color:var(--espresso)">Medium 500</span>
+              <span style="font-weight:600;color:var(--espresso)">SemiBold 600</span>
+            </div>
+          </div>
+
+          <div class="family-block">
+            <div class="family-label">Tabular Numerals (zero monospace)</div>
+            <div class="tabular-demo">
+              <div>
+                <div class="stat-val">14,820</div>
+                <div class="stat-lbl">Words typeset</div>
+              </div>
+              <div>
+                <div class="stat-val">6 / 6</div>
+                <div class="stat-lbl">Chapters valid</div>
+              </div>
+              <div>
+                <div class="stat-val">2026-12-16</div>
+                <div class="stat-lbl">Export date</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="specimen-box">
+          <div class="scale-row">
+            <div class="scale-spec">Heading 1, Bodoni Moda 600, 52px, line-height 1.08, tracking -0.02em</div>
+            <h1 style="font-size:48px;line-height:1.08">Clean editions from messy drafts.</h1>
+          </div>
+
+          <div class="scale-row">
+            <div class="scale-spec">Heading 2, Bodoni Moda 600, 32px, line-height 1.16, tracking -0.02em</div>
+            <h2 style="font-size:32px;line-height:1.16">Typeset for real e-ink hardware</h2>
+          </div>
+
+          <div class="scale-row">
+            <div class="scale-spec">Heading 3, Bodoni Moda 600, 22px, line-height 1.24, tracking -0.02em</div>
+            <h3 style="font-size:22px;line-height:1.24">Preserving chapters, footnotes, and scene breaks</h3>
+          </div>
+
+          <div class="scale-row">
+            <div class="scale-spec">Body prose, Host Grotesk 400, 17px, line-height 1.5, max-width 75ch</div>
+            <p class="body-measure-demo">
+              Drop a legacy EPUB, Markdown manuscript, or raw HTML export into the workspace. Neatbook removes broken inline styles, validates XHTML markup, and compiles a clean EPUB 3 file directly inside browser memory without uploading your manuscript to a server.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Iconography and Controls</h2>
+        <p class="section-desc">Iconoir Icons imported by name. Regular stroke for navigation and buttons, duotone reserved exclusively for bare feature highlights without tinted square containers.</p>
+      </div>
+
+      <div class="controls-row">
+        <button class="btn btn-md btn-primary" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M6 20L18 20" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 4V16M12 16L15.5 12.5M12 16L8.5 12.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Export EPUB
+        </button>
+
+        <button class="btn btn-sm btn-secondary" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M6 20L18 20" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 16V4M12 4L15.5 7.5M12 4L8.5 7.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Import manuscript
+        </button>
+
+        <button class="btn btn-sm btn-ghost" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M3 7L3 5L17 5V7" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M10 5L10 19M10 19H12M10 19H8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M13 14L13 12H21V14" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M17 12V19M17 19H15.5M17 19H18.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Typography
+        </button>
+
+        <button class="btn btn-sm btn-oxblood" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke-linecap="round" />
+            <path d="M8 3V11L10.5 9.4L13 11V3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M6 17L20 17" stroke-linecap="round" />
+            <path d="M6 21L20 21" stroke-linecap="round" />
+            <path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Bookmark chapter
+        </button>
+
+        <button class="btn btn-icon-only" type="button" aria-label="Refresh e-ink preview">
+          <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M21.8883 13.5C21.1645 18.3113 17.013 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C16.1006 2 19.6248 4.46819 21.1679 8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M17 8H21.4C21.7314 8 22 7.73137 22 7.4V3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="icon-grid">
+        <div class="icon-panel">
+          <h3>Size Pairing</h3>
+          <p>Iconoir regular icons match the optical height of the label beside them.</p>
+          <div class="icon-pair-list">
+            <div class="icon-pair pair-14">
+              <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M12 21V7C12 5.89543 12.8954 5 14 5H21.4C21.7314 5 22 5.26863 22 5.6V18.7143" stroke-linecap="round" />
+                <path d="M12 21V7C12 5.89543 11.1046 5 10 5H2.6C2.26863 5 2 5.26863 2 5.6V18.7143" stroke-linecap="round" />
+                <path d="M14 19L22 19M10 19L2 19" stroke-linecap="round" />
+                <path d="M12 21C12 19.8954 12.8954 19 14 19M12 21C12 19.8954 11.1046 19 10 19" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Themes navigation item</span>
+              <span class="icon-note">16px icon with 14px text</span>
+            </div>
+
+            <div class="icon-pair pair-16">
+              <svg width="20" height="20" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M20 12V5.74853C20 5.5894 19.9368 5.43679 19.8243 5.32426L16.6757 2.17574C16.5632 2.06321 16.4106 2 16.2515 2H4.6C4.26863 2 4 2.26863 4 2.6V21.4C4 21.7314 4.26863 22 4.6 22H11" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M8 10H16M8 6H12M8 14H11" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M16 2V5.4C16 5.73137 16.2686 6 16.6 6H20" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Edit chapter metadata</span>
+              <span class="icon-note">20px icon with 16px text</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="icon-panel">
+          <h3>Plain Editorial Links</h3>
+          <p>Links rely on Banker's Emerald ink and a crisp underline rather than trailing arrow icons.</p>
+          <p style="font-size:17px;color:var(--espresso);margin-bottom:0">
+            Read the <a href="#specimen">EPUB 3 typography guide</a> or inspect our <a href="#specimen">Kindle Paperwhite checklist</a> before exporting your next book.
+          </p>
+        </div>
+      </div>
+
+      <div class="feature-highlights">
+        <div class="feature-item">
+          <svg class="feature-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.5" fill="none" aria-hidden="true">
+            <path d="M5 18L3.13036 4.91253C3.05646 4.39524 3.39389 3.91247 3.90398 3.79912L11.5661 2.09641C11.8519 2.03291 12.1481 2.03291 12.4339 2.09641L20.096 3.79912C20.6061 3.91247 20.9435 4.39524 20.8696 4.91252L19 18C18.9293 18.495 18.5 21.5 12 21.5C5.5 21.5 5.07071 18.495 5 18Z" fill="#A87B32" fill-opacity="0.22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8.5 11.5L11.5 14.5L16.5 9.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <h3>Private by design</h3>
+          <p>Manuscripts stay inside your browser from upload to EPUB 3 export, with zero server storage.</p>
+        </div>
+
+        <div class="feature-item">
+          <svg class="feature-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.5" fill="none" aria-hidden="true">
+            <path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V17H6C4.89543 17 4 17.8954 4 19Z" fill="#1B4D3E" fill-opacity="0.16" />
+            <path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke="currentColor" stroke-linecap="round" />
+            <path d="M8 3V11L10.5 9.4L13 11V3" fill="#8C3427" fill-opacity="0.28" stroke="#8C3427" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M6 17L20 17M6 21L20 21" stroke="currentColor" stroke-linecap="round" />
+            <path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <h3>Sanitized book structure</h3>
+          <p>Strips rogue inline fonts, empty spacer paragraphs, and web cruft while keeping valid chapters and tables.</p>
+        </div>
+
+        <div class="feature-item">
+          <svg class="feature-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.5" fill="none" aria-hidden="true">
+            <path d="M20.5096 9.54C20.4243 9.77932 20.2918 9.99909 20.12 10.1863C19.9483 10.3735 19.7407 10.5244 19.5096 10.63C18.2796 11.1806 17.2346 12.0745 16.5002 13.2045C15.7659 14.3345 15.3733 15.6524 15.3696 17C15.3711 17.4701 15.418 17.9389 15.5096 18.4C15.5707 18.6818 15.5747 18.973 15.5215 19.2564C15.4682 19.5397 15.3588 19.8096 15.1996 20.05C15.0649 20.2604 14.8877 20.4403 14.6793 20.5781C14.4709 20.7158 14.2359 20.8085 13.9896 20.85C13.4554 20.9504 12.9131 21.0006 12.3696 21C11.1638 21.0006 9.97011 20.7588 8.85952 20.2891C7.74893 19.8194 6.74405 19.1314 5.90455 18.2657C5.06506 17.4001 4.40807 16.3747 3.97261 15.2502C3.53714 14.1257 3.33208 12.9252 3.36959 11.72C3.4472 9.47279 4.3586 7.33495 5.92622 5.72296C7.49385 4.11097 9.60542 3.14028 11.8496 3H12.3596C14.0353 3.00042 15.6777 3.46869 17.1017 4.35207C18.5257 5.23544 19.6748 6.49885 20.4196 8C20.6488 8.47498 20.6812 9.02129 20.5096 9.52V9.54Z" fill="#A87B32" fill-opacity="0.22" stroke="currentColor" />
+            <path d="M8 16.01L8.01 15.9989M6 12.01L6.01 11.9989M8 8.01L8.01 7.99889M12 6.01L12.01 5.99889M16 8.01L16.01 7.99889" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <h3>Restrained book themes</h3>
+          <p>Switch effortlessly between classic literary typography and crisp modern layouts built for Paperwhite and Kobo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="specimen">
+      <div class="section-head">
+        <h2>In-Context Composition</h2>
+        <p class="section-desc">How the updated palette, typography, and iconography work together on the Neatbook landing view.</p>
+      </div>
+
+      <div class="editorial-stage">
+        <nav class="mini-nav" aria-label="Sample header navigation">
+          <strong style="font-family:var(--font-heading);font-weight:600;font-size:22px;letter-spacing:-0.02em">Neatbook</strong>
+          <div class="mini-nav-links">
+            <a href="#specimen">
+              <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke-linecap="round" />
+                <path d="M6 17L20 17M6 21L20 21M9 7L15 7" stroke-linecap="round" />
+                <path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Themes
+            </a>
+            <a href="#specimen">
+              <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M12 21V7C12 5.89543 12.8954 5 14 5H21.4C21.7314 5 22 5.26863 22 5.6V18.7143" stroke-linecap="round" />
+                <path d="M12 21V7C12 5.89543 11.1046 5 10 5H2.6C2.26863 5 2 5.26863 2 5.6V18.7143" stroke-linecap="round" />
+                <path d="M14 19L22 19M10 19L2 19" stroke-linecap="round" />
+                <path d="M12 21C12 19.8954 12.8954 19 14 19M12 21C12 19.8954 11.1046 19 10 19" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Guides
+            </a>
+          </div>
+        </nav>
+
+        <div class="hero-demo">
+          <div>
+            <h1>Turn messy files into clean editions.</h1>
+            <p>
+              Drop an EPUB, Markdown draft, or raw HTML export. Neatbook strips broken formatting and packages a valid EPUB 3 right in your browser.
+            </p>
+            <div class="controls-row" style="margin-bottom:0">
+              <button class="btn btn-md btn-primary" type="button">
+                <svg width="20" height="20" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="currentColor" aria-hidden="true">
+                  <path d="M6 20L18 20" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M12 16V4M12 4L15.5 7.5M12 4L8.5 7.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Choose a file
+              </button>
+              <a href="#specimen" style="font-size:16px;font-weight:500">Load sample novel</a>
+            </div>
+          </div>
+
+          <div class="reader-card">
+            <div class="reader-screen">
+              <h3>The Cartographer's Parcel</h3>
+              <p>
+                Rain tapped steadily against the tall arched windows of Harrow and Sons. Inside the shop, the air was warm with beeswax, cedar shavings, and freshly brewed coffee.
+              </p>
+            </div>
+            <div class="reader-footer">
+              <span>Solberg Shoal</span>
+              <span>Chapter 1 of 6</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Project Rules Checklist</h2>
+        <p class="section-desc">Strict constraints encoded into this design system for the upcoming site refresh.</p>
+      </div>
+
+      <div class="rules-list">
+        <div class="rule-col">
+          <h3>Typography</h3>
+          <ul>
+            <li>Headings set in self-hosted Bodoni Moda 600 with -0.02em tracking and roman style only.</li>
+            <li>Body set in self-hosted Host Grotesk at 17px, 1.5 line-height, capped at 75ch width.</li>
+            <li>Zero monospace for numbers, dates, or labels; tabular-nums used throughout.</li>
+            <li>Zero uppercase eyebrows, zero 01/02/03 numbering, zero middle dots, zero Google Fonts links.</li>
+          </ul>
+        </div>
+        <div class="rule-col">
+          <h3>Iconography</h3>
+          <ul>
+            <li>Iconoir Icons (iconoir-react) exclusively, imported by name per component.</li>
+            <li>Regular weight for navigation and buttons; duotone only on bare feature highlights.</li>
+            <li>Optical sizing matched strictly: 16px beside 14px text, 20px beside 16px text.</li>
+            <li>No icons inside tinted rounded squares, no arrow icons after links, full aria hygiene.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    function copy(hex) {
+      if (navigator.clipboard) navigator.clipboard.writeText(hex);
+      const t = document.getElementById("toast");
+      t.textContent = "Copied " + hex;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1600);
+    }
+  </script>
+</body>
+</html>

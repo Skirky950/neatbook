@@ -1,0 +1,62 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "color": {
+    "surface": {
+      "archivalPaper": { "$value": "#F6F1E7", "$type": "color", "$description": "Primary page canvas inspired by uncoated rag book paper" },
+      "folioWhite": { "$value": "#FDFBF7", "$type": "color", "$description": "Elevated reading stage, popovers, and clean inputs" },
+      "linenWash": { "$value": "#EBE3D5", "$type": "color", "$description": "Quiet secondary panels, subtle hover fills, and warm bands" }
+    },
+    "ink": {
+      "espresso": { "$value": "#1F1814", "$type": "color", "$description": "Primary headings, body ink, and matte e-reader hardware" },
+      "walnut": { "$value": "#5A4D43", "$type": "color", "$description": "Secondary prose, captions, and quiet metadata" },
+      "sepiaRule": { "$value": "#D9CEBE", "$type": "color", "$description": "Hairline dividers and book-gutter rules" }
+    },
+    "accent": {
+      "bankersEmerald": { "$value": "#1B4D3E", "$type": "color", "$description": "Primary brand action, links, and active states" },
+      "deepForest": { "$value": "#133A2E", "$type": "color", "$description": "Primary button hover and pressed state" },
+      "oxbloodCloth": { "$value": "#8C3427", "$type": "color", "$description": "Editorial accent, active bookmark cue, and error ink" },
+      "antiqueBrass": { "$value": "#A87B32", "$type": "color", "$description": "Gilt highlight, duotone icon tint, and warm note accent" },
+      "burnishedOchre": { "$value": "#7D5618", "$type": "color", "$description": "Accessible warning and note label text on light paper" }
+    },
+    "semantic": {
+      "okText": { "$value": "#1B4D3E", "$type": "color" },
+      "noteText": { "$value": "#7D5618", "$type": "color" },
+      "noteFill": { "$value": "rgba(168, 123, 50, 0.10)", "$type": "color" },
+      "noteBorder": { "$value": "rgba(168, 123, 50, 0.30)", "$type": "color" },
+      "errorText": { "$value": "#8C3427", "$type": "color" },
+      "errorFill": { "$value": "rgba(140, 52, 39, 0.08)", "$type": "color" },
+      "errorBorder": { "$value": "rgba(140, 52, 39, 0.28)", "$type": "color" }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "heading": { "$value": "Bodoni Moda, serif", "$type": "fontFamily", "$description": "Self-hosted via @font-face (weight 600 only, normal style only)" },
+      "body": { "$value": "Host Grotesk, sans-serif", "$type": "fontFamily", "$description": "Self-hosted via @font-face (weights 400, 500, 600; tabular-nums for all numerals)" }
+    },
+    "scale": {
+      "h1Hero": { "$value": { "fontFamily": "{typography.fontFamily.heading}", "fontWeight": 600, "fontStyle": "normal", "fontSize": "52px", "lineHeight": 1.08, "letterSpacing": "-0.02em" }, "$type": "typography" },
+      "h2Section": { "$value": { "fontFamily": "{typography.fontFamily.heading}", "fontWeight": 600, "fontStyle": "normal", "fontSize": "32px", "lineHeight": 1.16, "letterSpacing": "-0.02em" }, "$type": "typography" },
+      "h3Title": { "$value": { "fontFamily": "{typography.fontFamily.heading}", "fontWeight": 600, "fontStyle": "normal", "fontSize": "22px", "lineHeight": 1.24, "letterSpacing": "-0.02em" }, "$type": "typography" },
+      "body": { "$value": { "fontFamily": "{typography.fontFamily.body}", "fontWeight": 400, "fontSize": "17px", "lineHeight": 1.5, "maxMeasure": "75ch" }, "$type": "typography" },
+      "uiLarge": { "$value": { "fontFamily": "{typography.fontFamily.body}", "fontWeight": 500, "fontSize": "16px", "lineHeight": 1.4, "iconSize": "20px" }, "$type": "typography" },
+      "uiRegular": { "$value": { "fontFamily": "{typography.fontFamily.body}", "fontWeight": 500, "fontSize": "14px", "lineHeight": 1.4, "iconSize": "16px" }, "$type": "typography" }
+    }
+  },
+  "iconography": {
+    "library": "iconoir-react",
+    "navigationAndButtonsWeight": "regular",
+    "featureHighlightsWeight": "duotone",
+    "pairing": {
+      "text14px": { "$value": "16px", "$type": "dimension" },
+      "text16px": { "$value": "20px", "$type": "dimension" }
+    }
+  },
+  "radius": {
+    "control": { "$value": "6px", "$type": "dimension" },
+    "sheet": { "$value": "10px", "$type": "dimension" },
+    "hardware": { "$value": "14px", "$type": "dimension" }
+  },
+  "shadow": {
+    "softSheet": { "$value": "0 14px 34px -16px rgba(31, 24, 20, 0.12), 0 2px 6px -2px rgba(31, 24, 20, 0.05)", "$type": "shadow" }
+  }
+}

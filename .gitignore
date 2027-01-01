@@ -12,7 +12,8 @@ dist/
 .gsc-key.json
 neatbook-gsc-*.json
 
-# Generated local test reports & OS junk
+# Generated local test reports, rendered videos & OS junk
 test-report.html
+*.mp4
 .DS_Store
 *.log

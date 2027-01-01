@@ -1,0 +1,2079 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neatbook — Interactive Product Demo</title>
+    <style>
+      @font-face {
+        font-family: 'Playfair Display';
+        font-style: normal;
+        font-weight: 600;
+        font-display: block;
+        src: url('./fonts/playfair-display-latin-600-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Host Grotesk';
+        font-style: normal;
+        font-weight: 400;
+        font-display: block;
+        src: url('./fonts/host-grotesk-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Host Grotesk';
+        font-style: normal;
+        font-weight: 500;
+        font-display: block;
+        src: url('./fonts/host-grotesk-latin-500-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Host Grotesk';
+        font-style: normal;
+        font-weight: 600;
+        font-display: block;
+        src: url('./fonts/host-grotesk-latin-600-normal.woff2') format('woff2');
+      }
+
+      :root {
+        --snow: #fcfaf9;
+        --paper: #ffffff;
+        --linen: #f3eee7;
+        --rule: #e5ddd2;
+        --ink: #1f1814;
+        --umber: #5a4d43;
+        --emerald: #1b4d3e;
+        --emerald-hover: #133a2e;
+        --oxblood: #8c3427;
+        --brass: #a87b32;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: #e8e1d7;
+        font-family: 'Host Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-variant-numeric: tabular-nums;
+      }
+
+      body.clean-mode {
+        background: #efe9df;
+      }
+      body.clean-mode .player-bar {
+        display: none !important;
+      }
+
+      /* 16:9 Fixed 1280x720 Studio Stage (auto-scales smoothly to fit viewport) */
+      .stage-shell {
+        width: 1280px;
+        height: 720px;
+        position: relative;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse 80% 70% at 22% 14%, rgba(255, 252, 248, 0.92), transparent 62%),
+          radial-gradient(ellipse 65% 60% at 84% 88%, rgba(27, 77, 62, 0.08), transparent 65%),
+          radial-gradient(ellipse 55% 55% at 78% 18%, rgba(168, 123, 50, 0.07), transparent 60%),
+          linear-gradient(160deg, #f5f0e8 0%, #ede6db 55%, #e7dfd2 100%);
+        transform-origin: center center;
+        box-shadow: 0 32px 90px -24px rgba(31, 24, 20, 0.25);
+        user-select: none;
+      }
+
+      body.clean-mode .stage-shell {
+        box-shadow: none;
+      }
+
+      .font-display {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      /* macOS Editorial Browser Window */
+      .browser-window {
+        position: absolute;
+        left: 58px;
+        top: 34px;
+        width: 1164px;
+        height: 612px;
+        background: var(--snow);
+        border: 1px solid rgba(212, 202, 189, 0.95);
+        border-radius: 14px;
+        box-shadow:
+          0 2px 6px rgba(31, 24, 20, 0.04),
+          0 24px 64px -18px rgba(31, 24, 20, 0.19),
+          0 4px 20px -4px rgba(31, 24, 20, 0.07);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        will-change: transform, opacity;
+      }
+
+      .browser-chrome {
+        height: 38px;
+        background: #f6f2ec;
+        border-bottom: 1px solid var(--rule);
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .traffic-lights {
+        display: flex;
+        gap: 7px;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+      }
+      .dot-r { background: #e06c60; }
+      .dot-y { background: #e5b858; }
+      .dot-g { background: #65b572; }
+
+      .url-bar {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        height: 24px;
+        width: 310px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid var(--rule);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--umber);
+      }
+      .url-bar strong {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      .app-viewport {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        background: var(--snow);
+      }
+
+      /* Top Neatbook Site Nav (Landing) */
+      .site-header {
+        height: 54px;
+        padding: 0 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(229, 221, 210, 0.65);
+      }
+      .brand-lockup {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--ink);
+        font-size: 19px;
+      }
+      .nav-items {
+        display: flex;
+        gap: 24px;
+        font-size: 13.5px;
+        color: var(--umber);
+      }
+
+      /* Scene layers */
+      .scene-layer {
+        position: absolute;
+        inset: 0;
+        will-change: opacity, transform;
+      }
+
+      /* ========= SCENE 1: LANDING UPLOAD ========= */
+      .landing-grid {
+        display: grid;
+        grid-template-columns: 44% 56%;
+        gap: 36px;
+        padding: 36px 36px 28px;
+        height: calc(100% - 54px);
+        align-items: center;
+      }
+
+      .landing-copy h1 {
+        font-size: 40px;
+        line-height: 1.07;
+        color: var(--ink);
+      }
+      .landing-copy h1 .accent {
+        color: var(--emerald);
+      }
+      .landing-copy p {
+        margin-top: 12px;
+        font-size: 14.5px;
+        line-height: 1.55;
+        color: var(--umber);
+        max-width: 410px;
+      }
+
+      .dropzone {
+        margin-top: 22px;
+        border: 1.5px dashed #cfc4b6;
+        background: var(--paper);
+        border-radius: 10px;
+        padding: 26px 22px;
+        text-align: center;
+        position: relative;
+        transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+      }
+      .dropzone.active {
+        border-color: var(--emerald);
+        border-style: solid;
+        background: rgba(27, 77, 62, 0.045);
+        box-shadow: 0 0 0 4px rgba(27, 77, 62, 0.11);
+      }
+      .dropzone-title {
+        margin-top: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .dropzone-sub {
+        margin-top: 4px;
+        font-size: 12.5px;
+        color: var(--umber);
+      }
+      .dropzone-btn {
+        margin-top: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 16px;
+        border-radius: 6px;
+        background: var(--emerald);
+        color: #fdfbf7;
+        font-size: 13.5px;
+        font-weight: 500;
+      }
+      .repair-status {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: 7px;
+        background: rgba(27, 77, 62, 0.09);
+        border: 1px solid rgba(27, 77, 62, 0.24);
+        color: var(--emerald);
+        font-size: 12.5px;
+        font-weight: 500;
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      /* Right side landing preview */
+      .messy-preview-card {
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 18px 40px -24px rgba(31, 24, 20, 0.18);
+        position: relative;
+      }
+      .messy-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--rule);
+        font-size: 13px;
+        color: var(--umber);
+      }
+      .messy-badge-bad {
+        color: var(--oxblood);
+        font-weight: 600;
+      }
+      .messy-badge-good {
+        color: var(--emerald);
+        font-weight: 600;
+      }
+      .raw-code-block {
+        margin-top: 14px;
+        background: #faf6f0;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        padding: 14px 16px;
+        font-size: 12.5px;
+        line-height: 1.65;
+        color: #6a5b4f;
+      }
+      .raw-err {
+        background: rgba(140, 52, 39, 0.14);
+        color: var(--oxblood);
+        padding: 1px 4px;
+        border-radius: 3px;
+        font-weight: 600;
+      }
+      .fix-list {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .fix-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        color: var(--ink);
+        background: var(--snow);
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        padding: 7px 10px;
+      }
+
+      /* Dragged File Card */
+      .dragged-file {
+        position: absolute;
+        z-index: 60;
+        width: 228px;
+        background: var(--paper);
+        border: 1px solid #d5cabd;
+        border-radius: 10px;
+        padding: 11px 13px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 16px 36px -10px rgba(31, 24, 20, 0.25);
+        pointer-events: none;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+      .file-badge {
+        width: 34px;
+        height: 40px;
+        border-radius: 6px;
+        background: #f3eee7;
+        border: 1px solid var(--rule);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--oxblood);
+        flex-shrink: 0;
+      }
+      .file-meta-name {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .file-meta-sub {
+        font-size: 11px;
+        color: var(--umber);
+        margin-top: 1px;
+      }
+
+      /* ========= SCENE 2-5: STUDIO ========= */
+      .studio-root {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: var(--snow);
+      }
+
+      .studio-topbar {
+        height: 62px;
+        padding: 0 22px;
+        border-bottom: 1px solid var(--rule);
+        background: rgba(252, 250, 249, 0.96);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        z-index: 25;
+      }
+
+      .book-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .back-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        border: 1px solid var(--rule);
+        background: var(--paper);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--umber);
+      }
+      .book-title-main {
+        font-size: 19px;
+        color: var(--ink);
+        line-height: 1.15;
+      }
+      .book-title-sub {
+        font-size: 12px;
+        color: var(--umber);
+        display: flex;
+        gap: 12px;
+        margin-top: 1px;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+      }
+
+      .tb-btn {
+        height: 36px;
+        padding: 0 13px;
+        border-radius: 6px;
+        border: 1px solid var(--rule);
+        background: var(--paper);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: border-color 0.15s, background-color 0.15s;
+      }
+      .tb-btn.open {
+        border-color: var(--emerald);
+        background: #f3eee7;
+      }
+      .tb-btn.subtle {
+        background: var(--linen);
+        border-color: transparent;
+      }
+      .tb-btn.primary {
+        background: var(--emerald);
+        border-color: var(--emerald);
+        color: #fdfbf7;
+        padding: 0 15px;
+      }
+      .swatch-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(31, 24, 20, 0.18);
+      }
+
+      /* Real Popovers */
+      .popover {
+        position: absolute;
+        top: 54px;
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        box-shadow: 0 20px 44px -12px rgba(31, 24, 20, 0.22);
+        padding: 15px;
+        z-index: 40;
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+        pointer-events: none;
+        will-change: opacity, transform;
+      }
+      .popover-theme {
+        right: 372px;
+        width: 288px;
+      }
+      .popover-typo {
+        right: 244px;
+        width: 292px;
+      }
+      .pop-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 11px;
+      }
+      .pop-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .pop-hint {
+        font-size: 11.5px;
+        color: var(--umber);
+      }
+
+      .theme-card {
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--snow);
+        margin-bottom: 8px;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      .theme-card:last-child { margin-bottom: 0; }
+      .theme-card.hovered {
+        border-color: var(--umber);
+      }
+      .theme-card.selected {
+        border-color: var(--emerald);
+        box-shadow: 0 0 0 2px rgba(27, 77, 62, 0.28);
+      }
+      .theme-swatch {
+        height: 36px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .theme-swatch span.aa {
+        font-size: 16px;
+      }
+      .theme-card-body {
+        padding: 7px 12px 8px;
+      }
+      .theme-card-name {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .theme-card-tag {
+        font-size: 11px;
+        color: var(--umber);
+      }
+
+      /* Typography Controls */
+      .slider-group {
+        margin-bottom: 13px;
+      }
+      .slider-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12.5px;
+        margin-bottom: 6px;
+      }
+      .slider-label span:first-child { color: var(--umber); }
+      .slider-label span:last-child { color: var(--ink); font-weight: 500; }
+      .slider-track {
+        height: 5px;
+        border-radius: 999px;
+        background: #e5ddd2;
+        position: relative;
+      }
+      .slider-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        border-radius: 999px;
+        background: var(--emerald);
+      }
+      .slider-thumb {
+        position: absolute;
+        top: 50%;
+        width: 15px;
+        height: 15px;
+        border-radius: 999px;
+        background: var(--paper);
+        border: 2px solid var(--emerald);
+        box-shadow: 0 2px 6px rgba(31, 24, 20, 0.18);
+        transform: translate(-50%, -50%);
+      }
+
+      .seg-label {
+        font-size: 12.5px;
+        color: var(--umber);
+        margin-bottom: 6px;
+      }
+      .seg-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .seg-opt {
+        height: 32px;
+        border-radius: 6px;
+        border: 1px solid var(--rule);
+        background: var(--snow);
+        color: var(--umber);
+        font-size: 12px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .seg-opt.active {
+        background: var(--emerald);
+        border-color: var(--emerald);
+        color: #fdfbf7;
+      }
+
+      /* Studio Workspace Split */
+      .studio-body {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 42% 58%;
+        gap: 20px;
+        padding: 18px 22px 20px;
+        overflow: hidden;
+      }
+
+      /* Left Column: Chapters + Editor */
+      .left-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 0;
+      }
+      .chapters-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+      }
+      .chapters-header strong { color: var(--ink); font-weight: 600; }
+      .chapters-header span { color: var(--emerald); font-weight: 500; font-size: 12.5px; }
+
+      .chapter-list {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .ch-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        color: var(--umber);
+      }
+      .ch-row.active {
+        background: var(--linen);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .ch-row-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .ch-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 999px;
+        background: transparent;
+        flex-shrink: 0;
+      }
+      .ch-row.active .ch-dot {
+        background: var(--oxblood);
+      }
+      .ch-words {
+        font-size: 11.5px;
+        color: var(--umber);
+        font-weight: 400;
+      }
+
+      .editor-box {
+        flex: 1;
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        padding: 13px 14px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .editor-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 9px;
+        border-bottom: 1px solid #f0e9df;
+      }
+      .editor-title {
+        font-size: 15px;
+        color: var(--ink);
+      }
+      .editor-fmt {
+        font-size: 11.5px;
+        color: var(--umber);
+        border: 1px solid var(--rule);
+        border-radius: 5px;
+        padding: 2px 8px;
+      }
+      .editor-text {
+        margin-top: 10px;
+        font-size: 12.5px;
+        line-height: 1.58;
+        color: #4a3f37;
+        overflow: hidden;
+      }
+      .editor-text p { margin-bottom: 8px; }
+
+      /* Right Column: Reader Preview & Chapter Stack */
+      .right-col {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .preview-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .preview-tabs {
+        display: flex;
+        gap: 20px;
+        font-size: 13px;
+      }
+      .p-tab {
+        padding-bottom: 5px;
+        color: var(--umber);
+        border-bottom: 2px solid transparent;
+        font-weight: 500;
+      }
+      .p-tab.active {
+        color: var(--ink);
+        border-bottom-color: var(--emerald);
+      }
+      .size-pills {
+        display: flex;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--umber);
+      }
+      .size-pill {
+        padding: 4px 10px;
+        border-radius: 5px;
+      }
+      .size-pill.active {
+        background: var(--ink);
+        color: #fdfbf7;
+        font-weight: 500;
+      }
+
+      .reader-stage {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 45%, rgba(243, 238, 231, 0.72), rgba(252, 250, 249, 0.2));
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      /* E-Reader Bezel */
+      .ereader-device {
+        width: 392px;
+        height: 454px;
+        border-radius: 18px;
+        background: #231e1b;
+        padding: 16px 16px 26px;
+        box-shadow:
+          0 24px 48px -18px rgba(31, 24, 20, 0.34),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        will-change: opacity, transform;
+      }
+      .ereader-screen {
+        flex: 1;
+        border-radius: 8px;
+        background: #faf7f1;
+        color: #1d1a16;
+        padding: 24px 26px 20px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: background-color 0.35s, color 0.35s;
+      }
+      .ereader-screen.theme-warm {
+        background: #f6efe2;
+        color: #2a2118;
+      }
+      .ereader-header {
+        font-size: 10px;
+        color: #847768;
+        text-align: center;
+        letter-spacing: 0.04em;
+        margin-bottom: 14px;
+      }
+      .ereader-ch-label {
+        font-size: 11px;
+        color: #8c3427;
+        text-align: center;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .ereader-screen.theme-warm .ereader-ch-label {
+        color: #9b6c22;
+      }
+      .ereader-ch-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        font-size: 20px;
+        line-height: 1.2;
+        text-align: center;
+        margin-bottom: 16px;
+      }
+      .ereader-prose {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 13px;
+        line-height: 1.5;
+        text-align: justify;
+        flex: 1;
+        overflow: hidden;
+      }
+      .ereader-prose p {
+        text-indent: 1.4em;
+        margin-bottom: 0;
+      }
+      .ereader-prose p:first-child {
+        text-indent: 0;
+      }
+      .ereader-prose.block-spacing p {
+        text-indent: 0;
+        margin-bottom: 10px;
+      }
+      .dropcap {
+        float: left;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 36px;
+        line-height: 0.82;
+        padding-right: 6px;
+        padding-top: 3px;
+        color: #8c3427;
+      }
+      .ereader-screen.theme-warm .dropcap {
+        color: #9b6c22;
+      }
+      .ereader-footer {
+        margin-top: 8px;
+        padding-top: 7px;
+        border-top: 1px solid rgba(31, 24, 20, 0.08);
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        color: #7d6f61;
+      }
+
+      /* 3D Chapter Stack View */
+      .stack-stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        will-change: opacity, transform;
+      }
+      .stack-cards {
+        position: relative;
+        width: 470px;
+        height: 310px;
+      }
+      .stack-card {
+        position: absolute;
+        left: 50%;
+        width: 390px;
+        border-radius: 11px;
+        padding: 16px 20px;
+        background: #1d1612;
+        border: 1px solid rgba(168, 123, 50, 0.28);
+        color: #f6efe2;
+        box-shadow: 0 18px 34px -10px rgba(20, 14, 10, 0.45);
+        transform-origin: center center;
+        transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      }
+      .stack-card.highlighted {
+        border-color: #d6a44e;
+        box-shadow: 0 26px 46px -10px rgba(20, 14, 10, 0.62), 0 0 0 1px rgba(214, 164, 78, 0.45);
+      }
+      .stack-card-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.5px;
+        color: #c89b4b;
+        margin-bottom: 5px;
+      }
+      .stack-card-top span:last-child {
+        color: #a99b8d;
+      }
+      .stack-card-title {
+        font-size: 18px;
+        color: #fdfbf7;
+        margin-bottom: 5px;
+      }
+      .stack-card-excerpt {
+        font-size: 12px;
+        line-height: 1.5;
+        color: #b7aa9d;
+      }
+
+      /* ========= PREFLIGHT EXPORT MODAL ========= */
+      .modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(31, 24, 20, 0.42);
+        backdrop-filter: blur(3px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 45;
+        opacity: 0;
+        pointer-events: none;
+        will-change: opacity;
+      }
+      .modal-card {
+        width: 472px;
+        background: var(--snow);
+        border: 1px solid var(--rule);
+        border-radius: 11px;
+        box-shadow: 0 28px 64px -16px rgba(31, 24, 20, 0.36);
+        overflow: hidden;
+        transform: translateY(10px) scale(0.97);
+        will-change: transform, opacity;
+      }
+      .modal-head {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--rule);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+      .modal-head h2 {
+        font-size: 21px;
+        color: var(--ink);
+      }
+      .modal-sub {
+        margin-top: 3px;
+        font-size: 12.5px;
+        color: var(--umber);
+        display: flex;
+        gap: 12px;
+      }
+      .modal-checks {
+        padding: 14px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .check-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--paper);
+        border: 1px solid rgba(229, 221, 210, 0.85);
+        border-radius: 7px;
+        padding: 10px 12px;
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      .check-left {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+      }
+      .check-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .check-detail {
+        font-size: 11.5px;
+        color: var(--umber);
+        margin-top: 2px;
+      }
+      .check-pass {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--emerald);
+        flex-shrink: 0;
+      }
+      .modal-foot {
+        padding: 13px 20px 16px;
+        border-top: 1px solid var(--rule);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f8f4ee;
+      }
+      .modal-privacy {
+        font-size: 12px;
+        color: var(--umber);
+      }
+      .export-confirm-btn {
+        height: 38px;
+        padding: 0 18px;
+        border-radius: 6px;
+        background: var(--emerald);
+        color: #fdfbf7;
+        font-size: 13.5px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .export-confirm-btn.saved {
+        background: #143f32;
+      }
+
+      /* Floating Download Toast */
+      .download-toast {
+        position: absolute;
+        bottom: 18px;
+        right: 22px;
+        z-index: 50;
+        background: var(--ink);
+        color: #fdfbf7;
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 12.5px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        box-shadow: 0 14px 34px -8px rgba(31, 24, 20, 0.45);
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      /* ========= SCENE 6: BRAND OUTRO ========= */
+      .outro-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 55;
+        background:
+          radial-gradient(ellipse 70% 60% at 50% 40%, #fffdfa, #f4eee4);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .outro-mark {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        background: var(--emerald);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 18px;
+        box-shadow: 0 14px 32px -10px rgba(27, 77, 62, 0.45);
+      }
+      .outro-title {
+        font-size: 46px;
+        color: var(--ink);
+        line-height: 1.05;
+      }
+      .outro-sub {
+        margin-top: 12px;
+        font-size: 17px;
+        color: var(--umber);
+        max-width: 480px;
+        line-height: 1.5;
+      }
+      .outro-url {
+        margin-top: 22px;
+        padding: 8px 18px;
+        border-radius: 6px;
+        border: 1px solid var(--rule);
+        background: var(--paper);
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--emerald);
+      }
+
+      /* Subtle Scene Caption Pill (below window on the stage) */
+      .caption-bar {
+        position: absolute;
+        left: 50%;
+        bottom: 20px;
+        transform: translateX(-50%);
+        z-index: 65;
+        padding: 7px 16px;
+        border-radius: 7px;
+        background: rgba(31, 24, 20, 0.88);
+        color: #fcfaf9;
+        font-size: 13.5px;
+        font-weight: 500;
+        letter-spacing: -0.005em;
+        box-shadow: 0 10px 26px -8px rgba(31, 24, 20, 0.35);
+        white-space: nowrap;
+        transition: opacity 0.2s;
+      }
+      .stage-shell.no-captions .caption-bar {
+        display: none;
+      }
+
+      /* Animated macOS Pointer Cursor + Click Ripple */
+      .demo-cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 80;
+        pointer-events: none;
+        will-change: transform, opacity;
+        filter: drop-shadow(0 3px 6px rgba(31, 24, 20, 0.32));
+      }
+      .click-ripple {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 34px;
+        height: 34px;
+        margin-left: -17px;
+        margin-top: -17px;
+        border-radius: 999px;
+        border: 2px solid var(--emerald);
+        background: rgba(27, 77, 62, 0.16);
+        z-index: 75;
+        pointer-events: none;
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      /* Interactive Player Controls (outside 16:9 stage, hidden in ?clean=1) */
+      .player-bar {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid #d7cdc0;
+        border-radius: 9px;
+        padding: 8px 14px;
+        font-size: 13px;
+        color: var(--ink);
+        box-shadow: 0 8px 24px -10px rgba(31, 24, 20, 0.15);
+      }
+      .player-bar button {
+        border: 1px solid var(--rule);
+        background: var(--snow);
+        color: var(--ink);
+        border-radius: 6px;
+        padding: 5px 11px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .player-bar button:hover {
+        background: var(--linen);
+      }
+      .player-bar input[type='range'] {
+        width: 240px;
+        accent-color: var(--emerald);
+        cursor: pointer;
+      }
+      .player-time {
+        min-width: 78px;
+        font-size: 12px;
+        color: var(--umber);
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage" class="stage-shell">
+      <div class="browser-window" id="browserWindow">
+        <div class="browser-chrome">
+          <div class="traffic-lights">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+          </div>
+          <div class="url-bar">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M16 12H17.4C17.7314 12 18 12.2686 18 12.6V19.4C18 19.7314 17.7314 20 17.4 20H6.6C6.26863 20 6 19.7314 6 19.4V12.6C6 12.2686 6.26863 12 6.6 12H8M16 12V8C16 6.66667 15.2 4 12 4C8.8 4 8 6.66667 8 8V12M16 12H8" />
+            </svg>
+            <strong>neatbook.app</strong>
+          </div>
+        </div>
+
+        <div class="app-viewport">
+          <!-- ========== SCENE 1: LANDING UPLOAD ========== -->
+          <div id="sceneLanding" class="scene-layer">
+            <div class="site-header">
+              <div class="brand-lockup">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B4D3E" stroke-width="1.7" aria-hidden="true">
+                  <path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke-linecap="round"/>
+                  <path d="M6 17L20 17M6 21L20 21" stroke-linecap="round"/>
+                  <path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke-linecap="round"/>
+                </svg>
+                <span class="font-display">Neatbook</span>
+              </div>
+              <div class="nav-items">
+                <span>Themes</span>
+                <span>Guides</span>
+              </div>
+            </div>
+
+            <div class="landing-grid">
+              <div class="landing-copy">
+                <h1 class="font-display">
+                  Turn messy files into <span class="accent">clean</span> ebooks.
+                </h1>
+                <p>
+                  Convert MOBI, AZW3, Word, FB2, Markdown, HTML, or messy EPUBs—one file or a whole folder at once. Free, unlimited, and completely private in your browser.
+                </p>
+
+                <div id="dropzone" class="dropzone">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B4D3E" stroke-width="1.5" style="margin: 0 auto" aria-hidden="true">
+                    <path d="M12 16V4M12 4L8 8M12 4L16 8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M4 16V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V16" stroke-linecap="round"/>
+                  </svg>
+                  <div class="dropzone-title">Drop files or folders here</div>
+                  <div class="dropzone-sub">EPUB, MOBI, AZW3, DOCX, FB2, Markdown, HTML</div>
+                  <div class="dropzone-btn">Choose files</div>
+                  <div id="repairStatus" class="repair-status">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M5 13L9 17L19 7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Repaired 42 smart quotes, 142 &lt;br&gt; breaks, 6 chapters</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="messy-preview-card">
+                <div class="messy-header">
+                  <span>the-northern-reach-old.mobi</span>
+                  <span id="messyStatusBadge" class="messy-badge-bad">Messy formatting found</span>
+                </div>
+                <div class="raw-code-block">
+                  <div>&lt;div class=&quot;calibre8&quot; <span class="raw-err">style=&quot;font-size:10px;color:#000&quot;</span>&gt;</div>
+                  <div>&nbsp;&nbsp;It<span class="raw-err">&#xFFFD;</span>s <span class="raw-err">&#xFFFD;</span>quiet<span class="raw-err">&#xFFFD;</span> on the inlet<span class="raw-err">&lt;br&gt;&lt;br&gt;</span></div>
+                  <div>&nbsp;&nbsp;The packet boat arrived before sunrise<span class="raw-err">&lt;br&gt;</span></div>
+                  <div>&nbsp;&nbsp;<span class="raw-err">[::: CHAPTER 2 ::::::::::::::::::::]</span></div>
+                  <div>&lt;/div&gt;</div>
+                </div>
+                <div class="fix-list">
+                  <div class="fix-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1B4D3E" stroke-width="1.8" aria-hidden="true"><path d="M5 13L9 17L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Unlock tiny fixed fonts</span>
+                  </div>
+                  <div class="fix-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1B4D3E" stroke-width="1.8" aria-hidden="true"><path d="M5 13L9 17L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Fix misplaced quotes</span>
+                  </div>
+                  <div class="fix-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1B4D3E" stroke-width="1.8" aria-hidden="true"><path d="M5 13L9 17L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Find chapters &amp; TOC</span>
+                  </div>
+                  <div class="fix-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1B4D3E" stroke-width="1.8" aria-hidden="true"><path d="M5 13L9 17L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Zero server uploads</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== SCENES 2-5: NEATBOOK STUDIO ========== -->
+          <div id="sceneStudio" class="scene-layer" style="opacity: 0; pointer-events: none">
+            <div class="studio-root">
+              <!-- Top Toolbar -->
+              <div class="studio-topbar">
+                <div class="book-title-group">
+                  <div class="back-btn" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M19 12H5M5 12L11 18M5 12L11 6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="book-title-main font-display">The Northern Reach</div>
+                    <div class="book-title-sub">
+                      <span>6 chapters</span>
+                      <span>48,210 words</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="toolbar-actions">
+                  <div id="btnTheme" class="tb-btn">
+                    <span id="themeSwatchDot" class="swatch-dot" style="background: #8c3427"></span>
+                    <span id="themeBtnLabel">Classic Serif Book</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A4D43" stroke-width="1.6" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+
+                  <div id="btnTypo" class="tb-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A4D43" stroke-width="1.6" aria-hidden="true"><path d="M3 7V5H17V7M10 5V19M7 19H13M15 12H21M18 12V19" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Typography</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A4D43" stroke-width="1.6" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+
+                  <div class="tb-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A4D43" stroke-width="1.6" aria-hidden="true"><path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V17H6C4.89543 17 4 17.8954 4 19Z" stroke-linecap="round"/></svg>
+                    <span>Book &amp; Cover</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A4D43" stroke-width="1.6" aria-hidden="true"><path d="M6 9L12 15L18 9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+
+                  <div class="tb-btn subtle">Import</div>
+
+                  <div id="btnExport" class="tb-btn primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 4V16M12 16L8 12M12 16L16 12M4 19H20" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Export EPUB</span>
+                  </div>
+                </div>
+
+                <!-- Theme Popover -->
+                <div id="popoverTheme" class="popover popover-theme">
+                  <div class="pop-head">
+                    <span class="pop-title">Reading Theme</span>
+                    <span class="pop-hint">Updates preview live</span>
+                  </div>
+                  <div id="themeOptClassic" class="theme-card selected">
+                    <div class="theme-swatch" style="background: #faf7f1; color: #1d1a16">
+                      <span class="aa font-display">Aa</span>
+                      <span class="swatch-dot" style="background: #8c3427; border: none"></span>
+                    </div>
+                    <div class="theme-card-body">
+                      <div class="theme-card-name">Classic Serif Book</div>
+                      <div class="theme-card-tag">Balanced print serif for long-form novels</div>
+                    </div>
+                  </div>
+                  <div id="themeOptMinimal" class="theme-card">
+                    <div class="theme-swatch" style="background: #ffffff; color: #111827">
+                      <span class="aa font-display">Aa</span>
+                      <span class="swatch-dot" style="background: #1b4d3e; border: none"></span>
+                    </div>
+                    <div class="theme-card-body">
+                      <div class="theme-card-name">Modern Minimal</div>
+                      <div class="theme-card-tag">Clean margins for essays and non-fiction</div>
+                    </div>
+                  </div>
+                  <div id="themeOptWarm" class="theme-card">
+                    <div class="theme-swatch" style="background: #f6efe2; color: #2a2118">
+                      <span class="aa font-display">Aa</span>
+                      <span class="swatch-dot" style="background: #a87b32; border: none"></span>
+                    </div>
+                    <div class="theme-card-body">
+                      <div class="theme-card-name">Warm Editorial</div>
+                      <div class="theme-card-tag">Sepia tint with antique brass drop caps</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Typography Popover -->
+                <div id="popoverTypo" class="popover popover-typo">
+                  <div class="pop-head">
+                    <span class="pop-title">Typography &amp; Layout</span>
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-label">
+                      <span>Font scale</span>
+                      <span id="fontScaleVal">1.00em</span>
+                    </div>
+                    <div class="slider-track">
+                      <div class="slider-fill" style="width: 30%"></div>
+                      <div class="slider-thumb" style="left: 30%"></div>
+                    </div>
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-label">
+                      <span>Line height</span>
+                      <span id="lineHeightVal">1.50</span>
+                    </div>
+                    <div id="lineHeightTrack" class="slider-track">
+                      <div id="lineHeightFill" class="slider-fill" style="width: 28%"></div>
+                      <div id="lineHeightThumb" class="slider-thumb" style="left: 28%"></div>
+                    </div>
+                  </div>
+                  <div class="seg-label">Paragraph style</div>
+                  <div class="seg-row">
+                    <div id="segIndent" class="seg-opt active">Book Indent</div>
+                    <div id="segBlock" class="seg-opt">Block Spacing</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Studio Workspace -->
+              <div class="studio-body">
+                <!-- Left Column -->
+                <div class="left-col">
+                  <div class="chapters-header">
+                    <strong>Chapters</strong>
+                    <span>+ Add chapter</span>
+                  </div>
+                  <div class="chapter-list">
+                    <div class="ch-row" id="chRow0">
+                      <div class="ch-row-left"><span class="ch-dot"></span><span>1  Title Page</span></div>
+                      <span class="ch-words">42w</span>
+                    </div>
+                    <div class="ch-row" id="chRow1">
+                      <div class="ch-row-left"><span class="ch-dot"></span><span>2  Author&apos;s Note</span></div>
+                      <span class="ch-words">318w</span>
+                    </div>
+                    <div class="ch-row active" id="chRow2">
+                      <div class="ch-row-left"><span class="ch-dot"></span><span>3  Chapter 1 — Harbor Fog</span></div>
+                      <span class="ch-words">8,140w</span>
+                    </div>
+                    <div class="ch-row" id="chRow3">
+                      <div class="ch-row-left"><span class="ch-dot"></span><span>4  Chapter 2 — The Signal Lantern</span></div>
+                      <span class="ch-words">9,620w</span>
+                    </div>
+                    <div class="ch-row" id="chRow4">
+                      <div class="ch-row-left"><span class="ch-dot"></span><span>5  Chapter 3 — High Water</span></div>
+                      <span class="ch-words">14,910w</span>
+                    </div>
+                    <div class="ch-row" id="chRow5">
+                      <div class="ch-row-left"><span class="ch-dot"></span><span>6  Chapter 4 — Salt &amp; Ledger</span></div>
+                      <span class="ch-words">15,180w</span>
+                    </div>
+                  </div>
+
+                  <div class="editor-box">
+                    <div class="editor-head">
+                      <span id="editorTitle" class="editor-title font-display">Chapter 1 — Harbor Fog</span>
+                      <span class="editor-fmt">Cleaned text</span>
+                    </div>
+                    <div id="editorBody" class="editor-text">
+                      <p>The packet boat arrived before sunrise with three sealed letters and a lantern glass cracked from salt frost.</p>
+                      <p>&ldquo;It&apos;s quiet on the inlet,&rdquo; Clara said, setting her satchel beside the harbor ledger—quieter than any November she could remember.</p>
+                      <p>Across the timber pier, the bell buoy tolled twice in the rising Atlantic swell.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="right-col">
+                  <div class="preview-bar">
+                    <div class="preview-tabs">
+                      <span id="tabRead" class="p-tab active">Read</span>
+                      <span id="tabStack" class="p-tab">Chapter Stack</span>
+                      <span class="p-tab">Cover</span>
+                    </div>
+                    <div class="size-pills">
+                      <span class="size-pill">Pocket</span>
+                      <span class="size-pill active">6&quot; Reader</span>
+                      <span class="size-pill">Wide</span>
+                    </div>
+                  </div>
+
+                  <div class="reader-stage">
+                    <!-- Live E-Reader Preview -->
+                    <div id="ereaderDevice" class="ereader-device">
+                      <div id="ereaderScreen" class="ereader-screen">
+                        <div class="ereader-header">THE NORTHERN REACH</div>
+                        <div id="readerChEyebrow" class="ereader-ch-label">Chapter 1</div>
+                        <div id="readerChTitle" class="ereader-ch-title">Harbor Fog</div>
+                        <div id="readerProse" class="ereader-prose">
+                          <p><span class="dropcap">T</span>he packet boat arrived before sunrise with three sealed letters and a lantern glass cracked from salt frost. Along the stone quay, fishermen coiled wet hemp in silence while fog rolled past the outer breakwater.</p>
+                          <p>&ldquo;It&apos;s quiet on the inlet,&rdquo; Clara said, setting her satchel beside the harbor ledger—quieter than any November she could remember.</p>
+                          <p>Across the timber pier, the bell buoy tolled twice in the rising Atlantic swell, marking the turn of the tide.</p>
+                        </div>
+                        <div class="ereader-footer">
+                          <span id="readerPageLabel">Chapter 1 of 4</span>
+                          <span>14%</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 3D Chapter Stack View -->
+                    <div id="stackStage" class="stack-stage">
+                      <div class="stack-cards">
+                        <div id="stackCard0" class="stack-card" style="top: 8px; z-index: 1; background: #3b322b; transform: translateX(-50%) scale(0.91)">
+                          <div class="stack-card-top"><span>Front Matter</span><span>318 words</span></div>
+                          <div class="stack-card-title font-display">Author&apos;s Note</div>
+                          <div class="stack-card-excerpt">Notes on the northern lighthouses and coastal tide charts referenced throughout this edition.</div>
+                        </div>
+                        <div id="stackCard1" class="stack-card" style="top: 58px; z-index: 2; background: #2c241e; transform: translateX(-50%) scale(0.955)">
+                          <div class="stack-card-top"><span>Chapter 1</span><span>8,140 words</span></div>
+                          <div class="stack-card-title font-display">Harbor Fog</div>
+                          <div class="stack-card-excerpt">The packet boat arrived before sunrise with three sealed letters and a lantern glass cracked from salt frost...</div>
+                        </div>
+                        <div id="stackCard2" class="stack-card" style="top: 118px; z-index: 5; background: #1d1612; transform: translateX(-50%) scale(1)">
+                          <div class="stack-card-top"><span>Chapter 2</span><span>9,620 words</span></div>
+                          <div class="stack-card-title font-display">The Signal Lantern</div>
+                          <div class="stack-card-excerpt">By noon the fog lifted enough to show the slate roof of the watchtower—and a brass oil lamp still burning inside...</div>
+                        </div>
+                        <div id="stackCard3" class="stack-card" style="top: 212px; z-index: 3; background: #2b231d; transform: translateX(-50%) scale(0.955)">
+                          <div class="stack-card-top"><span>Chapter 3</span><span>14,910 words</span></div>
+                          <div class="stack-card-title font-display">High Water</div>
+                          <div class="stack-card-excerpt">Rain hammered the glass roof of the customs house as the evening tide climbed over the lower seawall...</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== EXPORT CHECK MODAL ========== -->
+          <div id="preflightModal" class="modal-backdrop">
+            <div id="modalCard" class="modal-card">
+              <div class="modal-head">
+                <div>
+                  <h2 class="font-display">Ready to export</h2>
+                  <div class="modal-sub">
+                    <span>6 chapters</span>
+                    <span>48,210 words</span>
+                    <span>About 193 min read</span>
+                  </div>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A4D43" stroke-width="1.6" aria-hidden="true">
+                  <path d="M6.758 17.243L12.001 12M17.244 6.757L12.001 12M12.001 12L6.758 6.757M12.001 12L17.244 17.243" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="modal-checks">
+                <div id="chk0" class="check-row">
+                  <div class="check-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1B4D3E" stroke-width="1.8" style="margin-top:2px" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5L10.8 14.8L15.8 9.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <div>
+                      <div class="check-title">Book details</div>
+                      <div class="check-detail">&ldquo;The Northern Reach&rdquo; by Clara Vestergaard</div>
+                    </div>
+                  </div>
+                  <span class="check-pass">Passed</span>
+                </div>
+                <div id="chk1" class="check-row">
+                  <div class="check-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1B4D3E" stroke-width="1.8" style="margin-top:2px" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5L10.8 14.8L15.8 9.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <div>
+                      <div class="check-title">Chapters and table of contents</div>
+                      <div class="check-detail">6 chapters linked to a working table of contents</div>
+                    </div>
+                  </div>
+                  <span class="check-pass">Passed</span>
+                </div>
+                <div id="chk2" class="check-row">
+                  <div class="check-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1B4D3E" stroke-width="1.8" style="margin-top:2px" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5L10.8 14.8L15.8 9.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <div>
+                      <div class="check-title">Clean formatting</div>
+                      <div class="check-detail">No locked font sizes, misplaced quotes, or broken dark mode</div>
+                    </div>
+                  </div>
+                  <span class="check-pass">Passed</span>
+                </div>
+                <div id="chk3" class="check-row">
+                  <div class="check-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1B4D3E" stroke-width="1.8" style="margin-top:2px" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5L10.8 14.8L15.8 9.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <div>
+                      <div class="check-title">E-reader compatibility</div>
+                      <div class="check-detail">Ready for Send to Kindle, Kobo, Apple Books, and Calibre</div>
+                    </div>
+                  </div>
+                  <span class="check-pass">Passed</span>
+                </div>
+              </div>
+              <div class="modal-foot">
+                <span class="modal-privacy">Built locally, 0 bytes uploaded</span>
+                <div id="btnConfirmExport" class="export-confirm-btn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4V16M12 16L8 12M12 16L16 12M4 19H20" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span id="confirmExportLabel">Download EPUB (1.1 MB)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Download Confirmation Toast -->
+          <div id="downloadToast" class="download-toast">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6CE0A9" stroke-width="2" aria-hidden="true"><path d="M5 13L9 17L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Saved <strong>the-northern-reach.epub</strong> locally</span>
+          </div>
+
+          <!-- ========== SCENE 6: BRAND OUTRO ========== -->
+          <div id="outroOverlay" class="outro-overlay">
+            <div class="outro-mark">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FDFBF7" stroke-width="1.7" aria-hidden="true">
+                <path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke-linecap="round"/>
+                <path d="M6 17L20 17M6 21L20 21" stroke-linecap="round"/>
+                <path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="outro-title font-display">Neatbook</div>
+            <div class="outro-sub">
+              Free, private ebook converter &amp; EPUB cleaner—100% in your browser.
+            </div>
+            <div class="outro-url">neatbook.app</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dragged File Overlay -->
+      <div id="draggedFile" class="dragged-file">
+        <div class="file-badge">MOBI</div>
+        <div style="min-width: 0">
+          <div class="file-meta-name">the-northern-reach-old.mobi</div>
+          <div class="file-meta-sub">1.4 MB, Legacy Kindle file</div>
+        </div>
+      </div>
+
+      <!-- Click Ripple -->
+      <div id="clickRipple" class="click-ripple"></div>
+
+      <!-- Smooth macOS Pointer Cursor -->
+      <svg id="demoCursor" class="demo-cursor" width="24" height="28" viewBox="0 0 24 28" fill="none" aria-hidden="true">
+        <path
+          d="M2.5 2.2L2.5 22.8L7.6 17.9L11.4 25.4L14.8 23.7L11.1 16.3L18.4 16.2L2.5 2.2Z"
+          fill="#1F1814"
+          stroke="#FFFFFF"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+      </svg>
+
+      <!-- Scene Caption -->
+      <div id="captionBar" class="caption-bar">Drop a messy MOBI, AZW3, DOCX, or EPUB file</div>
+    </div>
+
+    <!-- Interactive Preview Controls (hidden when ?clean=1 is passed) -->
+    <div class="player-bar">
+      <button id="btnPlayPause" type="button">Pause</button>
+      <button id="btnRestart" type="button">Restart</button>
+      <input id="scrubber" type="range" min="0" max="22" step="0.02" value="0" />
+      <span id="timeReadout" class="player-time">0.0s / 22.0s</span>
+      <button id="btnCaptions" type="button">Captions: On</button>
+    </div>
+
+    <script>
+      (() => {
+        const DURATION = 22.0;
+        const params = new URLSearchParams(window.location.search);
+        const cleanMode = params.get('clean') === '1';
+        const hideCaptions = params.get('captions') === '0';
+        const fixedTime = params.has('t') ? parseFloat(params.get('t')) : null;
+
+        const stage = document.getElementById('stage');
+        if (cleanMode) document.body.classList.add('clean-mode');
+        if (hideCaptions) stage.classList.add('no-captions');
+
+        // Auto-fit 1280x720 stage into any browser window
+        function fitStage() {
+          const padY = cleanMode ? 0 : 72;
+          const padX = cleanMode ? 0 : 32;
+          const scale = Math.min(
+            (window.innerWidth - padX) / 1280,
+            (window.innerHeight - padY) / 720
+          );
+          stage.style.transform = `scale(${cleanMode ? Math.min(window.innerWidth / 1280, window.innerHeight / 720) : Math.min(1, scale)})`;
+        }
+        fitStage();
+        window.addEventListener('resize', fitStage);
+
+        // DOM references
+        const el = {
+          sceneLanding: document.getElementById('sceneLanding'),
+          sceneStudio: document.getElementById('sceneStudio'),
+          dropzone: document.getElementById('dropzone'),
+          repairStatus: document.getElementById('repairStatus'),
+          messyStatusBadge: document.getElementById('messyStatusBadge'),
+          draggedFile: document.getElementById('draggedFile'),
+          btnTheme: document.getElementById('btnTheme'),
+          themeSwatchDot: document.getElementById('themeSwatchDot'),
+          themeBtnLabel: document.getElementById('themeBtnLabel'),
+          popoverTheme: document.getElementById('popoverTheme'),
+          themeOptClassic: document.getElementById('themeOptClassic'),
+          themeOptWarm: document.getElementById('themeOptWarm'),
+          btnTypo: document.getElementById('btnTypo'),
+          popoverTypo: document.getElementById('popoverTypo'),
+          lineHeightVal: document.getElementById('lineHeightVal'),
+          lineHeightTrack: document.getElementById('lineHeightTrack'),
+          lineHeightFill: document.getElementById('lineHeightFill'),
+          lineHeightThumb: document.getElementById('lineHeightThumb'),
+          segIndent: document.getElementById('segIndent'),
+          segBlock: document.getElementById('segBlock'),
+          btnExport: document.getElementById('btnExport'),
+          tabRead: document.getElementById('tabRead'),
+          tabStack: document.getElementById('tabStack'),
+          ereaderDevice: document.getElementById('ereaderDevice'),
+          ereaderScreen: document.getElementById('ereaderScreen'),
+          readerChEyebrow: document.getElementById('readerChEyebrow'),
+          readerChTitle: document.getElementById('readerChTitle'),
+          readerProse: document.getElementById('readerProse'),
+          readerPageLabel: document.getElementById('readerPageLabel'),
+          editorTitle: document.getElementById('editorTitle'),
+          editorBody: document.getElementById('editorBody'),
+          chRow2: document.getElementById('chRow2'),
+          chRow3: document.getElementById('chRow3'),
+          stackStage: document.getElementById('stackStage'),
+          stackCard2: document.getElementById('stackCard2'),
+          preflightModal: document.getElementById('preflightModal'),
+          modalCard: document.getElementById('modalCard'),
+          checks: [0, 1, 2, 3].map((i) => document.getElementById(`chk${i}`)),
+          btnConfirmExport: document.getElementById('btnConfirmExport'),
+          confirmExportLabel: document.getElementById('confirmExportLabel'),
+          downloadToast: document.getElementById('downloadToast'),
+          outroOverlay: document.getElementById('outroOverlay'),
+          captionBar: document.getElementById('captionBar'),
+          cursor: document.getElementById('demoCursor'),
+          ripple: document.getElementById('clickRipple'),
+        };
+
+        // Measure element center in unscaled 1280x720 stage coordinates
+        function centerOf(node, dx = 0, dy = 0) {
+          const prevTransform = stage.style.transform;
+          stage.style.transform = 'none';
+          const sRect = stage.getBoundingClientRect();
+          const r = node.getBoundingClientRect();
+          stage.style.transform = prevTransform;
+          return {
+            x: r.left - sRect.left + r.width * 0.5 + dx,
+            y: r.top - sRect.top + r.height * 0.5 + dy,
+          };
+        }
+
+        // Precompute exact anchor coordinates once fonts/layout settle
+        let pts = {};
+        function measureAnchors() {
+          // Temporarily ensure popovers/modals have layout rects
+          const restore = [];
+          [el.sceneStudio, el.popoverTheme, el.popoverTypo, el.stackStage, el.preflightModal].forEach((n) => {
+            restore.push([n, n.style.opacity, n.style.transform]);
+            n.style.opacity = '1';
+            n.style.transform = 'none';
+          });
+
+          const trackRect = (() => {
+            const prev = stage.style.transform;
+            stage.style.transform = 'none';
+            const sRect = stage.getBoundingClientRect();
+            const r = el.lineHeightTrack.getBoundingClientRect();
+            stage.style.transform = prev;
+            return { left: r.left - sRect.left, width: r.width, y: r.top - sRect.top + r.height / 2 };
+          })();
+
+          pts = {
+            start: { x: 1090, y: 560 },
+            dropzone: centerOf(el.dropzone, 0, -6),
+            btnTheme: centerOf(el.btnTheme),
+            themeWarm: centerOf(el.themeOptWarm, 10, 4),
+            btnTypo: centerOf(el.btnTypo),
+            lhStart: { x: trackRect.left + trackRect.width * 0.28, y: trackRect.y },
+            lhEnd: { x: trackRect.left + trackRect.width * 0.64, y: trackRect.y },
+            segBlock: centerOf(el.segBlock),
+            tabStack: centerOf(el.tabStack),
+            stackCard2: centerOf(el.stackCard2, 0, -4),
+            btnExport: centerOf(el.btnExport),
+            btnConfirmExport: centerOf(el.btnConfirmExport),
+          };
+
+          restore.forEach(([n, op, tr]) => {
+            n.style.opacity = op;
+            n.style.transform = tr;
+          });
+        }
+
+        const CH1_HTML = {
+          eyebrow: 'Chapter 1',
+          title: 'Harbor Fog',
+          page: 'Chapter 1 of 4',
+          editorTitle: 'Chapter 1 — Harbor Fog',
+          editorHtml:
+            '<p>The packet boat arrived before sunrise with three sealed letters and a lantern glass cracked from salt frost.</p><p>&ldquo;It&apos;s quiet on the inlet,&rdquo; Clara said, setting her satchel beside the harbor ledger—quieter than any November she could remember.</p><p>Across the timber pier, the bell buoy tolled twice in the rising Atlantic swell.</p>',
+          readerHtml:
+            '<p><span class="dropcap">T</span>he packet boat arrived before sunrise with three sealed letters and a lantern glass cracked from salt frost. Along the stone quay, fishermen coiled wet hemp in silence while fog rolled past the outer breakwater.</p><p>&ldquo;It&apos;s quiet on the inlet,&rdquo; Clara said, setting her satchel beside the harbor ledger—quieter than any November she could remember.</p><p>Across the timber pier, the bell buoy tolled twice in the rising Atlantic swell, marking the turn of the tide.</p>',
+        };
+
+        const CH2_HTML = {
+          eyebrow: 'Chapter 2',
+          title: 'The Signal Lantern',
+          page: 'Chapter 2 of 4',
+          editorTitle: 'Chapter 2 — The Signal Lantern',
+          editorHtml:
+            '<p>By noon the fog lifted enough to show the slate roof of the watchtower—and a brass oil lamp still burning inside the upper casement.</p><p>Nobody had signed the keeper&apos;s log since Tuesday night. Yet the wick was freshly trimmed, and dry peat smoked faintly from the chimney.</p><p>Clara folded the harbor master&apos;s telegram into her coat pocket and started up the stone steps.</p>',
+          readerHtml:
+            '<p><span class="dropcap">B</span>y noon the fog lifted enough to show the slate roof of the watchtower—and a brass oil lamp still burning inside the upper casement. Gulls wheeled silently above the granite headland.</p><p>Nobody had signed the keeper&apos;s log since Tuesday night. Yet the wick was freshly trimmed, and dry peat smoked faintly from the chimney.</p><p>Clara folded the harbor master&apos;s telegram into her coat pocket and started up the wet stone steps.</p>',
+        };
+
+        const clamp01 = (v) => Math.max(0, Math.min(1, v));
+        const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+        const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+        const seg = (t, a, b) => clamp01((t - a) / (b - a));
+        const lerp = (a, b, p) => a + (b - a) * p;
+
+        let activeChapter = 1;
+        function setChapterContent(num) {
+          if (activeChapter === num) return;
+          activeChapter = num;
+          const c = num === 2 ? CH2_HTML : CH1_HTML;
+          el.readerChEyebrow.textContent = c.eyebrow;
+          el.readerChTitle.textContent = c.title;
+          el.readerPageLabel.textContent = c.page;
+          el.readerProse.innerHTML = c.readerHtml;
+          el.editorTitle.textContent = c.editorTitle;
+          el.editorBody.innerHTML = c.editorHtml;
+          el.chRow2.classList.toggle('active', num === 1);
+          el.chRow3.classList.toggle('active', num === 2);
+        }
+
+        function getCursorPos(t) {
+          const path = [
+            [0.0, pts.start],
+            [0.45, pts.start],
+            [2.05, pts.dropzone],
+            [4.35, pts.dropzone],
+            [5.25, pts.btnTheme],
+            [5.65, pts.btnTheme],
+            [6.55, pts.themeWarm],
+            [7.15, pts.themeWarm],
+            [8.25, pts.btnTypo],
+            [8.65, pts.btnTypo],
+            [9.25, pts.lhStart],
+            [10.45, pts.lhEnd],
+            [11.05, pts.segBlock],
+            [11.55, pts.segBlock],
+            [12.45, pts.tabStack],
+            [12.95, pts.tabStack],
+            [14.15, pts.stackCard2],
+            [14.75, pts.stackCard2],
+            [16.05, pts.btnExport],
+            [16.55, pts.btnExport],
+            [18.35, pts.btnConfirmExport],
+            [22.0, pts.btnConfirmExport],
+          ];
+          for (let i = 0; i < path.length - 1; i++) {
+            const [t0, p0] = path[i];
+            const [t1, p1] = path[i + 1];
+            if (t >= t0 && t <= t1) {
+              const p = easeInOut(seg(t, t0, t1));
+              return { x: lerp(p0.x, p1.x, p), y: lerp(p0.y, p1.y, p) };
+            }
+          }
+          return pts.btnConfirmExport;
+        }
+
+        const CLICK_TIMES = [2.15, 5.35, 6.75, 8.35, 11.15, 12.6, 14.4, 16.2, 18.6];
+
+        function renderAt(rawT) {
+          const t = ((rawT % DURATION) + DURATION) % DURATION;
+
+          // 1. Scene 1 <-> Studio Crossfade (3.3s - 4.1s)
+          const studioFade = easeInOut(seg(t, 3.3, 4.1));
+          el.sceneLanding.style.opacity = String(1 - studioFade);
+          el.sceneLanding.style.transform = `scale(${lerp(1, 0.985, studioFade)})`;
+          el.sceneStudio.style.opacity = String(studioFade);
+          el.sceneStudio.style.transform = `scale(${lerp(1.012, 1, studioFade)})`;
+
+          // Dragged file card (0.3s -> 2.15s)
+          const fileIn = easeOut(seg(t, 0.25, 0.65));
+          const fileDrop = easeInOut(seg(t, 2.08, 2.35));
+          const cursorPos = getCursorPos(t);
+          if (t < 2.4) {
+            el.draggedFile.style.opacity = String(fileIn * (1 - fileDrop));
+            const fileScale = lerp(1, 0.84, fileDrop);
+            el.draggedFile.style.transform = `translate3d(${cursorPos.x - 100}px, ${cursorPos.y - 26}px, 0) scale(${fileScale}) rotate(${lerp(-2.5, 0, seg(t, 0.45, 2.05))}deg)`;
+          } else {
+            el.draggedFile.style.opacity = '0';
+          }
+
+          // Dropzone active highlight & repair toast
+          const dzHover = t >= 1.5 && t <= 2.35;
+          el.dropzone.classList.toggle('active', dzHover);
+          const repairShow = easeOut(seg(t, 2.28, 2.65));
+          el.repairStatus.style.opacity = String(repairShow);
+          el.repairStatus.style.transform = `translateY(${lerp(8, 0, repairShow)}px)`;
+          if (t >= 2.3) {
+            el.messyStatusBadge.textContent = 'Cleaned, 6 chapters ready';
+            el.messyStatusBadge.className = 'messy-badge-good';
+          } else {
+            el.messyStatusBadge.textContent = 'Messy formatting found';
+            el.messyStatusBadge.className = 'messy-badge-bad';
+          }
+
+          // 2. Theme Dropdown (opens 5.35s, selects Warm at 6.75s, closes 7.35s)
+          const themeOpen = easeOut(seg(t, 5.35, 5.6)) * (1 - easeInOut(seg(t, 7.2, 7.45)));
+          el.popoverTheme.style.opacity = String(themeOpen);
+          el.popoverTheme.style.transform = `translateY(${lerp(-8, 0, themeOpen)}px) scale(${lerp(0.97, 1, themeOpen)})`;
+          el.btnTheme.classList.toggle('open', themeOpen > 0.2);
+
+          const isWarm = t >= 6.75;
+          el.themeOptWarm.classList.toggle('hovered', t >= 6.3 && t < 6.75);
+          el.themeOptClassic.classList.toggle('selected', !isWarm);
+          el.themeOptWarm.classList.toggle('selected', isWarm);
+          el.ereaderScreen.classList.toggle('theme-warm', isWarm);
+          el.themeBtnLabel.textContent = isWarm ? 'Warm Editorial' : 'Classic Serif Book';
+          el.themeSwatchDot.style.background = isWarm ? '#a87b32' : '#8c3427';
+
+          // 3. Typography Dropdown (opens 8.35s, drags line-height 9.25..10.45s, Block Spacing 11.15s, closes 11.75s)
+          const typoOpen = easeOut(seg(t, 8.35, 8.6)) * (1 - easeInOut(seg(t, 11.65, 11.9)));
+          el.popoverTypo.style.opacity = String(typoOpen);
+          el.popoverTypo.style.transform = `translateY(${lerp(-8, 0, typoOpen)}px) scale(${lerp(0.97, 1, typoOpen)})`;
+          el.btnTypo.classList.toggle('open', typoOpen > 0.2);
+
+          const lhProg = easeInOut(seg(t, 9.25, 10.45));
+          const lhVal = lerp(1.5, 1.75, lhProg);
+          const lhPct = lerp(28, 64, lhProg);
+          el.lineHeightVal.textContent = lhVal.toFixed(2);
+          el.lineHeightFill.style.width = `${lhPct}%`;
+          el.lineHeightThumb.style.left = `${lhPct}%`;
+          el.readerProse.style.lineHeight = lhVal.toFixed(2);
+
+          const isBlock = t >= 11.15;
+          el.segIndent.classList.toggle('active', !isBlock);
+          el.segBlock.classList.toggle('active', isBlock);
+          el.readerProse.classList.toggle('block-spacing', isBlock);
+
+          // 4. Chapter Stack View (opens 12.6s, hovers/clicks Ch 2 at 14.4s -> returns to Read at 14.7s)
+          const stackShow = easeInOut(seg(t, 12.6, 12.95)) * (1 - easeInOut(seg(t, 14.55, 14.9)));
+          el.stackStage.style.opacity = String(stackShow);
+          el.stackStage.style.transform = `scale(${lerp(0.96, 1, stackShow)})`;
+          el.ereaderDevice.style.opacity = String(1 - stackShow);
+          el.ereaderDevice.style.transform = `scale(${lerp(1, 0.95, stackShow)})`;
+          el.tabStack.classList.toggle('active', stackShow > 0.5);
+          el.tabRead.classList.toggle('active', stackShow <= 0.5);
+
+          const cardHover = t >= 13.85 && t <= 14.65;
+          el.stackCard2.classList.toggle('highlighted', cardHover);
+          el.stackCard2.style.transform = cardHover
+            ? 'translateX(-50%) translateY(-8px) scale(1.025)'
+            : 'translateX(-50%) scale(1)';
+
+          setChapterContent(t >= 14.45 ? 2 : 1);
+
+          // 5. Preflight Export Modal (opens 16.2s, clicks Download at 18.6s)
+          const modalOpen = easeOut(seg(t, 16.2, 16.55));
+          el.preflightModal.style.opacity = String(modalOpen);
+          el.modalCard.style.transform = `translateY(${lerp(12, 0, modalOpen)}px) scale(${lerp(0.97, 1, modalOpen)})`;
+
+          el.checks.forEach((chk, i) => {
+            const p = easeOut(seg(t, 16.6 + i * 0.24, 16.95 + i * 0.24));
+            chk.style.opacity = String(p);
+            chk.style.transform = `translateY(${lerp(7, 0, p)}px)`;
+          });
+
+          const exported = t >= 18.6;
+          el.btnConfirmExport.classList.toggle('saved', exported);
+          el.confirmExportLabel.textContent = exported
+            ? 'Saved EPUB (1.1 MB)'
+            : 'Download EPUB (1.1 MB)';
+
+          const toastP = easeOut(seg(t, 18.7, 19.05)) * (1 - easeInOut(seg(t, 19.75, 20.05)));
+          el.downloadToast.style.opacity = String(toastP);
+          el.downloadToast.style.transform = `translateY(${lerp(10, 0, toastP)}px)`;
+
+          // 6. Outro End-Card (19.95s -> 21.65s, smooth fade back to loop at 22.0s)
+          const outroIn = easeInOut(seg(t, 19.85, 20.35));
+          const outroOut = easeInOut(seg(t, 21.6, 22.0));
+          el.outroOverlay.style.opacity = String(outroIn * (1 - outroOut));
+
+          // Cursor position, press scale & click ripple
+          const cursorFade = (1 - easeInOut(seg(t, 19.55, 19.95))) * easeOut(seg(t, 0.0, 0.25));
+          let pressScale = 1;
+          let rippleAlpha = 0;
+          let rippleScale = 0.4;
+          for (const ct of CLICK_TIMES) {
+            const dt = t - ct;
+            if (dt >= -0.06 && dt <= 0.14) {
+              pressScale = 0.86;
+            }
+            if (dt >= 0 && dt <= 0.38) {
+              const rp = dt / 0.38;
+              rippleAlpha = 1 - rp;
+              rippleScale = lerp(0.35, 1.35, easeOut(rp));
+            }
+          }
+          el.cursor.style.opacity = String(cursorFade);
+          el.cursor.style.transform = `translate3d(${cursorPos.x - 3}px, ${cursorPos.y - 3}px, 0) scale(${pressScale})`;
+          el.ripple.style.opacity = String(rippleAlpha * cursorFade);
+          el.ripple.style.transform = `translate3d(${cursorPos.x}px, ${cursorPos.y}px, 0) scale(${rippleScale})`;
+
+          // Scene caption
+          let caption = '';
+          if (t < 3.6) caption = 'Drop a messy MOBI, AZW3, Word, or EPUB file';
+          else if (t < 7.8) caption = 'Pick a clean reading theme with live preview';
+          else if (t < 12.1) caption = 'Adjust font size, line height, and spacing live';
+          else if (t < 15.8) caption = 'Check every chapter in the visual Chapter Stack';
+          else if (t < 19.8) caption = 'Review the quick export check and download locally';
+          else caption = 'neatbook.app — free, private, zero uploads';
+
+          el.captionBar.textContent = caption;
+          el.captionBar.style.opacity = String(1 - outroIn);
+        }
+
+        // Player controls
+        let playing = fixedTime === null;
+        let currentT = fixedTime ?? 0;
+        let lastFrame = performance.now();
+        const btnPlayPause = document.getElementById('btnPlayPause');
+        const btnRestart = document.getElementById('btnRestart');
+        const scrubber = document.getElementById('scrubber');
+        const timeReadout = document.getElementById('timeReadout');
+        const btnCaptions = document.getElementById('btnCaptions');
+
+        btnPlayPause.addEventListener('click', () => {
+          playing = !playing;
+          btnPlayPause.textContent = playing ? 'Pause' : 'Play';
+          lastFrame = performance.now();
+        });
+        btnRestart.addEventListener('click', () => {
+          currentT = 0;
+          playing = true;
+          btnPlayPause.textContent = 'Pause';
+          lastFrame = performance.now();
+          renderAt(0);
+        });
+        scrubber.addEventListener('input', () => {
+          currentT = parseFloat(scrubber.value);
+          renderAt(currentT);
+          timeReadout.textContent = `${currentT.toFixed(1)}s / ${DURATION.toFixed(1)}s`;
+        });
+        btnCaptions.addEventListener('click', () => {
+          const hidden = stage.classList.toggle('no-captions');
+          btnCaptions.textContent = hidden ? 'Captions: Off' : 'Captions: On';
+        });
+
+        // Deterministic seek hook for frame-accurate MP4 video rendering
+        window.DEMO_DURATION = DURATION;
+        window.seekDemo = (t) => {
+          playing = false;
+          currentT = t;
+          renderAt(t);
+        };
+
+        function tick(now) {
+          if (playing) {
+            const dt = Math.min(0.1, (now - lastFrame) / 1000);
+            currentT = (currentT + dt) % DURATION;
+            renderAt(currentT);
+            scrubber.value = currentT.toFixed(2);
+            timeReadout.textContent = `${currentT.toFixed(1)}s / ${DURATION.toFixed(1)}s`;
+          }
+          lastFrame = now;
+          requestAnimationFrame(tick);
+        }
+
+        document.fonts.ready.then(() => {
+          measureAnchors();
+          renderAt(currentT);
+          if (fixedTime === null) {
+            lastFrame = performance.now();
+            requestAnimationFrame(tick);
+          }
+          window.__DEMO_READY__ = true;
+        });
+      })();
+    </script>
+  </body>
+</html>
