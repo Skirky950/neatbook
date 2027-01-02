@@ -55,11 +55,26 @@ export function ReaderPreview({
   background-color: #1c1b19 !important;
   color: #e6e1d8 !important;
 }
+.epub-preview-canvas h1,
+.epub-preview-canvas h2,
+.epub-preview-canvas h3,
+.epub-preview-canvas .chapter-header,
+.epub-preview-canvas .chapter-label {
+  color: #f3eee7 !important;
+}
 .epub-preview-canvas a {
   color: #d7b278 !important;
 }
 .epub-preview-canvas blockquote {
+  color: #cfc7ba !important;
+  background-color: rgba(255, 255, 255, 0.04) !important;
   border-left-color: rgba(230, 225, 216, 0.35) !important;
+}
+.epub-preview-canvas code,
+.epub-preview-canvas pre {
+  background-color: #272522 !important;
+  color: #e6e1d8 !important;
+  border-color: rgba(230, 225, 216, 0.18) !important;
 }`;
   }, [project.themeId, project.typography, previewDarkMode, theme.previewMode]);
 

@@ -32,7 +32,7 @@ body {
   background-color: #faf7f0;
 }
 h1, h2, h3 {
-  color: #161412;
+  color: inherit;
   letter-spacing: 0.01em;
 }
 blockquote {
@@ -59,7 +59,7 @@ body {
   background-color: #ffffff;
 }
 h1, h2, h3 {
-  color: #0f1115;
+  color: inherit;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -88,7 +88,7 @@ body {
   background-color: transparent;
 }
 h1, h2, h3 {
-  color: #000000;
+  color: inherit;
   font-weight: 700;
 }
 blockquote {
@@ -144,7 +144,7 @@ body {
   background-color: #f4ecdc;
 }
 h1, h2, h3 {
-  color: #5b2512;
+  color: inherit;
   font-weight: 600;
 }
 blockquote {
@@ -172,7 +172,7 @@ body {
   background-color: #f8fafc;
 }
 h1, h2, h3 {
-  color: #0f172a;
+  color: inherit;
   font-weight: 700;
 }
 h2 {

@@ -944,7 +944,7 @@ export function StudioApp({
           </div>
 
           {workspaceView === 'studio' && cleanupSummary && (
-            <div className="mb-5 flex items-center justify-between gap-3 rounded-[8px] border border-[#e5ddd2] bg-[#f3eee7]/75 px-4 py-2.5 text-[14px] text-[#1f1814]">
+            <div className="mb-5 flex items-center justify-between gap-3 rounded-[8px] border border-[#1b4d3e]/28 bg-[#1b4d3e]/[0.08] px-4 py-2.5 text-[14px] text-[#133a2e]">
               <div className="flex items-center gap-2.5">
                 <CheckCircle
                   width={16}
@@ -953,13 +953,13 @@ export function StudioApp({
                   className="shrink-0 text-[#1b4d3e]"
                   aria-hidden="true"
                 />
-                <span>{cleanupSummary}</span>
+                <span className="font-medium">{cleanupSummary}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setCleanupSummary(null)}
                 aria-label="Dismiss cleanup summary"
-                className="rounded-[6px] p-1 text-[#5a4d43] transition hover:bg-[#e8e0d4] hover:text-[#1f1814]"
+                className="rounded-[6px] p-1 text-[#1b4d3e]/75 transition hover:bg-[#1b4d3e]/12 hover:text-[#133a2e]"
               >
                 <Xmark width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
