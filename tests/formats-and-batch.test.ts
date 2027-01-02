@@ -17,9 +17,10 @@ import {
   parseDocxToChapters,
   parseFb2ToChapters,
   parseMobiOrAzw3,
+  parseUploadedFile,
   splitLargeHtmlIntoChapters,
 } from '@/lib/epub/parsers';
-import { sanitizeHtmlToXhtml } from '@/lib/epub/sanitizer';
+import { formatCleanupSummary, sanitizeHtmlToXhtml } from '@/lib/epub/sanitizer';
 import { createSampleBook } from '@/lib/epub/sampleBook';
 
 const DEFAULT_TYPOGRAPHY = createSampleBook().typography;
@@ -582,5 +583,29 @@ describe('Extended Ebook & Manuscript Formats + Batch Engine', () => {
 
     const css = await outZip.file('OEBPS/Styles/theme.css')!.async('string');
     expect(css).toContain('page-break-after: always;');
+  });
+
+  it('tracks real cleanup stats on messy HTML import and formats a plain-English summary', async () => {
+    const messyHtml = `<!doctype html><html><head><title>Harbor Tales</title></head><body>
+      <h1>Chapter 1</h1>
+      <div style="font-size:10px;color:#000">It\uFFFDs quiet on the inlet.<br/><br/>The lantern burned all night.<br/><br/></div>
+      <h1>Chapter 2</h1>
+      <p style="font-family:Arial">They sailed before dawn\u0092s first light.</p>
+    </body></html>`;
+    const file = new File([messyHtml], 'harbor-tales.html', { type: 'text/html' });
+    const result = await parseUploadedFile(file);
+
+    expect(result.cleanupStats).toBeDefined();
+    expect(result.cleanupStats!.inlineStylesRemoved).toBeGreaterThanOrEqual(2);
+    expect(result.cleanupStats!.lineBreaksCleaned).toBeGreaterThanOrEqual(4);
+    expect(result.cleanupStats!.quotesRepaired).toBeGreaterThanOrEqual(2);
+
+    const summary = formatCleanupSummary(result.cleanupStats, result.chapters.length);
+    expect(summary).toContain('locked styles');
+    expect(summary).toContain('stray line breaks');
+    expect(summary).toContain('misplaced quotes');
+
+    const multiSummary = formatCleanupSummary(result.cleanupStats, 6);
+    expect(multiSummary).toContain('organized 6 chapters');
   });
 });

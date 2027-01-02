@@ -2,6 +2,7 @@ import { marked } from 'marked';
 import { extractMobiContent, inspectPdbMobiHeader } from './mobiParser';
 import {
   cleanTextPunctuation,
+  collectCleanupStats,
   countWords,
   extractDecorativeBannerTitle,
   sanitizeHtmlToXhtml,
@@ -1379,29 +1380,37 @@ async function readFileAsText(file: File): Promise<string> {
  */
 export async function parseUploadedFile(file: File): Promise<ImportResult> {
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-  let result: ImportResult;
-
-  if (ext === 'epub') {
-    result = await parseExistingEpub(await readFileAsArrayBuffer(file), file.name);
-  } else if (ext === 'mobi' || ext === 'azw3' || ext === 'azw' || ext === 'kf8' || ext === 'prc') {
-    result = await parseMobiOrAzw3(await readFileAsArrayBuffer(file), file.name);
-  } else if (ext === 'docx') {
-    result = await parseDocxToChapters(await readFileAsArrayBuffer(file), file.name);
-  } else if (ext === 'fb2') {
-    result = parseFb2ToChapters(await readFileAsText(file), file.name);
-  } else if (ext === 'md' || ext === 'markdown') {
-    result = parseMarkdownToChapters(await readFileAsText(file), file.name);
-  } else if (ext === 'html' || ext === 'htm' || ext === 'xhtml') {
-    result = parseHtmlToChapters(await readFileAsText(file), file.name);
-  } else if (ext === 'txt' || ext === 'text') {
-    result = parsePlainTextToChapters(await readFileAsText(file), file.name);
-  } else {
+  const { result, stats } = await collectCleanupStats(async () => {
+    if (ext === 'epub') {
+      return parseExistingEpub(await readFileAsArrayBuffer(file), file.name);
+    }
+    if (ext === 'mobi' || ext === 'azw3' || ext === 'azw' || ext === 'kf8' || ext === 'prc') {
+      return parseMobiOrAzw3(await readFileAsArrayBuffer(file), file.name);
+    }
+    if (ext === 'docx') {
+      return parseDocxToChapters(await readFileAsArrayBuffer(file), file.name);
+    }
+    if (ext === 'fb2') {
+      return parseFb2ToChapters(await readFileAsText(file), file.name);
+    }
+    if (ext === 'md' || ext === 'markdown') {
+      return parseMarkdownToChapters(await readFileAsText(file), file.name);
+    }
+    if (ext === 'html' || ext === 'htm' || ext === 'xhtml') {
+      return parseHtmlToChapters(await readFileAsText(file), file.name);
+    }
+    if (ext === 'txt' || ext === 'text') {
+      return parsePlainTextToChapters(await readFileAsText(file), file.name);
+    }
     throw new Error(`Unsupported file ".${ext}". Supported formats: ${SUPPORTED_FORMATS_LABEL}.`);
-  }
+  });
 
   if (result.chapters.length === 0) {
     throw new Error(result.warnings[0] || `No readable chapters found in "${file.name}".`);
   }
 
-  return result;
+  return {
+    ...result,
+    cleanupStats: stats,
+  };
 }

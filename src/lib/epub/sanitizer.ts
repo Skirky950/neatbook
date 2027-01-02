@@ -1,4 +1,69 @@
 import DOMPurify from 'dompurify';
+import type { CleanupStats } from './types';
+
+let activeCleanupStats: CleanupStats | null = null;
+
+/**
+ * Runs an async (or sync) import parser while tallying real formatting fixes
+ * performed by `sanitizeHtmlToXhtml` and `cleanTextPunctuation`.
+ */
+export async function collectCleanupStats<T>(
+  fn: () => Promise<T> | T
+): Promise<{ result: T; stats: CleanupStats }> {
+  const stats: CleanupStats = {
+    inlineStylesRemoved: 0,
+    lineBreaksCleaned: 0,
+    quotesRepaired: 0,
+  };
+  const previous = activeCleanupStats;
+  activeCleanupStats = stats;
+  try {
+    const result = await fn();
+    return { result, stats };
+  } finally {
+    activeCleanupStats = previous;
+  }
+}
+
+/**
+ * Formats a concise, plain-English 1-line summary of what Neatbook repaired on import.
+ * Returns null if no cleanup actions occurred.
+ */
+export function formatCleanupSummary(
+  stats: CleanupStats | undefined,
+  chapterCount: number
+): string | null {
+  if (!stats) return null;
+  const parts: string[] = [];
+  if (stats.inlineStylesRemoved > 0) {
+    parts.push(
+      `${stats.inlineStylesRemoved.toLocaleString()} locked ${stats.inlineStylesRemoved === 1 ? 'style' : 'styles'}`
+    );
+  }
+  if (stats.lineBreaksCleaned > 0) {
+    parts.push(
+      `${stats.lineBreaksCleaned.toLocaleString()} stray line ${stats.lineBreaksCleaned === 1 ? 'break' : 'breaks'}`
+    );
+  }
+  if (stats.quotesRepaired > 0) {
+    parts.push(
+      `${stats.quotesRepaired.toLocaleString()} misplaced ${stats.quotesRepaired === 1 ? 'quote' : 'quotes'}`
+    );
+  }
+  if (parts.length === 0) return null;
+
+  const list =
+    parts.length === 1
+      ? parts[0]
+      : parts.length === 2
+        ? `${parts[0]} and ${parts[1]}`
+        : `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`;
+
+  if (chapterCount > 1) {
+    return `Cleaned ${list}, and organized ${chapterCount.toLocaleString()} chapters.`;
+  }
+  return `Cleaned ${list}.`;
+}
 
 const ALLOWED_TAGS = [
   'div',
@@ -96,16 +161,31 @@ const SCENE_BREAK_PATTERN = /^(\*\s*\*\s*\*|-\s*-\s*-|—\s*—\s*—|~+\s*~*|�
  */
 export function cleanTextPunctuation(value: string): string {
   if (!value) return value;
-  return value
-    .replace(/&#(?:133|x85);|\u0085/gi, '…')
-    .replace(/&#(?:145|x91);|\u0091/gi, '‘')
-    .replace(/&#(?:146|x92);|\u0092/gi, '’')
-    .replace(/&#(?:147|x93);|\u0093/gi, '“')
-    .replace(/&#(?:148|x94);|\u0094/gi, '”')
-    .replace(/&#(?:150|x96);|\u0096/gi, '–')
-    .replace(/&#(?:151|x97);|\u0097/gi, '—')
-    .replace(/([A-Za-z])\uFFFD([A-Za-z]{1,3}\b)/g, '$1’$2')
-    .replace(/\b([A-Za-z])\uFFFD([A-Z][a-z]+)/g, '$1’$2');
+  let repaired = 0;
+  const count = (_match: string, replacement: string) => {
+    repaired += 1;
+    return replacement;
+  };
+  const out = value
+    .replace(/&#(?:133|x85);|\u0085/gi, (m) => count(m, '…'))
+    .replace(/&#(?:145|x91);|\u0091/gi, (m) => count(m, '‘'))
+    .replace(/&#(?:146|x92);|\u0092/gi, (m) => count(m, '’'))
+    .replace(/&#(?:147|x93);|\u0093/gi, (m) => count(m, '“'))
+    .replace(/&#(?:148|x94);|\u0094/gi, (m) => count(m, '”'))
+    .replace(/&#(?:150|x96);|\u0096/gi, (m) => count(m, '–'))
+    .replace(/&#(?:151|x97);|\u0097/gi, (m) => count(m, '—'))
+    .replace(/([A-Za-z])\uFFFD([A-Za-z]{1,3}\b)/g, (_, a, b) => {
+      repaired += 1;
+      return `${a}’${b}`;
+    })
+    .replace(/\b([A-Za-z])\uFFFD([A-Z][a-z]+)/g, (_, a, b) => {
+      repaired += 1;
+      return `${a}’${b}`;
+    });
+  if (activeCleanupStats && repaired > 0) {
+    activeCleanupStats.quotesRepaired += repaired;
+  }
+  return out;
 }
 
 const DECORATIVE_BANNER_REGEX =
@@ -298,6 +378,16 @@ export function sanitizeHtmlToXhtml(rawHtml: string): string {
     return '<p></p>';
   }
 
+  let inputBrCount = 0;
+  if (activeCleanupStats) {
+    const styleMatches = rawHtml.match(/\sstyle\s*=\s*["']|<font\b|<style\b/gi);
+    if (styleMatches) {
+      activeCleanupStats.inlineStylesRemoved += styleMatches.length;
+    }
+    const brMatches = rawHtml.match(/<br\b/gi);
+    inputBrCount = brMatches ? brMatches.length : 0;
+  }
+
   // Strip non-content blocks, normalize Windows-1252/U+FFFD punctuation,
   // and strip Mobipocket-specific XML tags before DOMPurify
   const preCleaned = cleanTextPunctuation(
@@ -478,6 +568,12 @@ export function sanitizeHtmlToXhtml(rawHtml: string): string {
   xhtml = xhtml.replace(/^<body[^>]*>/i, '').replace(/<\/body>$/i, '');
   xhtml = xhtml.replace(/\s+xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, '');
   xhtml = xhtml.trim();
+
+  if (activeCleanupStats && inputBrCount > 0) {
+    const remainingBr = (xhtml.match(/<br\b/gi) || []).length;
+    const cleanedBr = Math.max(0, inputBrCount - remainingBr);
+    activeCleanupStats.lineBreaksCleaned += cleanedBr;
+  }
 
   return xhtml || '<p></p>';
 }

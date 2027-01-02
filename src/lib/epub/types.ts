@@ -97,9 +97,16 @@ export interface PreflightReport {
   checks: PreflightCheck[];
 }
 
+export interface CleanupStats {
+  inlineStylesRemoved: number;
+  lineBreaksCleaned: number;
+  quotesRepaired: number;
+}
+
 export interface ImportResult {
   metadata?: Partial<BookMetadata>;
   chapters: Chapter[];
   sourceLabel: string;
   warnings: string[];
+  cleanupStats?: CleanupStats;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  CheckCircle,
   Download,
   Folder,
   NavArrowDown,
@@ -35,6 +36,7 @@ import {
 } from '@/lib/epub/parsers';
 import { runPreflight } from '@/lib/epub/preflight';
 import { createSampleBook } from '@/lib/epub/sampleBook';
+import { formatCleanupSummary } from '@/lib/epub/sanitizer';
 import { THEMES } from '@/lib/epub/themes';
 import type {
   BookMetadata,
@@ -46,6 +48,7 @@ import type {
   TypographySettings,
 } from '@/lib/epub/types';
 import { getStoredLicense, type LicenseState } from '@/lib/licensing';
+import { loadSavedReaderPrefs, saveReaderPrefs } from '@/lib/readerPrefs';
 import { BatchQueueView } from './BatchQueueView';
 import { HeroTransformShowcase } from './HeroTransformShowcase';
 import { ImportModal } from './ImportModal';
@@ -107,6 +110,8 @@ export function StudioApp({
   });
   const [isExporting, setIsExporting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [cleanupSummary, setCleanupSummary] = useState<string | null>(null);
+  const prefsHydratedRef = useRef(false);
 
   // Batch conversion state
   const [batchItems, setBatchItems] = useState<BatchQueueItem[]>([]);
@@ -134,6 +139,27 @@ export function StudioApp({
     window.addEventListener('neatbook:license-updated', syncLicense);
     return () => window.removeEventListener('neatbook:license-updated', syncLicense);
   }, []);
+
+  // Restore saved reading theme & typography settings across visits
+  useEffect(() => {
+    const saved = loadSavedReaderPrefs();
+    if (saved) {
+      setProject((prev) => ({
+        ...prev,
+        themeId: saved.themeId,
+        typography: saved.typography,
+      }));
+    }
+    prefsHydratedRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!prefsHydratedRef.current) return;
+    saveReaderPrefs({
+      themeId: project.themeId,
+      typography: project.typography,
+    });
+  }, [project.themeId, project.typography]);
 
   useEffect(() => {
     if (!openDropdown) return;
@@ -183,6 +209,7 @@ export function StudioApp({
     });
     if (mode === 'replace') setActiveChapterIdx(0);
     setPreviewingBatchTitle(null);
+    setCleanupSummary(formatCleanupSummary(result.cleanupStats, result.chapters.length));
     setWorkspaceView('studio');
     trackEvent('file_imported', {
       format: result.chapters[0]?.contentFormat ?? 'unknown',
@@ -417,6 +444,7 @@ export function StudioApp({
       );
       setProject(parsedProject);
       setActiveChapterIdx(0);
+      setCleanupSummary(null);
       setPreviewingBatchTitle(parsedProject.metadata.title || item.filename);
       setWorkspaceView('studio');
     } catch (err) {
@@ -643,8 +671,13 @@ export function StudioApp({
               <button
                 type="button"
                 onClick={() => {
-                  setProject(createSampleBook());
+                  setProject((prev) => ({
+                    ...createSampleBook(),
+                    themeId: prev.themeId,
+                    typography: prev.typography,
+                  }));
                   setActiveChapterIdx(0);
+                  setCleanupSummary(null);
                   setPreviewingBatchTitle(null);
                   setWorkspaceView('studio');
                 }}
@@ -909,6 +942,29 @@ export function StudioApp({
               )}
             </div>
           </div>
+
+          {workspaceView === 'studio' && cleanupSummary && (
+            <div className="mb-5 flex items-center justify-between gap-3 rounded-[8px] border border-[#e5ddd2] bg-[#f3eee7]/75 px-4 py-2.5 text-[14px] text-[#1f1814]">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle
+                  width={16}
+                  height={16}
+                  strokeWidth={1.5}
+                  className="shrink-0 text-[#1b4d3e]"
+                  aria-hidden="true"
+                />
+                <span>{cleanupSummary}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCleanupSummary(null)}
+                aria-label="Dismiss cleanup summary"
+                className="rounded-[6px] p-1 text-[#5a4d43] transition hover:bg-[#e8e0d4] hover:text-[#1f1814]"
+              >
+                <Xmark width={16} height={16} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </div>
+          )}
 
           {workspaceView === 'batch' ? (
             <BatchQueueView

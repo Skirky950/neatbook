@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { NavArrowLeft, NavArrowRight, Refresh } from 'iconoir-react';
+import { HalfMoon, NavArrowLeft, NavArrowRight, Refresh, SunLight } from 'iconoir-react';
 import { getChapterDesign, svgToDataUrl } from '@/lib/epub/chapterDesigns';
 import { needsChapterNumberLabel } from '@/lib/epub/parsers';
 import { generateThemeCss, THEMES } from '@/lib/epub/themes';
@@ -33,6 +33,7 @@ export function ReaderPreview({
 }: ReaderPreviewProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('read');
   const [frameSize, setFrameSize] = useState<FrameSize>('ereader');
+  const [previewDarkMode, setPreviewDarkMode] = useState(false);
   const [isFlashing, setIsFlashing] = useState(false);
   const [hoveredStackIdx, setHoveredStackIdx] = useState<number | null>(null);
   const [scrubberHoverIdx, setScrubberHoverIdx] = useState<number | null>(null);
@@ -42,15 +43,25 @@ export function ReaderPreview({
   const chapterCount = project.chapters.length;
   const safeIndex = Math.min(Math.max(0, activeChapterIndex), Math.max(0, chapterCount - 1));
   const chapter = project.chapters[safeIndex];
-  const isDarkScreen = theme.previewMode === 'dark';
+  const isDarkScreen = theme.previewMode === 'dark' || previewDarkMode;
 
-  const scopedCss = useMemo(
-    () =>
-      generateThemeCss(project.themeId, project.typography, {
-        scopeSelector: '.epub-preview-canvas',
-      }),
-    [project.themeId, project.typography]
-  );
+  const scopedCss = useMemo(() => {
+    const base = generateThemeCss(project.themeId, project.typography, {
+      scopeSelector: '.epub-preview-canvas',
+    });
+    if (!previewDarkMode || theme.previewMode === 'dark') return base;
+    return `${base}
+.epub-preview-canvas {
+  background-color: #1c1b19 !important;
+  color: #e6e1d8 !important;
+}
+.epub-preview-canvas a {
+  color: #d7b278 !important;
+}
+.epub-preview-canvas blockquote {
+  border-left-color: rgba(230, 225, 216, 0.35) !important;
+}`;
+  }, [project.themeId, project.typography, previewDarkMode, theme.previewMode]);
 
   const triggerEinkFlash = () => {
     setIsFlashing(false);
@@ -252,7 +263,12 @@ export function ReaderPreview({
                 borderRadius: '5px',
                 border: '1px solid rgba(31,24,20,0.34)',
                 boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.24)',
-                backgroundColor: viewMode === 'cover' ? '#241c17' : theme.swatch.bg,
+                backgroundColor:
+                  viewMode === 'cover'
+                    ? '#241c17'
+                    : previewDarkMode && theme.previewMode !== 'dark'
+                      ? '#1c1b19'
+                      : theme.swatch.bg,
               }}
             >
               {/* Running Header */}
@@ -406,8 +422,36 @@ export function ReaderPreview({
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="hardware-grille h-5 w-8 opacity-70" aria-hidden="true" />
+              <div className="flex items-center gap-2">
+                <div className="hardware-grille mr-1 h-5 w-8 opacity-70" aria-hidden="true" />
+                {theme.previewMode !== 'dark' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviewDarkMode((prev) => !prev);
+                      if (viewMode === 'cover') setViewMode('read');
+                      triggerEinkFlash();
+                    }}
+                    aria-pressed={previewDarkMode}
+                    aria-label={
+                      previewDarkMode ? 'Switch preview to light mode' : 'Preview Kindle dark mode'
+                    }
+                    title={
+                      previewDarkMode ? 'Switch preview to light mode' : 'Preview Kindle dark mode'
+                    }
+                    className={`flex h-7 w-8 items-center justify-center rounded shadow-[0_2px_0_#140f0c,inset_0_1px_0_rgba(253,251,247,0.12)] transition active:translate-y-[1px] ${
+                      previewDarkMode
+                        ? 'bg-[#a87b32] text-[#1f1814]'
+                        : 'bg-[#322821] text-[#fdfbf7] hover:bg-[#3f332a]'
+                    }`}
+                  >
+                    {previewDarkMode ? (
+                      <SunLight width={15} height={15} strokeWidth={1.5} aria-hidden="true" />
+                    ) : (
+                      <HalfMoon width={15} height={15} strokeWidth={1.5} aria-hidden="true" />
+                    )}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
